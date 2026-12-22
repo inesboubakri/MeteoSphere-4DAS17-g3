@@ -1,0 +1,13 @@
+<app-page-header heading="Carte des refuges" subtitle="Places libres par abri." />
+<div class="stack">
+  <app-map [markers]="markers()" />
+  <div class="grid">
+    @for (shelter of service.shelters.all(); track shelter.idShelter) {
+      <article class="card">
+        <h2>{{ shelter.nom }}</h2>
+        <p>{{ shelter.placesLibres }} / {{ shelter.capacite }} places libres</p>
+        <p class="muted">Zone {{ shelter.zoneId }} · {{ shelter.ouvert ? 'Ouvert' : 'Fermé' }}</p>
+      </article>
+    }
+  </div>
+</div>

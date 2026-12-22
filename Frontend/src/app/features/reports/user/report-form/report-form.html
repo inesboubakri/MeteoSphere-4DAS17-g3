@@ -1,0 +1,8 @@
+<app-page-header [heading]="id() ? 'Modifier mon signalement' : 'Nouveau signalement'" />
+@if (id() && !report()) {
+  <p class="empty">Signalement introuvable.</p>
+} @else {
+  <div class="card form">
+    <app-entity-form [fields]="fields" [value]="report()" (saved)="save($event)" (cancelled)="back()" />
+  </div>
+}

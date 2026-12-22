@@ -1,0 +1,20 @@
+<app-page-header heading="Carte de vigilance" />
+<div class="stack">
+  <app-map [markers]="markers()" />
+  <div class="grid">
+    @for (zone of service.vigilance.all(); track zone.idVigilance) {
+      <article class="card">
+        <div class="row spread">
+          <h2>{{ zone.zoneId }} · {{ zone.typeRisque | label }}</h2>
+          <app-status-badge [status]="zone.niveau" />
+        </div>
+        <p>{{ zone.cause }} <span class="muted">(indice {{ zone.indice }}/100)</span></p>
+        @for (bulletin of bulletinsOf(zone.idVigilance); track bulletin.idBulletin) {
+          <p><strong>{{ bulletin.titre }}</strong><br />{{ bulletin.message }}</p>
+        }
+      </article>
+    } @empty {
+      <p class="empty">Aucune vigilance en cours.</p>
+    }
+  </div>
+</div>

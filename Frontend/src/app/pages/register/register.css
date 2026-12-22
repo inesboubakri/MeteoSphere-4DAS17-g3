@@ -1,0 +1,5 @@
+:host { display: block; }
+.scene { position: relative; min-height: 640px; border-radius: var(--radius); overflow: hidden; display: grid; place-items: center; padding: 2rem 1rem; }
+.auth { position: relative; z-index: 1; width: min(420px, 100%); }
+label { margin-top: 0.8rem; }
+form .btn { margin-top: 1rem; }

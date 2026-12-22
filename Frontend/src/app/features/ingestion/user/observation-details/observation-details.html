@@ -1,0 +1,8 @@
+<app-page-header heading="Observation">
+  <a class="btn" routerLink="..">Retour</a>
+</app-page-header>
+@if (observation(); as current) {
+  <app-info-card [columns]="columns" [item]="current" />
+} @else {
+  <p class="empty">Observation introuvable.</p>
+}

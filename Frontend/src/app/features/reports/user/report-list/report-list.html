@@ -1,0 +1,71 @@
+<app-page-header heading="Mes signalements">
+  <a class="btn" routerLink="vigilance">Carte de vigilance</a>
+  <a class="btn btn-primary" routerLink="nouveau">+ Signaler</a>
+</app-page-header>
+<div class="stack">
+  <div class="grid">
+    @for (report of mine(); track report.idReport) {
+      <article class="card">
+        <div class="row spread">
+          <h2>{{ report.type | label }}</h2>
+          <app-status-badge [status]="report.statut" />
+        </div>
+        <p>{{ report.description }}</p>
+        <p class="muted">{{ report.dateCreation | date: 'dd/MM HH:mm' }} · {{ report.zoneId }}</p>
+        <div class="row">
+          <a class="btn btn-small btn-dark" [routerLink]="[report.idReport]">Voir</a>
+          <a class="btn btn-small" [routerLink]="[report.idReport, 'modifier']">Modifier</a>
+          <button type="button" class="btn btn-small btn-danger" (click)="deleteReport(report.idReport)">Supprimer</button>
+        </div>
+      </article>
+    } @empty {
+      <p class="empty">Vous n’avez rien signalé.</p>
+    }
+  </div>
+
+  <section class="card">
+    <h2>Mes badges</h2>
+    @for (badge of badges(); track badge.idBadge) {
+      <p>🏅 <strong>{{ badge.nom }}</strong> <span class="muted">{{ badge.description }} · {{ badge.dateObtention | date: 'dd/MM/yyyy' }}</span></p>
+    } @empty {
+      <p class="muted">Pas encore de badge.</p>
+    }
+  </section>
+
+  <section class="card">
+    <div class="row spread">
+      <h2>Mes abonnements</h2>
+      <button type="button" class="btn btn-small btn-primary" (click)="editSubscription()">+ Abonnement</button>
+    </div>
+    @for (subscription of subscriptions(); track subscription.idSubscription) {
+      <div class="row spread line">
+        <span>{{ subscription.typeRisque | label }} · {{ subscription.zoneId }} <span class="muted">({{ subscription.canal | label }})</span></span>
+        <span class="row">
+          <button type="button" class="btn btn-small" (click)="editSubscription(subscription)">Modifier</button>
+          <button type="button" class="btn btn-small btn-danger" (click)="deleteSubscription(subscription.idSubscription)">Supprimer</button>
+        </span>
+      </div>
+    } @empty {
+      <p class="muted">Aucun abonnement.</p>
+    }
+  </section>
+
+  <section>
+    <h2>Signalements de la communauté</h2>
+    <div class="grid">
+      @for (report of others(); track report.idReport) {
+        <article class="card card-soft">
+          <h3>{{ report.type | label }} · {{ report.zoneId }}</h3>
+          <p>{{ report.description }}</p>
+          <a class="btn btn-small" [routerLink]="[report.idReport]">Voter ou commenter</a>
+        </article>
+      }
+    </div>
+  </section>
+</div>
+@if (form(); as request) {
+  <app-form-modal [request]="request" (closed)="form.set(null)" />
+}
+@if (pendingDelete()) {
+  <app-confirm-dialog (confirmed)="confirmDelete()" (cancelled)="pendingDelete.set(null)" />
+}

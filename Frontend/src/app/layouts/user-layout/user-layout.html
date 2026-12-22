@@ -1,0 +1,13 @@
+<div class="shell">
+  <app-sidebar [items]="menu" [open]="menuOpen()" (navigated)="menuOpen.set(false)" (loggedOut)="logout()" />
+  <div class="content">
+    @if (auth.isAdmin()) {
+      <div class="banner">
+        <span>Vous voyez l’interface utilisateur.</span>
+        <a class="btn btn-small btn-dark" routerLink="/admin">Retour au dashboard</a>
+      </div>
+    }
+    <app-navbar [items]="menu" (menuToggled)="menuOpen.set(!menuOpen())" />
+    <main><router-outlet /></main>
+  </div>
+</div>
