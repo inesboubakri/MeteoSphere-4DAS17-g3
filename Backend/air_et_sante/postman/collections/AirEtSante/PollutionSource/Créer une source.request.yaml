@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pollution-sources"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "nom": "Complexe chimique",
+        "type": "USINE",
+        "latitude": 33.92,
+        "longitude": 10.11,
+        "typeEmission": "NO2",
+        "zoneId": {{zoneId}},
+        "pollutantIds": [
+            {{pollutantId}}
+        ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Statut 201", () => pm.response.to.have.status(201));
+      pm.environment.set("sourceId", pm.response.json().id);
+      pm.test("Polluant rattaché", () => { const r = pm.response.json(); pm.expect(r.pollutantIds).to.have.lengthOf(1); });
+    language: text/javascript
+order: 2000

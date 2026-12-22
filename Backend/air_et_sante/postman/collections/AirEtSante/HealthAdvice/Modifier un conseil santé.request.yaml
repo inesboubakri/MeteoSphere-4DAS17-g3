@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/health-advices/{{adviceId}}"
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+        "niveau": "DANGEREUX",
+        "profil": "ASTHMATIQUE",
+        "message": "Portez un masque filtrant",
+        "pollutantId": {{pollutantId}}
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Statut 200", () => pm.response.to.have.status(200));
+      pm.test("Message modifié", () => { const r = pm.response.json(); pm.expect(r.message).to.eql("Portez un masque filtrant"); });
+    language: text/javascript
+order: 6000

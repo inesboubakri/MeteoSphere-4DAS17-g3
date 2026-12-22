@@ -1,0 +1,2031 @@
+{
+  "info": {
+    "_postman_id": "6c4bd661-6027-510d-91db-d8bb204ea70b",
+    "name": "AirEtSante",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "AirZone",
+      "item": [
+        {
+          "name": "Lister les zones",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Réponse = liste\", () => { const r = pm.response.json(); pm.expect(r).to.be.an(\"array\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/air-zones"
+          }
+        },
+        {
+          "name": "Créer une zone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"zoneId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/air-zones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nom\": \"Gabès zone industrielle\",\n    \"latitude\": 33.91,\n    \"longitude\": 10.1,\n    \"type\": \"INDUSTRIEL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Créer une zone avec un identifiant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/air-zones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nom\": \"Gabès\",\n    \"latitude\": 33.91,\n    \"longitude\": 10.1,\n    \"type\": \"INDUSTRIEL\",\n    \"id\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Créer une zone sans nom",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message sur le champ nom\", () => { const r = pm.response.json(); pm.expect(r).to.have.property(\"nom\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/air-zones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nom\": \"\",\n    \"latitude\": 33.91,\n    \"longitude\": 10.1,\n    \"type\": \"INDUSTRIEL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Créer une zone avec une latitude invalide",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message sur le champ latitude\", () => { const r = pm.response.json(); pm.expect(r).to.have.property(\"latitude\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/air-zones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nom\": \"Gabès\",\n    \"latitude\": 120,\n    \"longitude\": 10.1,\n    \"type\": \"INDUSTRIEL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Créer une zone avec un type inconnu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/air-zones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nom\": \"Gabès\",\n    \"latitude\": 33.91,\n    \"longitude\": 10.1,\n    \"type\": \"MARTIEN\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consulter une zone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Bonne zone\", () => { const r = pm.response.json(); pm.expect(r.nom).to.eql(\"Gabès zone industrielle\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/air-zones/{{zoneId}}"
+          }
+        },
+        {
+          "name": "Consulter une zone inexistante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/air-zones/999999"
+          }
+        },
+        {
+          "name": "Modifier une zone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Nom modifié\", () => { const r = pm.response.json(); pm.expect(r.nom).to.eql(\"Gabès Ghannouch\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/air-zones/{{zoneId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nom\": \"Gabès Ghannouch\",\n    \"latitude\": 33.91,\n    \"longitude\": 10.1,\n    \"type\": \"INDUSTRIEL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Modifier une zone inexistante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/air-zones/999999",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nom\": \"Gabès\",\n    \"latitude\": 33.91,\n    \"longitude\": 10.1,\n    \"type\": \"INDUSTRIEL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Zones par type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Toutes INDUSTRIEL\", () => { const r = pm.response.json(); pm.expect(r).to.not.be.empty; r.forEach(z => pm.expect(z.type).to.eql(\"INDUSTRIEL\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/air-zones/type?type=INDUSTRIEL"
+          }
+        },
+        {
+          "name": "Rechercher des zones par nom",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Zone trouvée\", () => { const r = pm.response.json(); pm.expect(r).to.not.be.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/air-zones/nom?nom=ghannouch"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pollutant",
+      "item": [
+        {
+          "name": "Lister les polluants",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pollutants"
+          }
+        },
+        {
+          "name": "Créer un polluant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"pollutantId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pollutants",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nom\": \"Dioxyde d'azote\",\n    \"symbole\": \"TEST-NO2\",\n    \"unite\": \"µg/m³\",\n    \"effetsSante\": \"Irritation des voies respiratoires\",\n    \"seuilAlerte\": 100\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Créer un polluant avec un identifiant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pollutants",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nom\": \"Dioxyde d'azote\",\n    \"symbole\": \"TEST-NO2\",\n    \"unite\": \"µg/m³\",\n    \"effetsSante\": \"Irritation des voies respiratoires\",\n    \"seuilAlerte\": 100,\n    \"id\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Créer un polluant avec un seuil négatif",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message sur le champ seuilAlerte\", () => { const r = pm.response.json(); pm.expect(r).to.have.property(\"seuilAlerte\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pollutants",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nom\": \"Dioxyde d'azote\",\n    \"symbole\": \"TEST-NO2\",\n    \"unite\": \"µg/m³\",\n    \"effetsSante\": \"Irritation des voies respiratoires\",\n    \"seuilAlerte\": -5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consulter un polluant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pollutants/{{pollutantId}}"
+          }
+        },
+        {
+          "name": "Consulter un polluant inexistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pollutants/999999"
+          }
+        },
+        {
+          "name": "Modifier un polluant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Seuil modifié\", () => { const r = pm.response.json(); pm.expect(r.seuilAlerte).to.eql(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pollutants/{{pollutantId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nom\": \"Dioxyde d'azote\",\n    \"symbole\": \"TEST-NO2\",\n    \"unite\": \"µg/m³\",\n    \"effetsSante\": \"Irritation des voies respiratoires\",\n    \"seuilAlerte\": 200\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Rechercher des polluants par symbole",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Polluant trouvé\", () => { const r = pm.response.json(); pm.expect(r).to.not.be.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pollutants/symbole?symbole=TEST-NO2"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PollutionSource",
+      "item": [
+        {
+          "name": "Lister les sources",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pollution-sources"
+          }
+        },
+        {
+          "name": "Créer une source",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"sourceId\", pm.response.json().id);",
+                  "pm.test(\"Polluant rattaché\", () => { const r = pm.response.json(); pm.expect(r.pollutantIds).to.have.lengthOf(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pollution-sources",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nom\": \"Complexe chimique\",\n    \"type\": \"USINE\",\n    \"latitude\": 33.92,\n    \"longitude\": 10.11,\n    \"typeEmission\": \"NO2\",\n    \"zoneId\": {{zoneId}},\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Créer une source sans zone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message sur le champ zoneId\", () => { const r = pm.response.json(); pm.expect(r).to.have.property(\"zoneId\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pollution-sources",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nom\": \"Complexe chimique\",\n    \"type\": \"USINE\",\n    \"latitude\": 33.92,\n    \"longitude\": 10.11,\n    \"typeEmission\": \"NO2\",\n    \"zoneId\": null,\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Créer une source dans une zone inexistante",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pollution-sources",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nom\": \"Complexe chimique\",\n    \"type\": \"USINE\",\n    \"latitude\": 33.92,\n    \"longitude\": 10.11,\n    \"typeEmission\": \"NO2\",\n    \"zoneId\": 999999,\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consulter une source",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pollution-sources/{{sourceId}}"
+          }
+        },
+        {
+          "name": "Modifier une source",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Nom modifié\", () => { const r = pm.response.json(); pm.expect(r.nom).to.eql(\"Complexe chimique Nord\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/pollution-sources/{{sourceId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nom\": \"Complexe chimique Nord\",\n    \"type\": \"USINE\",\n    \"latitude\": 33.92,\n    \"longitude\": 10.11,\n    \"typeEmission\": \"NO2\",\n    \"zoneId\": {{zoneId}},\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Désaffecter une source de sa zone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/pollution-sources/{{sourceId}}/desaffecter-zone"
+          }
+        },
+        {
+          "name": "Désaffecter une source sans zone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/pollution-sources/{{sourceId}}/desaffecter-zone"
+          }
+        },
+        {
+          "name": "Affecter une source à une zone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/pollution-sources/{{sourceId}}/affecter-zone/{{zoneId}}"
+          }
+        },
+        {
+          "name": "Désaffecter un polluant d'une source",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/pollution-sources/{{sourceId}}/desaffecter-polluant/{{pollutantId}}"
+          }
+        },
+        {
+          "name": "Affecter un polluant à une source",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/pollution-sources/{{sourceId}}/affecter-polluant/{{pollutantId}}"
+          }
+        },
+        {
+          "name": "Affecter un polluant déjà rattaché",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/pollution-sources/{{sourceId}}/affecter-polluant/{{pollutantId}}"
+          }
+        },
+        {
+          "name": "Sources d'une zone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Une source\", () => { const r = pm.response.json(); pm.expect(r).to.have.lengthOf(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pollution-sources/zone/{{zoneId}}"
+          }
+        },
+        {
+          "name": "Sources par type",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pollution-sources/type?type=USINE"
+          }
+        },
+        {
+          "name": "Sources d'un polluant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Une source\", () => { const r = pm.response.json(); pm.expect(r).to.have.lengthOf(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/pollution-sources/polluant/{{pollutantId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AirReading",
+      "item": [
+        {
+          "name": "Lister les relevés",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/air-readings"
+          }
+        },
+        {
+          "name": "Créer un relevé (indice calculé)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"readingId\", pm.response.json().id);",
+                  "pm.test(\"80 / 200 = BON\", () => { const r = pm.response.json(); pm.expect(r.indice).to.eql(\"BON\"); pm.expect(r.seuilDepasse).to.eql(false); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/air-readings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"zoneId\": {{zoneId}},\n    \"pollutantId\": {{pollutantId}},\n    \"concentration\": 80,\n    \"dateMesure\": \"2026-12-01T09:00:00\",\n    \"source\": \"CAPTEUR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Créer un relevé qui dépasse le seuil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"250 / 200 = MAUVAIS\", () => { const r = pm.response.json(); pm.expect(r.indice).to.eql(\"MAUVAIS\"); pm.expect(r.seuilDepasse).to.eql(true); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/air-readings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"zoneId\": {{zoneId}},\n    \"pollutantId\": {{pollutantId}},\n    \"concentration\": 250,\n    \"dateMesure\": \"2026-12-01T10:00:00\",\n    \"source\": \"CAPTEUR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Créer un relevé avec une date future",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message sur le champ dateMesure\", () => { const r = pm.response.json(); pm.expect(r).to.have.property(\"dateMesure\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/air-readings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"zoneId\": {{zoneId}},\n    \"pollutantId\": {{pollutantId}},\n    \"concentration\": 80,\n    \"dateMesure\": \"2099-01-01T09:00:00\",\n    \"source\": \"CAPTEUR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Créer un relevé avec une concentration négative",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message sur le champ concentration\", () => { const r = pm.response.json(); pm.expect(r).to.have.property(\"concentration\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/air-readings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"zoneId\": {{zoneId}},\n    \"pollutantId\": {{pollutantId}},\n    \"concentration\": -1,\n    \"dateMesure\": \"2026-12-01T09:00:00\",\n    \"source\": \"CAPTEUR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Créer un relevé avec un polluant inexistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/air-readings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"zoneId\": {{zoneId}},\n    \"pollutantId\": 999999,\n    \"concentration\": 80,\n    \"dateMesure\": \"2026-12-01T09:00:00\",\n    \"source\": \"CAPTEUR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consulter un relevé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/air-readings/{{readingId}}"
+          }
+        },
+        {
+          "name": "Corriger un relevé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Indice recalculé\", () => { const r = pm.response.json(); pm.expect(r.concentration).to.eql(150); pm.expect(r.indice).to.eql(\"MOYEN\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/air-readings/{{readingId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"zoneId\": {{zoneId}},\n    \"pollutantId\": {{pollutantId}},\n    \"concentration\": 150,\n    \"dateMesure\": \"2026-12-01T09:00:00\",\n    \"source\": \"CAPTEUR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Corriger un relevé en forçant l'indice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Indice conservé\", () => { const r = pm.response.json(); pm.expect(r.indice).to.eql(\"MAUVAIS\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/air-readings/{{readingId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"zoneId\": {{zoneId}},\n    \"pollutantId\": {{pollutantId}},\n    \"concentration\": 150,\n    \"dateMesure\": \"2026-12-01T09:00:00\",\n    \"source\": \"CAPTEUR\",\n    \"indice\": \"MAUVAIS\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Relevés d'une zone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Deux relevés\", () => { const r = pm.response.json(); pm.expect(r).to.have.lengthOf(2); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/air-readings/zone/{{zoneId}}"
+          }
+        },
+        {
+          "name": "Derniers relevés d'une zone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Le plus récent\", () => { const r = pm.response.json(); pm.expect(r).to.have.lengthOf(1); pm.expect(r[0].concentration).to.eql(250); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/air-readings/zone/{{zoneId}}/derniers"
+          }
+        },
+        {
+          "name": "Relevés par indice (paginé)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Page filtrée\", () => { const r = pm.response.json(); pm.expect(r.content.length).to.be.within(1, 5); r.content.forEach(x => pm.expect(x.indice).to.eql(\"MAUVAIS\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/air-readings/indice?indice=MAUVAIS&page=0&size=5"
+          }
+        },
+        {
+          "name": "Relevés sur une période",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Un relevé\", () => { const r = pm.response.json(); pm.expect(r).to.have.lengthOf(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/air-readings/recherche?zoneId={{zoneId}}&pollutantId={{pollutantId}}&dateDebut=2026-12-01T00:00:00&dateFin=2026-12-01T09:30:00"
+          }
+        },
+        {
+          "name": "Concentration moyenne par zone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Liste non vide\", () => { const r = pm.response.json(); pm.expect(r).to.not.be.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/air-readings/moyenne-zones"
+          }
+        },
+        {
+          "name": "Top des zones polluées",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"5 zones au plus\", () => { const r = pm.response.json(); pm.expect(r.length).to.be.within(1, 5); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/air-readings/top-zones?limit=5"
+          }
+        }
+      ]
+    },
+    {
+      "name": "HealthAdvice",
+      "item": [
+        {
+          "name": "Lister les conseils santé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health-advices"
+          }
+        },
+        {
+          "name": "Créer un conseil santé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"adviceId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/health-advices",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"niveau\": \"MAUVAIS\",\n    \"profil\": \"ASTHMATIQUE\",\n    \"message\": \"Restez à l'intérieur et gardez votre traitement\",\n    \"pollutantId\": {{pollutantId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Créer un conseil santé sans message",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message sur le champ message\", () => { const r = pm.response.json(); pm.expect(r).to.have.property(\"message\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/health-advices",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"niveau\": \"MAUVAIS\",\n    \"profil\": \"ASTHMATIQUE\",\n    \"message\": \"\",\n    \"pollutantId\": {{pollutantId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Créer un conseil santé avec un polluant inexistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/health-advices",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"niveau\": \"MAUVAIS\",\n    \"profil\": \"ASTHMATIQUE\",\n    \"message\": \"Restez à l'intérieur et gardez votre traitement\",\n    \"pollutantId\": 999999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consulter un conseil santé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health-advices/{{adviceId}}"
+          }
+        },
+        {
+          "name": "Modifier un conseil santé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Message modifié\", () => { const r = pm.response.json(); pm.expect(r.message).to.eql(\"Portez un masque filtrant\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/health-advices/{{adviceId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"niveau\": \"DANGEREUX\",\n    \"profil\": \"ASTHMATIQUE\",\n    \"message\": \"Portez un masque filtrant\",\n    \"pollutantId\": {{pollutantId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Conseils d'un polluant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Un conseil\", () => { const r = pm.response.json(); pm.expect(r).to.have.lengthOf(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health-advices/polluant/{{pollutantId}}"
+          }
+        },
+        {
+          "name": "Conseils par niveau et profil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Liste non vide\", () => { const r = pm.response.json(); pm.expect(r).to.not.be.empty; });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health-advices/recherche?niveau=DANGEREUX&profil=ASTHMATIQUE"
+          }
+        }
+      ]
+    },
+    {
+      "name": "SensitivityCache",
+      "item": [
+        {
+          "name": "Lister les profils santé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sensitivity-caches"
+          }
+        },
+        {
+          "name": "Créer un profil santé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 201\", () => pm.response.to.have.status(201));",
+                  "pm.environment.set(\"cacheId\", pm.response.json().id);",
+                  "pm.test(\"Date remplie par le serveur\", () => { const r = pm.response.json(); pm.expect(r.dateMiseAJour).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sensitivity-caches",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"userId\": {{userId}},\n    \"profil\": \"ASTHMATIQUE\",\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Créer un deuxième profil pour le même utilisateur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sensitivity-caches",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"userId\": {{userId}},\n    \"profil\": \"ASTHMATIQUE\",\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Créer un profil santé sans utilisateur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message sur le champ userId\", () => { const r = pm.response.json(); pm.expect(r).to.have.property(\"userId\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sensitivity-caches",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"userId\": null,\n    \"profil\": \"ASTHMATIQUE\",\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Consulter un profil santé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sensitivity-caches/{{cacheId}}"
+          }
+        },
+        {
+          "name": "Profil santé d'un utilisateur",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sensitivity-caches/user/{{userId}}"
+          }
+        },
+        {
+          "name": "Profil d'un utilisateur inconnu",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sensitivity-caches/user/999999"
+          }
+        },
+        {
+          "name": "Conseils personnalisés",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"250 avec le seuil d'un asthmatique (120) = DANGEREUX\", () => { const r = pm.response.json(); pm.expect(r[0].niveau).to.eql(\"DANGEREUX\"); pm.expect(r[0].messages).to.eql([\"Portez un masque filtrant\"]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health-advices/personnalises?userId={{userId}}&zoneId={{zoneId}}"
+          }
+        },
+        {
+          "name": "Modifier un profil santé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Profil modifié\", () => { const r = pm.response.json(); pm.expect(r.profil).to.eql(\"SPORTIF\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/sensitivity-caches/{{cacheId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"userId\": {{userId}},\n    \"profil\": \"SPORTIF\",\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Désaffecter un polluant d'un profil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/sensitivity-caches/{{cacheId}}/desaffecter-polluant/{{pollutantId}}"
+          }
+        },
+        {
+          "name": "Affecter un polluant à un profil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{baseUrl}}/api/sensitivity-caches/{{cacheId}}/affecter-polluant/{{pollutantId}}"
+          }
+        },
+        {
+          "name": "Statistiques par profil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Anonymes\", () => { const r = pm.response.json(); r.forEach(s => pm.expect(s).to.have.all.keys(\"profil\", \"nombrePersonnes\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/sensitivity-caches/statistiques"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Scheduler",
+      "item": [
+        {
+          "name": "Alerte des dépassements",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/test/scheduler/depassements-seuil"
+          }
+        },
+        {
+          "name": "Compléter les indices manquants",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/test/scheduler/indices-manquants"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Suppression",
+      "item": [
+        {
+          "name": "Supprimer un profil santé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/sensitivity-caches/{{cacheId}}"
+          }
+        },
+        {
+          "name": "Supprimer un conseil santé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/health-advices/{{adviceId}}"
+          }
+        },
+        {
+          "name": "Supprimer un relevé",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/air-readings/{{readingId}}"
+          }
+        },
+        {
+          "name": "Supprimer une source",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/pollution-sources/{{sourceId}}"
+          }
+        },
+        {
+          "name": "Supprimer une zone",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/air-zones/{{zoneId}}"
+          }
+        },
+        {
+          "name": "Vérifier que la zone est supprimée",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/air-zones/{{zoneId}}"
+          }
+        },
+        {
+          "name": "Supprimer un polluant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/pollutants/{{pollutantId}}"
+          }
+        },
+        {
+          "name": "Supprimer un polluant inexistant",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/pollutants/999999"
+          }
+        }
+      ]
+    }
+  ]
+}

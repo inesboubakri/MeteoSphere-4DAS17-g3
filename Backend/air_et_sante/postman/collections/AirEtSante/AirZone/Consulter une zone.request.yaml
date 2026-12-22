@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/air-zones/{{zoneId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Statut 200", () => pm.response.to.have.status(200));
+      pm.test("Bonne zone", () => { const r = pm.response.json(); pm.expect(r.nom).to.eql("Gabès zone industrielle"); });
+    language: text/javascript
+order: 7000

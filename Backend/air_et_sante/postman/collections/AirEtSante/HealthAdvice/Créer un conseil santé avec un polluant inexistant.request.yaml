@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/health-advices"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "niveau": "MAUVAIS",
+        "profil": "ASTHMATIQUE",
+        "message": "Restez à l'intérieur et gardez votre traitement",
+        "pollutantId": 999999
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Statut 404", () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 4000

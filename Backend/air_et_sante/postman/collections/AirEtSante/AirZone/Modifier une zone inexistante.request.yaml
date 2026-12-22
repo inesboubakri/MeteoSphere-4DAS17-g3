@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/air-zones/999999"
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+        "nom": "Gabès",
+        "latitude": 33.91,
+        "longitude": 10.1,
+        "type": "INDUSTRIEL"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Statut 404", () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 10000

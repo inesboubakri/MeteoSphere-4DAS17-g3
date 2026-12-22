@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/health-advices"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "niveau": "MAUVAIS",
+        "profil": "ASTHMATIQUE",
+        "message": "",
+        "pollutantId": {{pollutantId}}
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Statut 400", () => pm.response.to.have.status(400));
+      pm.test("Message sur le champ message", () => { const r = pm.response.json(); pm.expect(r).to.have.property("message"); });
+    language: text/javascript
+order: 3000

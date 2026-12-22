@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/sensitivity-caches/{{cacheId}}"
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+        "userId": {{userId}},
+        "profil": "SPORTIF",
+        "pollutantIds": [
+            {{pollutantId}}
+        ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Statut 200", () => pm.response.to.have.status(200));
+      pm.test("Profil modifié", () => { const r = pm.response.json(); pm.expect(r.profil).to.eql("SPORTIF"); });
+    language: text/javascript
+order: 9000

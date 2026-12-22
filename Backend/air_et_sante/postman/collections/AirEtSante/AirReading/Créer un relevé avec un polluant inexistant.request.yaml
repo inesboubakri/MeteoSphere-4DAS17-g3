@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/air-readings"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "zoneId": {{zoneId}},
+        "pollutantId": 999999,
+        "concentration": 80,
+        "dateMesure": "2026-12-01T09:00:00",
+        "source": "CAPTEUR"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Statut 404", () => pm.response.to.have.status(404));
+    language: text/javascript
+order: 6000

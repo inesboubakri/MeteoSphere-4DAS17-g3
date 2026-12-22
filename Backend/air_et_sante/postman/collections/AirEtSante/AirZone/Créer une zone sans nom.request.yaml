@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/air-zones"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "nom": "",
+        "latitude": 33.91,
+        "longitude": 10.1,
+        "type": "INDUSTRIEL"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Statut 400", () => pm.response.to.have.status(400));
+      pm.test("Message sur le champ nom", () => { const r = pm.response.json(); pm.expect(r).to.have.property("nom"); });
+    language: text/javascript
+order: 4000

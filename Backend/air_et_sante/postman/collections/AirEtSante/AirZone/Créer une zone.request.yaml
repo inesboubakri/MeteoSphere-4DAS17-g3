@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/air-zones"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "nom": "Gabès zone industrielle",
+        "latitude": 33.91,
+        "longitude": 10.1,
+        "type": "INDUSTRIEL"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Statut 201", () => pm.response.to.have.status(201));
+      pm.environment.set("zoneId", pm.response.json().id);
+    language: text/javascript
+order: 2000

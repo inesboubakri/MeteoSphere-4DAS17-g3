@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/health-advices/personnalises?userId={{userId}}&zoneId={{zoneId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Statut 200", () => pm.response.to.have.status(200));
+      pm.test("250 avec le seuil d'un asthmatique (120) = DANGEREUX", () => { const r = pm.response.json(); pm.expect(r[0].niveau).to.eql("DANGEREUX"); pm.expect(r[0].messages).to.eql(["Portez un masque filtrant"]); });
+    language: text/javascript
+order: 8000

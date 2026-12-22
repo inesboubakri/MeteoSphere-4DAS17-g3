@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/sensitivity-caches"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "userId": {{userId}},
+        "profil": "ASTHMATIQUE",
+        "pollutantIds": [
+            {{pollutantId}}
+        ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Statut 201", () => pm.response.to.have.status(201));
+      pm.environment.set("cacheId", pm.response.json().id);
+      pm.test("Date remplie par le serveur", () => { const r = pm.response.json(); pm.expect(r.dateMiseAJour).to.be.a("string"); });
+    language: text/javascript
+order: 2000

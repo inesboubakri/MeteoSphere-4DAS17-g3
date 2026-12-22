@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/air-readings"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "zoneId": {{zoneId}},
+        "pollutantId": {{pollutantId}},
+        "concentration": -1,
+        "dateMesure": "2026-12-01T09:00:00",
+        "source": "CAPTEUR"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Statut 400", () => pm.response.to.have.status(400));
+      pm.test("Message sur le champ concentration", () => { const r = pm.response.json(); pm.expect(r).to.have.property("concentration"); });
+    language: text/javascript
+order: 5000
