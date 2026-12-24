@@ -1,0 +1,28 @@
+/* Couleurs de Frontend/src/styles.css */
+:root {
+  --pf-v5-global--FontFamily--text: 'Segoe UI', system-ui, sans-serif;
+  --pf-v5-global--FontFamily--heading: 'Segoe UI', system-ui, sans-serif;
+  --pf-v5-global--Color--100: #1b2640;
+  --pf-v5-global--primary-color--100: #f5822a;
+  --pf-v5-global--primary-color--200: #d96c19;
+  --pf-v5-global--active-color--100: #f5822a;
+  --pf-v5-global--link--Color: #1b2640;
+  --pf-v5-global--link--Color--hover: #d96c19;
+}
+
+.pf-v5-c-masthead {
+  --pf-v5-c-masthead--BackgroundColor: #ffffff;
+  --pf-v5-c-masthead--m-display-inline--BackgroundColor: #ffffff;
+  background: #ffffff !important;
+  border-bottom: 1px solid #e8e9ee;
+}
+.pf-v5-c-masthead, .pf-v5-c-masthead a, .pf-v5-c-masthead button { color: #1b2640 !important; }
+
+.pf-v5-c-page__sidebar {
+  --pf-v5-c-page__sidebar--BackgroundColor: #f6f6f6;
+  background: #f6f6f6 !important;
+}
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link { color: #1b2640 !important; }
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link.pf-m-current { background: #ffffff; color: #f5822a !important; }
+
+.pf-v5-c-button.pf-m-primary { border-radius: 12px; }

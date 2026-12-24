@@ -7,4 +7,6 @@ set KC_BOOTSTRAP_ADMIN_USERNAME=admin
 set KC_BOOTSTRAP_ADMIN_PASSWORD=admin
 if not exist "%KEYCLOAK_HOME%\data\import" mkdir "%KEYCLOAK_HOME%\data\import"
 copy /Y "%~dp0MeteoSphere-realm.json" "%KEYCLOAK_HOME%\data\import\" >nul
+rem Theme MeteoSphere (page de connexion)
+xcopy /E /I /Y /Q "%~dp0themes" "%KEYCLOAK_HOME%\themes" >nul
 call "%KEYCLOAK_HOME%\bin\kc.bat" start-dev --http-port=8180 --import-realm
