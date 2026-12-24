@@ -9,10 +9,12 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.air_et_sante.domain.enums.TypeZone;
 import tn.esprit.air_et_sante.service.IAirZoneService;
 import tn.esprit.air_et_sante.web.dto.AirZoneDTO;
+import tn.esprit.air_et_sante.web.dto.ZoneVentDTO;
 
 @Tag(name = "Zones", description = "Gestion des zones surveillées")
 @RestController
@@ -44,6 +46,7 @@ public class AirZoneController {
     @Operation(summary = "Créer une zone")
     @ApiResponse(responseCode = "201", description = "Zone créée")
     @ApiResponse(responseCode = "400", description = INVALID)
+    @PreAuthorize("hasRole('admin')")
     @PostMapping
     public ResponseEntity<AirZoneDTO> creer(@Valid @RequestBody AirZoneDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -54,6 +57,7 @@ public class AirZoneController {
     @ApiResponse(responseCode = "200", description = "Zone modifiée")
     @ApiResponse(responseCode = "400", description = INVALID)
     @ApiResponse(responseCode = "404", description = NOT_FOUND)
+    @PreAuthorize("hasRole('admin')")
     @PutMapping("/{id}")
     public ResponseEntity<AirZoneDTO> update(
             @Parameter(description = ID_DESC) @PathVariable Long id,
@@ -65,10 +69,22 @@ public class AirZoneController {
             description = "Supprime aussi ses sources de pollution et ses relevés")
     @ApiResponse(responseCode = "204", description = "Zone supprimée")
     @ApiResponse(responseCode = "404", description = NOT_FOUND)
+    @PreAuthorize("hasRole('admin')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@Parameter(description = ID_DESC) @PathVariable Long id) {
         airZoneService.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // ===================== Communication synchrone (OpenFeign) =====================
+
+    @Operation(summary = "Vent prévu dans une zone", description = "Appelle le microservice Prévisions")
+    @ApiResponse(responseCode = "200", description = "Zone et prévision de vent de la ville la plus proche")
+    @ApiResponse(responseCode = "404", description = NOT_FOUND)
+    @ApiResponse(responseCode = "503", description = "Microservice Prévisions indisponible")
+    @GetMapping("/{id}/vent")
+    public ResponseEntity<ZoneVentDTO> findVent(@Parameter(description = ID_DESC) @PathVariable Long id) {
+        return ResponseEntity.ok(airZoneService.findVent(id));
     }
 
     // ===================== Query Methods =====================

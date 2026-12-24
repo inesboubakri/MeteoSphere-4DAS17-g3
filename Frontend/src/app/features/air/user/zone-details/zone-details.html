@@ -5,10 +5,10 @@
   <div class="grid">
     <section class="card">
       <h2>Relevés</h2>
-      @for (reading of readings(); track reading.idReading) {
+      @for (reading of readings(); track reading.id) {
         <p>
           <app-status-badge [status]="reading.indice" />
-          {{ service.pollutantName(reading.idPollutant) }} : {{ reading.concentration }}
+          {{ service.pollutantName(reading.pollutantId) }} : {{ reading.concentration }}
           <span class="muted">{{ reading.dateMesure | date: 'dd/MM HH:mm' }}</span>
         </p>
       } @empty {
@@ -17,10 +17,32 @@
     </section>
     <section class="card">
       <h2>Sources de pollution</h2>
-      @for (source of sources(); track source.idSource) {
+      @for (source of sources(); track source.id) {
         <p>{{ source.nom }} <span class="muted">{{ source.type | label }} · {{ source.typeEmission }}</span></p>
       } @empty {
         <p class="muted">Aucune source connue.</p>
+      }
+    </section>
+    <section class="card">
+      <h2>Vent prévu</h2>
+      @if (vent()?.prevision; as prevision) {
+        <p>
+          {{ prevision.vitesseVent }} km/h
+          <span class="muted">{{ prevision.city.nom }} · {{ prevision.datePrevision | date: 'dd/MM HH:mm' }}</span>
+        </p>
+      } @else {
+        <p class="muted">Prévision indisponible.</p>
+      }
+    </section>
+    <section class="card">
+      <h2>Conseils pour vous</h2>
+      @for (conseil of conseils(); track conseil.pollutantId) {
+        <p>
+          <app-status-badge [status]="conseil.niveau" />
+          {{ conseil.pollutantSymbole }} : {{ conseil.messages.join(' ') || 'aucun conseil particulier.' }}
+        </p>
+      } @empty {
+        <p class="muted">Aucun conseil : créez votre profil santé ou attendez un relevé.</p>
       }
     </section>
   </div>

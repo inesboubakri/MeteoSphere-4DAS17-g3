@@ -9,6 +9,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.air_et_sante.domain.enums.IndiceQualiteAir;
 import tn.esprit.air_et_sante.domain.enums.ProfilSante;
@@ -47,6 +48,7 @@ public class HealthAdviceController {
     @ApiResponse(responseCode = "201", description = "Conseil santé créé")
     @ApiResponse(responseCode = "400", description = INVALID)
     @ApiResponse(responseCode = "404", description = "Polluant introuvable")
+    @PreAuthorize("hasRole('admin')")
     @PostMapping
     public ResponseEntity<HealthAdviceDTO> creer(@Valid @RequestBody HealthAdviceDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -57,6 +59,7 @@ public class HealthAdviceController {
     @ApiResponse(responseCode = "200", description = "Conseil santé modifié")
     @ApiResponse(responseCode = "400", description = INVALID)
     @ApiResponse(responseCode = "404", description = NOT_FOUND)
+    @PreAuthorize("hasRole('admin')")
     @PutMapping("/{id}")
     public ResponseEntity<HealthAdviceDTO> update(
             @Parameter(description = ID_DESC) @PathVariable Long id,
@@ -67,6 +70,7 @@ public class HealthAdviceController {
     @Operation(summary = "Supprimer un conseil santé")
     @ApiResponse(responseCode = "204", description = "Conseil santé supprimé")
     @ApiResponse(responseCode = "404", description = NOT_FOUND)
+    @PreAuthorize("hasRole('admin')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@Parameter(description = ID_DESC) @PathVariable Long id) {
         healthAdviceService.deleteById(id);
@@ -95,6 +99,7 @@ public class HealthAdviceController {
     @Operation(summary = "Conseils adaptés au profil santé d'un utilisateur dans une zone")
     @ApiResponse(responseCode = "200", description = "Niveau et conseils pour chaque polluant mesuré")
     @ApiResponse(responseCode = "404", description = "Profil santé ou zone introuvable")
+    @PreAuthorize("hasRole('admin') or #userId == authentication.token.claims['userId']")
     @GetMapping("/personnalises")
     public ResponseEntity<List<ConseilPersonnaliseDTO>> conseilsPersonnalises(
             @RequestParam Long userId,

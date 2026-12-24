@@ -9,7 +9,7 @@ export enum ProfilSante {
 }
 
 export interface AirZone {
-  idZone: number;
+  id: number;
   nom: string;
   latitude: number;
   longitude: number;
@@ -17,8 +17,9 @@ export interface AirZone {
 }
 
 export interface PollutionSource {
-  idSource: number;
-  idZone: number;
+  id: number;
+  zoneId: number;
+  pollutantIds?: number[];
   nom: string;
   type: TypeSourcePollution;
   latitude: number;
@@ -27,7 +28,7 @@ export interface PollutionSource {
 }
 
 export interface Pollutant {
-  idPollutant: number;
+  id: number;
   nom: string;
   symbole: string;
   unite: string;
@@ -36,9 +37,9 @@ export interface Pollutant {
 }
 
 export interface AirReading {
-  idReading: number;
-  idZone: number;
-  idPollutant: number;
+  id: number;
+  zoneId: number;
+  pollutantId: number;
   concentration: number;
   dateMesure: string;
   source: SourceReleve;
@@ -46,16 +47,38 @@ export interface AirReading {
 }
 
 export interface HealthAdvice {
-  idAdvice: number;
-  idPollutant: number;
+  id: number;
+  pollutantId: number;
   niveau: IndiceQualiteAir;
   profil: ProfilSante;
   message: string;
 }
 
 export interface SensitivityCache {
-  idCache: number;
+  id: number;
   userId: number;
   profil: ProfilSante;
   dateMiseAJour: string;
+}
+
+export interface StatistiqueProfil {
+  profil: ProfilSante;
+  nombrePersonnes: number;
+}
+
+/** Conseils calculés par le backend selon le profil et les derniers relevés de la zone. */
+export interface ConseilPersonnalise {
+  pollutantId: number;
+  pollutantSymbole: string;
+  concentration: number;
+  niveau: IndiceQualiteAir;
+  polluantSurveille: boolean;
+  messages: string[];
+}
+
+/** Zone et prévision de vent (lue par Air & Santé dans le microservice Prévisions). */
+export interface ZoneVent {
+  id: number;
+  nom: string;
+  prevision: { datePrevision: string; vitesseVent: number; city: { nom: string } } | null;
 }

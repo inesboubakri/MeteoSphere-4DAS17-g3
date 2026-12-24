@@ -9,6 +9,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.air_et_sante.domain.enums.TypeSourcePollution;
 import tn.esprit.air_et_sante.service.IPollutionSourceService;
@@ -45,6 +46,7 @@ public class PollutionSourceController {
     @ApiResponse(responseCode = "201", description = "Source de pollution créée")
     @ApiResponse(responseCode = "400", description = INVALID)
     @ApiResponse(responseCode = "404", description = "Zone ou polluant introuvable")
+    @PreAuthorize("hasRole('admin')")
     @PostMapping
     public ResponseEntity<PollutionSourceDTO> creer(@Valid @RequestBody PollutionSourceDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -55,6 +57,7 @@ public class PollutionSourceController {
     @ApiResponse(responseCode = "200", description = "Source de pollution modifiée")
     @ApiResponse(responseCode = "400", description = INVALID)
     @ApiResponse(responseCode = "404", description = NOT_FOUND)
+    @PreAuthorize("hasRole('admin')")
     @PutMapping("/{id}")
     public ResponseEntity<PollutionSourceDTO> update(
             @Parameter(description = ID_DESC) @PathVariable Long id,
@@ -65,6 +68,7 @@ public class PollutionSourceController {
     @Operation(summary = "Supprimer une source de pollution")
     @ApiResponse(responseCode = "204", description = "Source de pollution supprimée")
     @ApiResponse(responseCode = "404", description = NOT_FOUND)
+    @PreAuthorize("hasRole('admin')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@Parameter(description = ID_DESC) @PathVariable Long id) {
         pollutionSourceService.deleteById(id);
@@ -76,6 +80,7 @@ public class PollutionSourceController {
     @Operation(summary = "Affecter une source à une zone")
     @ApiResponse(responseCode = "204", description = "Source affectée")
     @ApiResponse(responseCode = "404", description = "Source ou zone introuvable")
+    @PreAuthorize("hasRole('admin')")
     @PutMapping("/{sourceId}/affecter-zone/{zoneId}")
     public ResponseEntity<Void> affecterSourceAZone(
             @Parameter(description = ID_DESC) @PathVariable Long sourceId,
@@ -88,6 +93,7 @@ public class PollutionSourceController {
     @ApiResponse(responseCode = "204", description = "Source désaffectée")
     @ApiResponse(responseCode = "400", description = "La source n'est rattachée à aucune zone")
     @ApiResponse(responseCode = "404", description = NOT_FOUND)
+    @PreAuthorize("hasRole('admin')")
     @PutMapping("/{sourceId}/desaffecter-zone")
     public ResponseEntity<Void> desaffecterSourceDeZone(@Parameter(description = ID_DESC) @PathVariable Long sourceId) {
         pollutionSourceService.desaffecterSourceDeZone(sourceId);
@@ -98,6 +104,7 @@ public class PollutionSourceController {
     @ApiResponse(responseCode = "204", description = "Polluant ajouté")
     @ApiResponse(responseCode = "400", description = "Polluant déjà rattaché")
     @ApiResponse(responseCode = "404", description = "Source ou polluant introuvable")
+    @PreAuthorize("hasRole('admin')")
     @PutMapping("/{sourceId}/affecter-polluant/{pollutantId}")
     public ResponseEntity<Void> affecterPolluantASource(
             @Parameter(description = ID_DESC) @PathVariable Long sourceId,
@@ -110,6 +117,7 @@ public class PollutionSourceController {
     @ApiResponse(responseCode = "204", description = "Polluant retiré")
     @ApiResponse(responseCode = "400", description = "Polluant non rattaché")
     @ApiResponse(responseCode = "404", description = "Source ou polluant introuvable")
+    @PreAuthorize("hasRole('admin')")
     @PutMapping("/{sourceId}/desaffecter-polluant/{pollutantId}")
     public ResponseEntity<Void> desaffecterPolluantDeSource(
             @Parameter(description = ID_DESC) @PathVariable Long sourceId,

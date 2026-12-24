@@ -1,0 +1,1171 @@
+{
+  "info": {
+    "name": "Air et Sante - Workflow complet (Keycloak)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gateway",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "air",
+      "value": "http://localhost:8086"
+    },
+    {
+      "key": "keycloak",
+      "value": "http://localhost:8180"
+    },
+    {
+      "key": "tokenAdmin",
+      "value": ""
+    },
+    {
+      "key": "tokenUser",
+      "value": ""
+    },
+    {
+      "key": "zoneId",
+      "value": "1"
+    },
+    {
+      "key": "polluantId",
+      "value": "1"
+    },
+    {
+      "key": "sourceId",
+      "value": "1"
+    },
+    {
+      "key": "conseilId",
+      "value": "1"
+    },
+    {
+      "key": "profilId",
+      "value": "1"
+    },
+    {
+      "key": "maintenant",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0 - Tokens (a lancer en premier, valables 5 minutes)",
+      "item": [
+        {
+          "name": "Token ADMIN (ahmed)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{keycloak}}/realms/MeteoSphere/protocol/openid-connect/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "air-et-sante"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "air-et-sante-secret-dev"
+                },
+                {
+                  "key": "username",
+                  "value": "ahmed"
+                },
+                {
+                  "key": "password",
+                  "value": "ahmed"
+                },
+                {
+                  "key": "scope",
+                  "value": "openid"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('tokenAdmin', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Token USER (amine)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{keycloak}}/realms/MeteoSphere/protocol/openid-connect/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password"
+                },
+                {
+                  "key": "client_id",
+                  "value": "air-et-sante"
+                },
+                {
+                  "key": "client_secret",
+                  "value": "air-et-sante-secret-dev"
+                },
+                {
+                  "key": "username",
+                  "value": "amine"
+                },
+                {
+                  "key": "password",
+                  "value": "amine"
+                },
+                {
+                  "key": "scope",
+                  "value": "openid"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('tokenUser', pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1 - Visiteur et droits",
+      "item": [
+        {
+          "name": "Visiteur sans token - 401",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/air-zones",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "USER lit les zones - 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/air-zones",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUser}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "USER cree une zone - 403",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/air-zones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Zone Postman\",\n  \"latitude\": 36.4,\n  \"longitude\": 10.6,\n  \"type\": \"COTIER\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUser}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "USER liste tous les profils - 403",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/sensitivity-caches",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUser}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        }
+      ]
+    },
+    {
+      "name": "2 - CRUD zone (ADMIN)",
+      "item": [
+        {
+          "name": "Creer - 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/air-zones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Zone Postman\",\n  \"latitude\": 36.4,\n  \"longitude\": 10.6,\n  \"type\": \"COTIER\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('zoneId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lire - 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/air-zones/{{zoneId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Modifier - 200",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/air-zones/{{zoneId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Zone Postman modifiee\",\n  \"latitude\": 36.4,\n  \"longitude\": 10.6,\n  \"type\": \"COTIER\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Recherche par nom - 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/air-zones/nom?nom=postman",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Recherche par type - 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/air-zones/type?type=COTIER",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Zone inexistante - 404",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/air-zones/999999",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        }
+      ]
+    },
+    {
+      "name": "3 - DTO et validation (ADMIN)",
+      "item": [
+        {
+          "name": "Zone invalide - 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/air-zones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"\",\n  \"latitude\": 200\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Concentration negative - 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/air-readings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"zoneId\": {{zoneId}},\n  \"pollutantId\": {{polluantId}},\n  \"concentration\": -5,\n  \"dateMesure\": \"{{maintenant}}\",\n  \"source\": \"CAPTEUR\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = new Date(); pm.collectionVariables.set('maintenant', new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Date dans le futur - 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/air-readings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"zoneId\": {{zoneId}},\n  \"pollutantId\": {{polluantId}},\n  \"concentration\": 10,\n  \"dateMesure\": \"2035-01-01T00:00:00\",\n  \"source\": \"CAPTEUR\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        }
+      ]
+    },
+    {
+      "name": "4 - Relations (ADMIN)",
+      "item": [
+        {
+          "name": "Creer polluant NO2 - 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/pollutants",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Dioxyde d'azote\",\n  \"symbole\": \"NO2\",\n  \"unite\": \"µg/m3\",\n  \"effetsSante\": \"Irritation des bronches\",\n  \"seuilAlerte\": 100\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('polluantId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Creer source dans la zone - 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/pollution-sources",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Usine Postman\",\n  \"type\": \"USINE\",\n  \"latitude\": 36.4,\n  \"longitude\": 10.6,\n  \"typeEmission\": \"NO2\",\n  \"zoneId\": {{zoneId}}\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('sourceId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Affecter polluant a la source - 204",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{gateway}}/api/pollution-sources/{{sourceId}}/affecter-polluant/{{polluantId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Affecter une 2e fois - 400",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{gateway}}/api/pollution-sources/{{sourceId}}/affecter-polluant/{{polluantId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Sources du polluant - 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/pollution-sources/polluant/{{polluantId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Desaffecter polluant - 204",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{gateway}}/api/pollution-sources/{{sourceId}}/desaffecter-polluant/{{polluantId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Creer conseil ASTHMATIQUE - 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/health-advices",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"niveau\": \"DANGEREUX\",\n  \"profil\": \"ASTHMATIQUE\",\n  \"message\": \"Restez chez vous.\",\n  \"pollutantId\": {{polluantId}}\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('conseilId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5 - Synchrone et API externe",
+      "item": [
+        {
+          "name": "Vent de la zone (OpenFeign vers PREVISION) - 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/air-zones/{{zoneId}}/vent",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUser}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Import Open-Meteo - 201",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{gateway}}/api/air-readings/import/{{zoneId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        }
+      ]
+    },
+    {
+      "name": "6 - Asynchrone, indice et Observer (ADMIN)",
+      "item": [
+        {
+          "name": "Releve 60 sous le seuil - 201, MOYEN",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/air-readings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"zoneId\": {{zoneId}},\n  \"pollutantId\": {{polluantId}},\n  \"concentration\": 60,\n  \"dateMesure\": \"{{maintenant}}\",\n  \"source\": \"CAPTEUR\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = new Date(); pm.collectionVariables.set('maintenant', new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Releve 180 au-dessus du seuil - 201, alerte",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/air-readings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"zoneId\": {{zoneId}},\n  \"pollutantId\": {{polluantId}},\n  \"concentration\": 180,\n  \"dateMesure\": \"{{maintenant}}\",\n  \"source\": \"CAPTEUR\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = new Date(); pm.collectionVariables.set('maintenant', new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7 - Recherche, pagination, statistiques (USER)",
+      "item": [
+        {
+          "name": "Releves de la zone - 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/air-readings/zone/{{zoneId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUser}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Dernier releve par polluant - 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/air-readings/zone/{{zoneId}}/derniers",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUser}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Pagination par indice - 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/air-readings/indice?indice=BON&page=0&size=3",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUser}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Recherche par periode - 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/air-readings/recherche?zoneId={{zoneId}}&pollutantId={{polluantId}}&dateDebut=2026-01-01T00:00:00&dateFin=2035-01-01T00:00:00",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUser}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Moyenne par zone - 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/air-readings/moyenne-zones",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUser}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Top zones polluees - 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/air-readings/top-zones?limit=3",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUser}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        }
+      ]
+    },
+    {
+      "name": "8 - Profil sante (USER amine, userId 2)",
+      "item": [
+        {
+          "name": "Creer mon profil - 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/api/sensitivity-caches",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 2,\n  \"profil\": \"ASTHMATIQUE\"\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUser}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) pm.collectionVariables.set('profilId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Surveiller un polluant - 204",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": "{{gateway}}/api/sensitivity-caches/{{profilId}}/affecter-polluant/{{polluantId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUser}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Conseils personnalises - 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/health-advices/personnalises?userId=2&zoneId={{zoneId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUser}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Lire le profil d'un autre - 403",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/sensitivity-caches/user/1",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUser}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Statistiques anonymes (ADMIN) - 200",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/api/sensitivity-caches/statistiques",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Supprimer mon profil - 204",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{gateway}}/api/sensitivity-caches/{{profilId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenUser}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        }
+      ]
+    },
+    {
+      "name": "9 - Schedulers (ADMIN, directement sur 8086)",
+      "item": [
+        {
+          "name": "Depassements de seuil - 200",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{air}}/api/test/scheduler/depassements-seuil",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Indices manquants - 200",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{air}}/api/test/scheduler/indices-manquants",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        }
+      ]
+    },
+    {
+      "name": "10 - Nettoyage (ADMIN)",
+      "item": [
+        {
+          "name": "Supprimer zone, sources et releves - 204",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{gateway}}/api/air-zones/{{zoneId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Supprimer conseil - 204",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{gateway}}/api/health-advices/{{conseilId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        },
+        {
+          "name": "Supprimer polluant - 204",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{gateway}}/api/pollutants/{{polluantId}}",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAdmin}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": []
+        }
+      ]
+    }
+  ]
+}

@@ -24,10 +24,9 @@ export class HealthProfileForm {
   protected readonly profile = computed(() => this.service.profiles.all().find((p) => p.userId === this.auth.userId()));
 
   protected save(value: Row): void {
-    const changes = { ...value, dateMiseAJour: new Date().toISOString().slice(0, 16) };
     const profile = this.profile();
-    if (profile) this.service.profiles.update(profile.idCache, changes);
-    else this.service.profiles.add({ ...changes, userId: this.auth.userId() });
+    if (profile) this.service.profiles.update(profile.id, value);
+    else this.service.profiles.add({ ...value, userId: this.auth.userId() });
     this.back();
   }
 

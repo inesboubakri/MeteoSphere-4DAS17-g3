@@ -17,6 +17,9 @@ public interface IAirReadingService {
     AirReadingResponseDTO update(Long id, AirReadingRequestDTO dto);
     void deleteById(Long id);
 
+    // API externe Open-Meteo
+    List<AirReadingResponseDTO> importerOpenMeteo(Long zoneId);
+
     // ===================== Query Methods =====================
 
     List<AirReadingResponseDTO> findByZone(Long zoneId);

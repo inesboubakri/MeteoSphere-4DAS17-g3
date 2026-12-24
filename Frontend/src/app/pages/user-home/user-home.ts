@@ -55,6 +55,6 @@ export class UserHome {
   /** Qualité de l'air de la première zone. */
   protected readonly airQuality = computed(() => {
     const zone = this.air.zones.all()[0];
-    return zone ? { zone, reading: this.air.latestReading(zone.idZone) } : undefined;
+    return zone ? { zone, reading: this.air.latestReading(zone.id) } : undefined;
   });
 }

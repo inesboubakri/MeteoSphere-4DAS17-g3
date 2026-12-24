@@ -1,78 +1,75 @@
 import { Injectable, computed, signal } from '@angular/core';
+import Keycloak, { KeycloakTokenParsed } from 'keycloak-js';
 import { Role } from '../models/role';
 import { User } from '../models/user';
 
-const SESSION_KEY = 'meteosphere.user';
+/** Construit l'utilisateur à partir du token Keycloak (rôles du client air-et-sante, attribut userId). */
+export function userFromToken(token: KeycloakTokenParsed): User {
+  const roles: string[] = token['roles'] ?? [];
+  return {
+    userId: Number(token['userId'] ?? 0),
+    nom: token['name'] ?? token['preferred_username'] ?? '',
+    email: token['email'] ?? '',
+    role: roles.includes('admin') ? Role.ADMIN : Role.USER,
+  };
+}
 
-/**
- * Authentification simulée. Toute la logique est ici pour pouvoir
- * la remplacer plus tard par Keycloak (http://localhost:8180).
- */
+/** Authentification avec Keycloak (http://localhost:8180). */
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly users = signal<User[]>([
-    { userId: 1, nom: 'Admin MeteoSphere', email: 'admin@meteosphere.tn', role: Role.ADMIN },
-    { userId: 2, nom: 'Sami Ben Ali', email: 'user@meteosphere.tn', role: Role.USER },
-  ]);
-
-  private readonly current = signal<User | null>(this.restore());
+  private readonly keycloak = new Keycloak({ url: 'http://localhost:8180', realm: 'MeteoSphere', clientId: 'angular' });
+  private readonly current = signal<User | null>(null);
 
   readonly currentUser = this.current.asReadonly();
   readonly isLoggedIn = computed(() => this.current() !== null);
   readonly isAdmin = computed(() => this.current()?.role === Role.ADMIN);
   readonly userId = computed(() => this.current()?.userId ?? 0);
 
-  /** Renvoie false si l'email est inconnu ou le mot de passe trop court. */
-  login(email: string, password: string): boolean {
-    const user = this.users().find((u) => u.email === email.trim().toLowerCase());
-    if (!user || password.length < 6) {
-      return false;
+  /** Au démarrage : récupère la session Keycloak si elle existe déjà. */
+  async init(): Promise<void> {
+    try {
+      const loggedIn = await this.keycloak.init({
+        onLoad: 'check-sso',
+        silentCheckSsoRedirectUri: `${location.origin}/silent-check-sso.html`,
+        checkLoginIframe: false,
+        pkceMethod: 'S256',
+      });
+      this.current.set(loggedIn && this.keycloak.tokenParsed ? userFromToken(this.keycloak.tokenParsed) : null);
+    } catch {
+      console.error('Keycloak (http://localhost:8180) ne répond pas.');
     }
-    this.setSession(user);
-    return true;
   }
 
-  /** L'inscription crée toujours un USER. Renvoie false si l'email existe déjà. */
-  register(nom: string, email: string): boolean {
-    const normalized = email.trim().toLowerCase();
-    if (this.users().some((u) => u.email === normalized)) {
-      return false;
-    }
-    const userId = Math.max(...this.users().map((u) => u.userId)) + 1;
-    const user: User = { userId, nom, email: normalized, role: Role.USER };
-    this.users.update((list) => [...list, user]);
-    this.setSession(user);
-    return true;
-  }
-
-  updateName(nom: string): void {
-    const user = this.current();
-    if (!user) {
-      return;
-    }
-    const updated = { ...user, nom };
-    this.users.update((list) => list.map((u) => (u.userId === user.userId ? updated : u)));
-    this.setSession(updated);
+  /** Redirige vers la page de connexion Keycloak. */
+  login(): void {
+    this.keycloak.login({ redirectUri: `${location.origin}/connexion` });
   }
 
   logout(): void {
-    this.current.set(null);
-    sessionStorage.removeItem(SESSION_KEY);
+    this.keycloak.logout({ redirectUri: `${location.origin}/` });
+  }
+
+  /** Page Keycloak pour modifier son nom, son email ou son mot de passe. */
+  manageAccount(): void {
+    this.keycloak.accountManagement();
+  }
+
+  /** Token à jour (renouvelé s'il expire dans moins de 30 secondes). */
+  async token(): Promise<string | undefined> {
+    if (!this.keycloak.authenticated) {
+      return undefined;
+    }
+    try {
+      await this.keycloak.updateToken(30);
+    } catch {
+      this.current.set(null);
+      return undefined;
+    }
+    return this.keycloak.token;
   }
 
   /** Page d'accueil selon le rôle. */
   homeUrl(): string {
     return this.isAdmin() ? '/admin' : '/app';
-  }
-
-  private setSession(user: User): void {
-    this.current.set(user);
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
-  }
-
-  /** Garde l'utilisateur connecté après un rechargement de la page. */
-  private restore(): User | null {
-    const saved = sessionStorage.getItem(SESSION_KEY);
-    return saved ? (JSON.parse(saved) as User) : null;
   }
 }

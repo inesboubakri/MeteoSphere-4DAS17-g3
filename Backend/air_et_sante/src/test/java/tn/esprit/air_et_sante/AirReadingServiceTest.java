@@ -7,11 +7,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.air_et_sante.domain.AirZone;
 import tn.esprit.air_et_sante.domain.Pollutant;
 import tn.esprit.air_et_sante.domain.enums.*;
 import tn.esprit.air_et_sante.exception.ResourceNotFoundException;
+import tn.esprit.air_et_sante.producer.AirQualityProducer;
 import tn.esprit.air_et_sante.repository.*;
 import tn.esprit.air_et_sante.service.IAirReadingService;
 import tn.esprit.air_et_sante.service.IHealthAdviceService;
@@ -34,6 +36,8 @@ class AirReadingServiceTest {
 
     private static final LocalDateTime BASE = LocalDateTime.of(2026, 1, 10, 9, 0);
 
+    // Les tests n'envoient pas de vrais messages dans RabbitMQ
+    @MockitoBean private AirQualityProducer airQualityProducer;
     @Autowired private IAirReadingService airReadingService;
     @Autowired private IHealthAdviceService healthAdviceService;
     @Autowired private NotificationFactory notificationFactory;

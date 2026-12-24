@@ -34,7 +34,7 @@
         <p>{{ quality.zone.nom }}</p>
         @if (quality.reading; as reading) {
           <app-status-badge [status]="reading.indice" />
-          <p>{{ air.pollutantName(reading.idPollutant) }} : {{ reading.concentration }}</p>
+          <p>{{ air.pollutantName(reading.pollutantId) }} : {{ reading.concentration }}</p>
         }
       </a>
     }

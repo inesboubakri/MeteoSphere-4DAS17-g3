@@ -10,10 +10,10 @@
           <button type="button" class="btn btn-small btn-danger" (click)="deleting.set(true)">Supprimer</button>
         </div>
         <h3 class="advice-title">Conseils pour vous</h3>
-        @for (advice of advices(); track advice.idAdvice) {
+        @for (advice of advices(); track advice.id) {
           <p>
             <app-status-badge [status]="advice.niveau" />
-            {{ service.pollutantName(advice.idPollutant) }} : {{ advice.message }}
+            {{ service.pollutantName(advice.pollutantId) }} : {{ advice.message }}
           </p>
         } @empty {
           <p class="muted">Aucun conseil pour ce profil.</p>
@@ -23,21 +23,23 @@
         <a class="btn btn-primary" routerLink="profil-sante">Créer mon profil</a>
       }
     </section>
+  } @else {
+    <p class="card"><a routerLink="/connexion">Connectez-vous</a> pour voir la qualité de l’air.</p>
   }
   <app-map [markers]="markers()" />
   <div class="grid">
-    @for (entry of zones(); track entry.zone.idZone) {
+    @for (entry of zones(); track entry.zone.id) {
       <article class="card">
         <h2>{{ entry.zone.nom }}</h2>
         @if (entry.reading; as reading) {
           <app-status-badge [status]="reading.indice" />
-          <p>{{ service.pollutantName(reading.idPollutant) }} : {{ reading.concentration }}</p>
+          <p>{{ service.pollutantName(reading.pollutantId) }} : {{ reading.concentration }}</p>
           <p class="muted">{{ reading.dateMesure | date: 'dd/MM HH:mm' }}</p>
         } @else {
           <p class="muted">Aucun relevé.</p>
         }
         @if (auth.isLoggedIn()) {
-          <a class="btn btn-small" [routerLink]="['/app/air', entry.zone.idZone]">Détails</a>
+          <a class="btn btn-small" [routerLink]="['/app/air', entry.zone.id]">Détails</a>
         }
       </article>
     }

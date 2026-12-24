@@ -1,6 +1,7 @@
 package tn.esprit.air_et_sante.service.impl;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +15,9 @@ import tn.esprit.air_et_sante.domain.Pollutant;
 import tn.esprit.air_et_sante.domain.enums.IndiceQualiteAir;
 import tn.esprit.air_et_sante.domain.enums.ProfilSante;
 import tn.esprit.air_et_sante.exception.ResourceNotFoundException;
+import tn.esprit.air_et_sante.domain.enums.SourceReleve;
+import tn.esprit.air_et_sante.feignClient.OpenMeteoClient;
+import tn.esprit.air_et_sante.producer.AirQualityProducer;
 import tn.esprit.air_et_sante.repository.IAirReadingRepository;
 import tn.esprit.air_et_sante.repository.IAirZoneRepository;
 import tn.esprit.air_et_sante.repository.IPollutantRepository;
@@ -22,6 +26,7 @@ import tn.esprit.air_et_sante.service.factory.IndiceStrategyFactory;
 import tn.esprit.air_et_sante.service.observer.AirReadingSubject;
 import tn.esprit.air_et_sante.web.dto.AirReadingRequestDTO;
 import tn.esprit.air_et_sante.web.dto.AirReadingResponseDTO;
+import tn.esprit.air_et_sante.web.dto.OpenMeteoResponse;
 import tn.esprit.air_et_sante.web.dto.PollutionMoyenneZoneDTO;
 import tn.esprit.air_et_sante.web.dto.TopZonePollueeDTO;
 import tn.esprit.air_et_sante.web.mapper.AirReadingMapper;
@@ -37,6 +42,8 @@ public class AirReadingServiceImpl implements IAirReadingService {
     private final AirReadingMapper airReadingMapper;
     private final IndiceStrategyFactory indiceStrategyFactory;
     private final AirReadingSubject airReadingSubject;
+    private final AirQualityProducer airQualityProducer;
+    private final OpenMeteoClient openMeteoClient;
 
     @Override
     public AirReadingResponseDTO creer(AirReadingRequestDTO dto) {
@@ -52,6 +59,13 @@ public class AirReadingServiceImpl implements IAirReadingService {
 
         AirReading saved = airReadingRepository.save(airReading);
         notifierChangement(precedent, saved);
+
+        // Construction d'un message simple puis publication asynchrone dans RabbitMQ
+        String message = "Qualité de l'air : " + saved.getAirZone().getNom() + " - "
+                + saved.getPollutant().getSymbole() + " = " + saved.getConcentration()
+                + " (" + saved.getIndice() + ")";
+        airQualityProducer.envoyerNotification(message);
+
         return toResponse(saved);
     }
 
@@ -87,6 +101,38 @@ public class AirReadingServiceImpl implements IAirReadingService {
             throw new ResourceNotFoundException("AirReading", id);
         }
         airReadingRepository.deleteById(id);
+    }
+
+    /** Lit l'API externe Open-Meteo et enregistre un relevé (source API) par polluant connu. */
+    @Override
+    public List<AirReadingResponseDTO> importerOpenMeteo(Long zoneId) {
+        AirZone zone = resoudreZone(zoneId);
+        OpenMeteoResponse.Current mesures = openMeteoClient.getAirQuality(zone.getLatitude(), zone.getLongitude(),
+                "pm10,pm2_5,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone", "auto").current();
+
+        List<AirReadingResponseDTO> releves = new ArrayList<>();
+        for (Pollutant pollutant : pollutantRepository.findAll()) {
+            Double concentration = concentration(mesures, pollutant.getSymbole());
+            if (concentration != null) {
+                releves.add(creer(AirReadingRequestDTO.builder()
+                        .zoneId(zoneId).pollutantId(pollutant.getIdPollutant())
+                        .concentration(concentration).dateMesure(mesures.time())
+                        .source(SourceReleve.API).build()));
+            }
+        }
+        return releves;
+    }
+
+    private Double concentration(OpenMeteoResponse.Current mesures, String symbole) {
+        return switch (symbole) {
+            case "PM10" -> mesures.pm10();
+            case "PM2.5" -> mesures.pm2_5();
+            case "CO" -> mesures.carbon_monoxide();
+            case "NO2" -> mesures.nitrogen_dioxide();
+            case "SO2" -> mesures.sulphur_dioxide();
+            case "O3" -> mesures.ozone();
+            default -> null; // polluant non fourni par Open-Meteo
+        };
     }
 
     // ========================================================================

@@ -16,6 +16,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.air_et_sante.domain.enums.IndiceQualiteAir;
 import tn.esprit.air_et_sante.service.IAirReadingService;
@@ -57,6 +58,7 @@ public class AirReadingController {
     @ApiResponse(responseCode = "201", description = "Relevé créé")
     @ApiResponse(responseCode = "400", description = INVALID)
     @ApiResponse(responseCode = "404", description = "Zone ou polluant introuvable")
+    @PreAuthorize("hasRole('admin')")
     @PostMapping
     public ResponseEntity<?> creer(
             @Valid @RequestBody AirReadingRequestDTO dto,
@@ -76,6 +78,7 @@ public class AirReadingController {
     @ApiResponse(responseCode = "200", description = "Relevé modifié")
     @ApiResponse(responseCode = "400", description = INVALID)
     @ApiResponse(responseCode = "404", description = NOT_FOUND)
+    @PreAuthorize("hasRole('admin')")
     @PutMapping("/{id}")
     public ResponseEntity<?> update(
             @Parameter(description = ID_DESC) @PathVariable Long id,
@@ -94,10 +97,22 @@ public class AirReadingController {
     @Operation(summary = "Supprimer un relevé")
     @ApiResponse(responseCode = "204", description = "Relevé supprimé")
     @ApiResponse(responseCode = "404", description = NOT_FOUND)
+    @PreAuthorize("hasRole('admin')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@Parameter(description = ID_DESC) @PathVariable Long id) {
         airReadingService.deleteById(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Importer les relevés actuels d'une zone", description = "Appelle l'API externe Open-Meteo")
+    @ApiResponse(responseCode = "201", description = "Relevés créés")
+    @ApiResponse(responseCode = "404", description = "Zone introuvable")
+    @ApiResponse(responseCode = "503", description = "Open-Meteo indisponible")
+    @PreAuthorize("hasRole('admin')")
+    @PostMapping("/import/{zoneId}")
+    public ResponseEntity<List<AirReadingResponseDTO>> importerOpenMeteo(
+            @Parameter(description = "Identifiant de la zone") @PathVariable Long zoneId) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(airReadingService.importerOpenMeteo(zoneId));
     }
 
     /** Même format que GlobalExceptionHandler : un message par champ invalide. */

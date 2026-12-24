@@ -22,7 +22,7 @@ export class AirQuality {
   protected readonly deleting = signal(false);
 
   protected readonly zones = computed(() =>
-    this.service.zones.all().map((zone) => ({ zone, reading: this.service.latestReading(zone.idZone) })),
+    this.service.zones.all().map((zone) => ({ zone, reading: this.service.latestReading(zone.id) })),
   );
   protected readonly markers = computed(() =>
     this.zones().map(({ zone, reading }) => ({
@@ -36,7 +36,7 @@ export class AirQuality {
 
   protected deleteProfile(): void {
     const profile = this.profile();
-    if (profile) this.service.profiles.remove(profile.idCache);
+    if (profile) this.service.profiles.remove(profile.id);
     this.deleting.set(false);
   }
 }

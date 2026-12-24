@@ -9,6 +9,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.air_et_sante.service.IPollutantService;
 import tn.esprit.air_et_sante.web.dto.PollutantDTO;
@@ -43,6 +44,7 @@ public class PollutantController {
     @Operation(summary = "Créer un polluant")
     @ApiResponse(responseCode = "201", description = "Polluant créé")
     @ApiResponse(responseCode = "400", description = INVALID)
+    @PreAuthorize("hasRole('admin')")
     @PostMapping
     public ResponseEntity<PollutantDTO> creer(@Valid @RequestBody PollutantDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -53,6 +55,7 @@ public class PollutantController {
     @ApiResponse(responseCode = "200", description = "Polluant modifié")
     @ApiResponse(responseCode = "400", description = INVALID)
     @ApiResponse(responseCode = "404", description = NOT_FOUND)
+    @PreAuthorize("hasRole('admin')")
     @PutMapping("/{id}")
     public ResponseEntity<PollutantDTO> update(
             @Parameter(description = ID_DESC) @PathVariable Long id,
@@ -64,6 +67,7 @@ public class PollutantController {
             description = "Supprime aussi ses relevés et ses conseils santé")
     @ApiResponse(responseCode = "204", description = "Polluant supprimé")
     @ApiResponse(responseCode = "404", description = NOT_FOUND)
+    @PreAuthorize("hasRole('admin')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@Parameter(description = ID_DESC) @PathVariable Long id) {
         pollutantService.deleteById(id);

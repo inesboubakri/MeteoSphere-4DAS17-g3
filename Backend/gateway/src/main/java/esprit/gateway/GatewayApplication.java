@@ -26,6 +26,10 @@ public class GatewayApplication {
 								"/api/health-advices/**", "/api/sensitivity-caches/**",
 								"/api/v3/api-docs/**")
 						.uri("lb://AIR-ET-SANTE") )
+				.route("Prevision", r->r.path("/api/forecasts/**", "/api/cities/**",
+								"/api/forecast-models/**", "/api/weather-conditions/**",
+								"/api/forecast-accuracies/**")
+						.uri("lb://PREVISION") )
 				.build();
 	}
 }
