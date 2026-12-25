@@ -3,15 +3,18 @@ package tn.esprit.prevision;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import tn.esprit.prevision.domain.*;
-import tn.esprit.prevision.domain.enums.HorizonPrevision;
+import tn.esprit.prevision.domain.enums.TypePrevision;
 import tn.esprit.prevision.exception.ResourceNotFoundException;
 import tn.esprit.prevision.service.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -20,6 +23,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 class PrevisionServiceTests {
+
+    @MockitoBean
+    private RabbitTemplate rabbitTemplate;
 
     private MockMvc mockMvc;
 
@@ -78,7 +84,7 @@ class PrevisionServiceTests {
         WeatherCondition cond = new WeatherCondition();
         cond.setCode("CLEAR");
         cond.setLibelle("Ensoleillé");
-        cond.setDescription("Ciel dégagé");
+        cond.setIcone("☀️");
 
         WeatherCondition created = conditionService.create(cond);
         assertNotNull(created.getIdCondition());
@@ -86,7 +92,7 @@ class PrevisionServiceTests {
         WeatherCondition modif = new WeatherCondition();
         modif.setCode("RAIN");
         modif.setLibelle("Pluie");
-        modif.setDescription("Averses modérées");
+        modif.setIcone("🌧️");
         assertEquals("Pluie", conditionService.update(created.getIdCondition(), modif).getLibelle());
 
         Long id = created.getIdCondition();
@@ -99,16 +105,16 @@ class PrevisionServiceTests {
         ForecastModel model = new ForecastModel();
         model.setNom("Open-Meteo");
         model.setVersion("v1");
-        model.setFournisseur("Open-Meteo");
-        model.setActif(true);
+        model.setDescription("Modèle principal");
 
         ForecastModel savedModel = modelService.create(model);
         assertNotNull(savedModel.getIdModel());
 
         ForecastAccuracy acc = new ForecastAccuracy();
-        acc.setDateEvaluation(LocalDateTime.now());
-        acc.setMae(1.2);
-        acc.setRmse(1.8);
+        acc.setDateEvaluation(LocalDate.now());
+        acc.setCityId(1L);
+        acc.setErreurMoyenne(1.2);
+        acc.setTauxPrecision(91.0);
         acc.setForecastModel(savedModel);
 
         ForecastAccuracy savedAcc = accuracyService.create(acc);
@@ -121,19 +127,20 @@ class PrevisionServiceTests {
     @Test
     void testForecastCrud() {
         Forecast forecast = new Forecast();
-        forecast.setDatePrevision(LocalDateTime.now().plusHours(3));
-        forecast.setHorizon(HorizonPrevision.HORAIRE);
+        forecast.setDateCible(LocalDateTime.now().plusHours(3));
+        forecast.setTypePrevision(TypePrevision.HORAIRE);
         forecast.setTemperature(24.5);
         forecast.setHumidite(60.0);
         forecast.setVitesseVent(12.0);
-        forecast.setProbabilitePluie(10.0);
+        forecast.setPression(1015.0);
+        forecast.setPrecipitation(0.0);
 
         Forecast created = forecastService.create(forecast);
         assertNotNull(created.getIdForecast());
 
         Forecast modif = new Forecast();
-        modif.setDatePrevision(created.getDatePrevision());
-        modif.setHorizon(HorizonPrevision.SEPT_JOURS);
+        modif.setDateCible(created.getDateCible());
+        modif.setTypePrevision(TypePrevision.JOURNALIERE);
         modif.setTemperature(26.0);
         assertEquals(26.0, forecastService.update(created.getIdForecast(), modif).getTemperature());
 

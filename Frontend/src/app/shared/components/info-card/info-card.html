@@ -1,0 +1,20 @@
+<div class="card">
+  @if (heading()) {
+    <h2>{{ heading() }}</h2>
+  }
+  <dl>
+    @for (column of columns(); track column.key) {
+      <div>
+        <dt class="muted">{{ column.label }}</dt>
+        <dd>
+          @if (column.type === 'badge') {
+            <app-status-badge [status]="item()[column.key]" />
+          } @else {
+            {{ item() | cell: column }}
+          }
+        </dd>
+      </div>
+    }
+  </dl>
+  <ng-content />
+</div>

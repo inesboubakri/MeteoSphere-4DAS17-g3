@@ -1,0 +1,50 @@
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../../core/auth/auth.service';
+import { MenuItem } from '../../../core/navigation/menu.config';
+import { Icon } from '../icon/icon';
+
+type Panel = 'calendar' | 'messages' | 'notifications';
+
+/** mode « public » : barre simple avec liens ; mode « app » : barre du haut connectée. */
+@Component({
+  selector: 'app-navbar',
+  imports: [DatePipe, Icon, RouterLink, RouterLinkActive],
+  templateUrl: './navbar.html',
+  styleUrl: './navbar.css',
+})
+export class Navbar {
+  readonly mode = input<'public' | 'app'>('app');
+  readonly items = input<MenuItem[]>([]);
+  readonly menuToggled = output<void>();
+
+  protected readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  protected readonly today = new Date();
+  protected readonly panel = signal<Panel | null>(null);
+  protected readonly query = signal('');
+  protected readonly initials = computed(() =>
+    (this.auth.currentUser()?.nom ?? '?').split(' ').map((word) => word[0]).slice(0, 2).join(''),
+  );
+  /** La recherche propose les pages du menu. */
+  protected readonly results = computed(() => {
+    const term = this.query().trim().toLowerCase();
+    return term ? this.items().filter((item) => item.label.toLowerCase().includes(term)) : [];
+  });
+
+  protected toggle(panel: Panel): void {
+    this.panel.update((current) => (current === panel ? null : panel));
+  }
+
+  protected go(path: string): void {
+    this.query.set('');
+    this.router.navigateByUrl(path);
+  }
+
+  protected openFirstResult(): void {
+    const first = this.results()[0];
+    if (first) this.go(first.path);
+  }
+}

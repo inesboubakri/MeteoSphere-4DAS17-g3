@@ -9,11 +9,13 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.prevision.domain.Forecast;
+import tn.esprit.prevision.service.IForecastImportService;
 import tn.esprit.prevision.service.IForecastService;
 
 /**
@@ -41,6 +43,22 @@ public class ForecastController {
     private static final String MEDIA     = MediaType.APPLICATION_JSON_VALUE;
 
     private final IForecastService forecastService;
+    private final IForecastImportService importService;
+
+    // ------------------------------------------------------------------ IMPORT
+    @Operation(
+            summary     = "Importer les prévisions d'Open-Meteo",
+            description = "24 heures et 7 jours pour la ville donnée, ou pour toutes les villes sans cityId. "
+                    + "Lancé aussi automatiquement toutes les heures.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Import terminé"),
+            @ApiResponse(responseCode = "404", description = "Ville introuvable"),
+            @ApiResponse(responseCode = "503", description = "Open-Meteo injoignable")
+    })
+    @PostMapping("/import")
+    public Map<String, Integer> importer(@RequestParam(required = false) Long cityId) {
+        return Map.of("previsions", cityId == null ? importService.importerTout() : importService.importerVille(cityId));
+    }
 
     // ------------------------------------------------------------------ GET ALL
     @Operation(
@@ -80,7 +98,7 @@ public class ForecastController {
     // ------------------------------------------------------------------ POST
     @Operation(
             summary     = "Créer une prévision",
-            description = "Enregistre une nouvelle prévision. Le champ `temperature` est obligatoire.")
+            description = "Enregistre une nouvelle prévision. Les champs `temperature`, `dateCible` et `typePrevision` sont obligatoires.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Prévision créée avec succès",
                     content = @Content(mediaType = MEDIA,
@@ -100,12 +118,14 @@ public class ForecastController {
                     content = @Content(mediaType = MEDIA,
                             examples = @ExampleObject(value = """
                                     {
-                                      "datePrevision": "2026-12-01T12:00:00",
-                                      "horizon": "COURT_TERME",
+                                      "dateEmission": "2026-12-25T06:00:00",
+                                      "dateCible": "2026-12-25T12:00:00",
+                                      "typePrevision": "HORAIRE",
                                       "temperature": 22.5,
                                       "humidite": 65.0,
                                       "vitesseVent": 15.0,
-                                      "probabilitePluie": 30.0,
+                                      "pression": 1015.0,
+                                      "precipitation": 0.0,
                                       "city": {"idCity": 1},
                                       "weatherCondition": {"idCondition": 1},
                                       "forecastModel": {"idModel": 1}

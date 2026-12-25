@@ -1,0 +1,65 @@
+@if (mode() === 'public') {
+  <header class="public">
+    <a routerLink="/" class="brand"><app-icon name="cloud" /> MeteoSphere</a>
+    <nav>
+      @for (item of items(); track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.path === '/' }">{{ item.label }}</a>
+      }
+    </nav>
+    <div class="row">
+      @if (auth.isLoggedIn()) {
+        <a class="btn btn-primary" [routerLink]="auth.homeUrl()">Mon espace</a>
+      } @else {
+        <a class="btn" routerLink="/connexion">Connexion</a>
+        <a class="btn btn-primary" routerLink="/inscription">Inscription</a>
+      }
+    </div>
+  </header>
+} @else {
+  <header class="app">
+    <button type="button" class="round burger" aria-label="Ouvrir le menu" (click)="menuToggled.emit()"><app-icon name="menu" /></button>
+    <div class="hello">
+      <span class="avatar">{{ initials() }}</span>
+      <span><span class="muted">Bonjour,</span><strong>{{ auth.currentUser()?.nom }}</strong></span>
+    </div>
+
+    <div class="search">
+      <input type="search" placeholder="Rechercher une page…" aria-label="Rechercher" [value]="query()"
+        (input)="query.set($any($event.target).value)" (keydown.enter)="openFirstResult()" />
+      <app-icon name="search" />
+      @if (results().length) {
+        <ul class="card popup">
+          @for (item of results(); track item.path) {
+            <li><button type="button" class="btn btn-small" (click)="go(item.path)">{{ item.label }}</button></li>
+          }
+        </ul>
+      }
+    </div>
+
+    <ng-content />
+
+    <div class="icons">
+      <button type="button" class="round" aria-label="Calendrier" (click)="toggle('calendar')"><app-icon name="calendar" /></button>
+      <button type="button" class="round" aria-label="Messages" (click)="toggle('messages')"><app-icon name="message" /></button>
+      <button type="button" class="round" aria-label="Notifications" (click)="toggle('notifications')"><app-icon name="bell" /></button>
+      @if (panel(); as current) {
+        <div class="card popup right">
+          @switch (current) {
+            @case ('calendar') {
+              <strong>Aujourd’hui</strong>
+              <p>{{ today | date: 'dd/MM/yyyy' }}</p>
+            }
+            @case ('messages') {
+              <strong>Messages</strong>
+              <p class="muted">Aucun nouveau message.</p>
+            }
+            @default {
+              <strong>Notifications</strong>
+              <p class="muted">Vigilance jaune « vent fort » à Bizerte.</p>
+            }
+          }
+        </div>
+      }
+    </div>
+  </header>
+}

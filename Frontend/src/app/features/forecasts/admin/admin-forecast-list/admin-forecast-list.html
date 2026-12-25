@@ -1,0 +1,4 @@
+@if (service.error()) {
+  <p class="error" role="alert">{{ service.error() }}</p>
+}
+<app-admin-list heading="Prévisions" [tables]="tables" />

@@ -1,0 +1,98 @@
+<div class="toolbar">
+  <input type="search" placeholder="Rechercher…" aria-label="Rechercher" [value]="search()" (input)="setSearch($any($event.target).value)" />
+  @if (config().create) {
+    <button type="button" class="btn btn-primary" (click)="add()">+ Ajouter</button>
+  }
+</div>
+
+<div class="scroll">
+  <table>
+    <thead>
+      <tr>
+        @if (config().children) {
+          <th></th>
+        }
+        @for (column of config().columns; track column.key) {
+          <th>
+            <button type="button" class="sort" (click)="toggleSort(column)">
+              {{ column.label }}
+              @if (sort().key === column.key) { {{ sort().asc ? '▲' : '▼' }} }
+            </button>
+          </th>
+        }
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of pageRows(); track row[config().idKey]) {
+        <tr>
+          @if (config().children) {
+            <td>
+              <button type="button" class="btn btn-small" (click)="toggle(row)" aria-label="Déplier la ligne"
+                [attr.aria-expanded]="expanded().has(row[config().idKey])">
+                {{ expanded().has(row[config().idKey]) ? '−' : '+' }}
+              </button>
+            </td>
+          }
+          @for (column of config().columns; track column.key) {
+            <td>
+              @if (column.type === 'badge') {
+                <app-status-badge [status]="row[column.key]" />
+              } @else {
+                {{ row | cell: column }}
+              }
+            </td>
+          }
+          <td class="actions">
+            <button type="button" class="btn btn-small" (click)="view(row)">Voir</button>
+            @if (config().update) {
+              <button type="button" class="btn btn-small" (click)="edit(row)">{{ config().updateLabel ?? 'Modifier' }}</button>
+            }
+            @for (action of config().actions; track action.label) {
+              @if (!action.show || action.show(row)) {
+                <button type="button" class="btn btn-small btn-dark" (click)="action.run(row)">{{ action.label }}</button>
+              }
+            }
+            @if (config().remove) {
+              <button type="button" class="btn btn-small btn-danger" (click)="deleting.set(row)">Supprimer</button>
+            }
+          </td>
+        </tr>
+        @if (childTables().get(row[config().idKey]); as tables) {
+          <tr class="child">
+            <td [attr.colspan]="config().columns.length + 2">
+              @for (child of tables; track child.key) {
+                <h3>{{ child.title }}</h3>
+                <app-data-table [config]="child" />
+              }
+            </td>
+          </tr>
+        }
+      } @empty {
+        <tr>
+          <td class="empty" [attr.colspan]="config().columns.length + 2">Aucun élément.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+<div class="pager">
+  <span class="muted">{{ filtered().length }} élément(s) · page {{ currentPage() + 1 }} / {{ pageCount() }}</span>
+  <button type="button" class="btn btn-small" [disabled]="currentPage() === 0" (click)="page.set(currentPage() - 1)">Précédent</button>
+  <button type="button" class="btn btn-small" [disabled]="currentPage() >= pageCount() - 1" (click)="page.set(currentPage() + 1)">Suivant</button>
+</div>
+
+@if (editing() !== undefined) {
+  <app-modal [heading]="(editing() ? 'Modifier' : 'Ajouter') + ' — ' + config().title" (closed)="editing.set(undefined)">
+    <app-entity-form [fields]="config().fields ?? []" [value]="editing() ?? undefined" (saved)="save($event)" (cancelled)="editing.set(undefined)" />
+  </app-modal>
+}
+@if (viewing(); as row) {
+  <app-modal [heading]="config().title" (closed)="viewing.set(undefined)">
+    <app-info-card [columns]="config().columns" [item]="row" />
+  </app-modal>
+}
+@if (deleting()) {
+  <app-confirm-dialog (confirmed)="confirmDelete()" (cancelled)="deleting.set(undefined)" />
+}

@@ -62,7 +62,7 @@ public class CityController {
                     content = @Content(mediaType = MEDIA, schema = @Schema(implementation = City.class),
                             examples = @ExampleObject(value = """
                                     {"idCity":1,"nom":"Tunis","pays":"TN",\
-                                    "latitude":36.8,"longitude":10.18}"""))),
+                                    "latitude":36.8,"longitude":10.18,"zoneId":"TUN"}"""))),
             @ApiResponse(responseCode = "400", description = INVALID)
     })
     @PostMapping
@@ -73,7 +73,7 @@ public class CityController {
                     required = true,
                     content = @Content(mediaType = MEDIA,
                             examples = @ExampleObject(value = """
-                                    {"nom":"Sfax","pays":"TN","latitude":34.74,"longitude":10.76}""")))
+                                    {"nom":"Sfax","pays":"TN","latitude":34.74,"longitude":10.76,"zoneId":"SFX"}""")))
             @RequestBody City city) {
         return cityService.create(city);
     }
@@ -92,7 +92,7 @@ public class CityController {
         return cityService.update(id, city);
     }
 
-    @Operation(summary = "Supprimer une ville", description = "Supprime définitivement une ville.")
+    @Operation(summary = "Supprimer une ville", description = "Supprime la ville, ses prévisions, ses précisions et sa correction.")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Ville supprimée"),
             @ApiResponse(responseCode = "404", description = NOT_FOUND)

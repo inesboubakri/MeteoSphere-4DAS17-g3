@@ -6,7 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "forecast_accuracy")
@@ -20,9 +20,12 @@ public class ForecastAccuracy {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idAccuracy;
 
-    private LocalDateTime dateEvaluation;
-    private Double mae;
-    private Double rmse;
+    private LocalDate dateEvaluation;
+    private Long cityId;
+    /** Écart absolu moyen entre prévu et mesuré, en °C. */
+    private Double erreurMoyenne;
+    /** Part des prévisions proches de la mesure, en %. */
+    private Double tauxPrecision;
 
     @ManyToOne
     @JoinColumn(name = "model_id")

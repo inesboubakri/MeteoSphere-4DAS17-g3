@@ -1,0 +1,2 @@
+.bottom { display: grid; gap: 1.25rem; grid-template-columns: 1fr 1fr; }
+@media (max-width: 900px) { .bottom { grid-template-columns: 1fr; } }

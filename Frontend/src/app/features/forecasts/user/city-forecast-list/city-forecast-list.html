@@ -1,0 +1,46 @@
+<app-page-header heading="Prévisions">
+  @if (auth.isLoggedIn()) {
+    <button type="button" class="btn" [disabled]="favourite() === cityId()" (click)="setFavourite()">
+      {{ favourite() === cityId() ? '★ Ville favorite' : '☆ Mettre en favori' }}
+    </button>
+  }
+</app-page-header>
+@if (service.error()) {
+  <p class="error" role="alert">{{ service.error() }}</p>
+}
+<div class="tabs">
+  @for (city of service.cities.all(); track city.idCity) {
+    <button type="button" class="btn" [class.active]="city.idCity === cityId()" (click)="select(city.idCity)">{{ city.nom }}</button>
+  }
+</div>
+
+<h2>Heure par heure</h2>
+<div class="grid small">
+  @for (forecast of hourly(); track forecast.idForecast) {
+    <article class="card card-soft">
+      <p class="muted">{{ forecast.dateCible | date: 'HH:mm' }}</p>
+      <p class="big">{{ service.conditionOf(forecast)?.icone }} {{ forecast.temperature }}°</p>
+      @if (auth.isLoggedIn()) {
+        <a [routerLink]="[forecast.idForecast]">Détails</a>
+      }
+    </article>
+  } @empty {
+    <p class="empty">Aucune prévision.</p>
+  }
+</div>
+
+<h2>Prochains jours</h2>
+<div class="grid small">
+  @for (forecast of daily(); track forecast.idForecast) {
+    <article class="card">
+      <p class="muted">{{ forecast.dateCible | date: 'dd/MM' }}</p>
+      <p class="big">{{ service.conditionOf(forecast)?.icone }} {{ forecast.temperature }}°</p>
+      <p class="muted">{{ service.conditionOf(forecast)?.libelle }} · vent {{ forecast.vitesseVent }} km/h</p>
+      @if (auth.isLoggedIn()) {
+        <a [routerLink]="[forecast.idForecast]">Détails</a>
+      }
+    </article>
+  } @empty {
+    <p class="empty">Aucune prévision.</p>
+  }
+</div>

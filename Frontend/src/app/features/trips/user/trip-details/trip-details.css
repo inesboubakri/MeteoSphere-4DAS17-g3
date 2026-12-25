@@ -1,0 +1,4 @@
+.columns { display: grid; gap: 1.25rem; grid-template-columns: 3fr 2fr; align-items: start; }
+.line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; padding: 0.55rem 0; border-bottom: 1px solid var(--border); }
+.actions { margin-top: 0.8rem; }
+@media (max-width: 900px) { .columns { grid-template-columns: 1fr; } }

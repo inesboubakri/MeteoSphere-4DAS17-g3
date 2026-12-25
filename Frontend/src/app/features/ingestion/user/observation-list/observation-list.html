@@ -1,0 +1,12 @@
+<app-page-header heading="Dernières observations" subtitle="Météo mesurée par les sources externes." />
+<div class="grid">
+  @for (observation of latest(); track observation.idObservation) {
+    <a class="card" [routerLink]="[observation.idObservation]">
+      <h2>{{ service.zoneName(observation.zoneId) }}</h2>
+      <p>{{ observation.payload }}</p>
+      <p class="muted">{{ observation.dateReception | date: 'dd/MM HH:mm' }}</p>
+    </a>
+  } @empty {
+    <p class="empty">Aucune observation.</p>
+  }
+</div>

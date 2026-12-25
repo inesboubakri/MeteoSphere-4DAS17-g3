@@ -1,0 +1,2 @@
+.area { max-width: 1200px; min-height: calc(100vh - 2rem); margin: 1rem auto; display: flex; flex-direction: column; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); }
+main { flex: 1; padding: 1.25rem 1.5rem; }

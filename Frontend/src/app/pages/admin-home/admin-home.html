@@ -1,0 +1,22 @@
+<app-page-header heading="Dashboard" subtitle="Vue d’ensemble de la plateforme." />
+<div class="stack">
+  <div class="grid">
+    @for (stat of stats(); track stat.label) {
+      <app-stat-card [label]="stat.label" [value]="stat.value" [icon]="stat.icon" [link]="stat.link" />
+    }
+  </div>
+  <div class="bottom">
+    <section class="card">
+      <h2>Stations</h2>
+      <app-map [markers]="markers()" [height]="260" />
+    </section>
+    <section class="card">
+      <h2>Activité récente</h2>
+      @for (event of activity(); track $index) {
+        <p>{{ event.text }} <span class="muted">{{ event | cell: dateColumn }}</span></p>
+      } @empty {
+        <p class="empty">Aucune activité.</p>
+      }
+    </section>
+  </div>
+</div>

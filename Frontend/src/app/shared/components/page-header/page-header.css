@@ -1,0 +1,2 @@
+.header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.header h1, .header p { margin: 0; }

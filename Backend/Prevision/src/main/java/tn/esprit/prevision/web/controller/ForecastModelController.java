@@ -34,7 +34,7 @@ public class ForecastModelController {
     private final IForecastModelService modelService;
 
     @Operation(summary = "Lister les modèles de prévision",
-               description = "Retourne tous les modèles météo enregistrés (actifs et inactifs).")
+               description = "Retourne tous les modèles météo enregistrés.")
     @ApiResponses(@ApiResponse(responseCode = "200", description = "Liste retournée",
             content = @Content(mediaType = MEDIA,
                     schema = @Schema(implementation = ForecastModel.class))))
@@ -72,7 +72,7 @@ public class ForecastModelController {
                     required = true,
                     content = @Content(mediaType = MEDIA,
                             examples = @ExampleObject(value = """
-                                    {"nom":"GFS","version":"v16","fournisseur":"NOAA","actif":true}""")))
+                                    {"nom":"GFS","version":"v16","description":"Modèle global de la NOAA"}""")))
             @RequestBody ForecastModel model) {
         return modelService.create(model);
     }
@@ -91,7 +91,7 @@ public class ForecastModelController {
         return modelService.update(id, model);
     }
 
-    @Operation(summary = "Supprimer un modèle de prévision")
+    @Operation(summary = "Supprimer un modèle, ses prévisions et ses précisions")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Modèle supprimé"),
             @ApiResponse(responseCode = "404", description = NOT_FOUND)

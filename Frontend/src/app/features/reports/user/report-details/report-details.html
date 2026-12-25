@@ -1,0 +1,72 @@
+@if (report(); as current) {
+  <app-page-header [heading]="current.type | label" [subtitle]="current.zoneId + ' · ' + (current.dateCreation | date: 'dd/MM/yyyy HH:mm')">
+    <a class="btn" routerLink="..">Retour</a>
+    @if (isMine()) {
+      <a class="btn btn-primary" routerLink="modifier">Modifier</a>
+    }
+  </app-page-header>
+  <div class="stack">
+    <section class="card">
+      <div class="row">
+        <app-status-badge [status]="current.statut" />
+        <app-status-badge [status]="current.gravite" />
+      </div>
+      <p>{{ current.description }}</p>
+      <div class="row">
+        <button type="button" class="btn" [class.btn-dark]="myVote() === Vote.CONFIRME" (click)="vote(Vote.CONFIRME)">
+          👍 Je confirme ({{ service.votesOf(current.idReport, Vote.CONFIRME) }})
+        </button>
+        <button type="button" class="btn" [class.btn-dark]="myVote() === Vote.CONTESTE" (click)="vote(Vote.CONTESTE)">
+          👎 Je conteste ({{ service.votesOf(current.idReport, Vote.CONTESTE) }})
+        </button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="row spread">
+        <h2>Photos</h2>
+        @if (isMine()) {
+          <button type="button" class="btn btn-small btn-primary" (click)="addPhoto()">+ Photo</button>
+        }
+      </div>
+      @for (photo of photos(); track photo.idPhoto) {
+        <div class="row spread">
+          <span>📷 {{ photo.url }}</span>
+          @if (isMine()) {
+            <button type="button" class="btn btn-small" (click)="deletePhoto(photo.idPhoto)">Supprimer</button>
+          }
+        </div>
+      } @empty {
+        <p class="muted">Aucune photo.</p>
+      }
+    </section>
+
+    <section class="card">
+      <div class="row spread">
+        <h2>Commentaires</h2>
+        <button type="button" class="btn btn-small btn-primary" (click)="editComment()">Commenter</button>
+      </div>
+      @for (comment of comments(); track comment.idComment) {
+        <div class="row spread">
+          <p>{{ comment.contenu }} <span class="muted">{{ comment.dateCreation | date: 'dd/MM HH:mm' }}</span></p>
+          @if (comment.userId === auth.userId()) {
+            <span class="row">
+              <button type="button" class="btn btn-small" (click)="editComment(comment)">Modifier</button>
+              <button type="button" class="btn btn-small" (click)="deleteComment(comment.idComment)">Supprimer</button>
+            </span>
+          }
+        </div>
+      } @empty {
+        <p class="muted">Aucun commentaire.</p>
+      }
+    </section>
+  </div>
+  @if (form(); as request) {
+    <app-form-modal [request]="request" (closed)="form.set(null)" />
+  }
+  @if (pendingDelete()) {
+    <app-confirm-dialog (confirmed)="confirmDelete()" (cancelled)="pendingDelete.set(null)" />
+  }
+} @else {
+  <p class="empty">Signalement introuvable.</p>
+}

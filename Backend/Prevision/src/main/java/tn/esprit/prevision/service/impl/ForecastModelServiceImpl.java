@@ -5,7 +5,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.prevision.domain.ForecastModel;
 import tn.esprit.prevision.exception.ResourceNotFoundException;
-import tn.esprit.prevision.repository.IForecastModelRepository;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.prevision.repository.*;
 import tn.esprit.prevision.service.IForecastModelService;
 
 @Service
@@ -13,6 +14,8 @@ import tn.esprit.prevision.service.IForecastModelService;
 public class ForecastModelServiceImpl implements IForecastModelService {
 
     private final IForecastModelRepository modelRepository;
+    private final IForecastRepository forecastRepository;
+    private final IForecastAccuracyRepository accuracyRepository;
 
     @Override
     public ForecastModel create(ForecastModel model) {
@@ -40,16 +43,19 @@ public class ForecastModelServiceImpl implements IForecastModelService {
         ForecastModel existant = findById(id);
         existant.setNom(model.getNom());
         existant.setVersion(model.getVersion());
-        existant.setFournisseur(model.getFournisseur());
-        existant.setActif(model.getActif());
+        existant.setDescription(model.getDescription());
         return modelRepository.save(existant);
     }
 
+    /** Supprime aussi les prévisions et précisions du modèle. */
     @Override
+    @Transactional
     public void deleteById(Long id) {
         if (!modelRepository.existsById(id)) {
             throw new ResourceNotFoundException("Modèle de prévision", id);
         }
+        forecastRepository.deleteByForecastModel_IdModel(id);
+        accuracyRepository.deleteByForecastModel_IdModel(id);
         modelRepository.deleteById(id);
     }
 

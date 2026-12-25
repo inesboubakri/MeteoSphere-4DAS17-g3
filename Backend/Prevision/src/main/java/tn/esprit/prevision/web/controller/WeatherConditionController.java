@@ -73,7 +73,7 @@ public class WeatherConditionController {
                     content = @Content(mediaType = MEDIA,
                             examples = @ExampleObject(value = """
                                     {"code":"SUNNY","libelle":"Ensoleillé",\
-                                    "description":"Ciel dégagé, fort ensoleillement"}""")))
+                                    "icone":"☀️"}""")))
             @RequestBody WeatherCondition condition) {
         return conditionService.create(condition);
     }
@@ -92,7 +92,7 @@ public class WeatherConditionController {
         return conditionService.update(id, condition);
     }
 
-    @Operation(summary = "Supprimer une condition météo")
+    @Operation(summary = "Supprimer une condition météo et ses prévisions")
     @ApiResponses({
             @ApiResponse(responseCode = "204", description = "Condition supprimée"),
             @ApiResponse(responseCode = "404", description = NOT_FOUND)

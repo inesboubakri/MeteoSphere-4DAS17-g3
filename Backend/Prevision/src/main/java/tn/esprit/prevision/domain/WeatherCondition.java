@@ -23,7 +23,7 @@ public class WeatherCondition {
 
     private String code;
     private String libelle;
-    private String description;
+    private String icone;
 
     @OneToMany(mappedBy = "weatherCondition")
     @JsonIgnore

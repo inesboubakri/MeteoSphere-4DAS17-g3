@@ -26,6 +26,9 @@ public class City {
     private Double latitude;
     private Double longitude;
 
+    /** Zone partagée avec les autres microservices (mesures, vigilance...). */
+    private String zoneId;
+
     @OneToMany(mappedBy = "city")
     @JsonIgnore
     private List<Forecast> forecasts;

@@ -5,7 +5,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.prevision.domain.City;
 import tn.esprit.prevision.exception.ResourceNotFoundException;
-import tn.esprit.prevision.repository.ICityRepository;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.prevision.repository.*;
 import tn.esprit.prevision.service.ICityService;
 
 @Service
@@ -13,6 +14,9 @@ import tn.esprit.prevision.service.ICityService;
 public class CityServiceImpl implements ICityService {
 
     private final ICityRepository cityRepository;
+    private final IForecastRepository forecastRepository;
+    private final IForecastAccuracyRepository accuracyRepository;
+    private final IForecastCorrectionRepository correctionRepository;
 
     @Override
     public City create(City city) {
@@ -42,14 +46,20 @@ public class CityServiceImpl implements ICityService {
         existant.setPays(city.getPays());
         existant.setLatitude(city.getLatitude());
         existant.setLongitude(city.getLongitude());
+        existant.setZoneId(city.getZoneId());
         return cityRepository.save(existant);
     }
 
+    /** Supprime aussi les prévisions, précisions et corrections de la ville. */
     @Override
+    @Transactional
     public void deleteById(Long id) {
         if (!cityRepository.existsById(id)) {
             throw new ResourceNotFoundException("Ville", id);
         }
+        forecastRepository.deleteByCity_IdCity(id);
+        accuracyRepository.deleteByCityId(id);
+        correctionRepository.deleteByCityId(id);
         cityRepository.deleteById(id);
     }
 

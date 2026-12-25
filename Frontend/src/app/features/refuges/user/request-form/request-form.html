@@ -1,0 +1,8 @@
+<app-page-header [heading]="id() ? 'Modifier ma demande' : 'Demander de l’aide'" />
+@if (id() && !request()) {
+  <p class="empty">Demande introuvable.</p>
+} @else {
+  <div class="card form">
+    <app-entity-form [fields]="fields" [value]="request()" (saved)="save($event)" (cancelled)="back()" />
+  </div>
+}

@@ -1,0 +1,48 @@
+<app-page-header heading="Qualité de l’air" subtitle="Derniers relevés par zone." />
+<div class="stack">
+  @if (auth.isLoggedIn()) {
+    <section class="card">
+      <h2>Mon profil santé</h2>
+      @if (profile(); as current) {
+        <p>{{ current.profil | label }}</p>
+        <div class="row">
+          <a class="btn btn-small" routerLink="profil-sante">Modifier</a>
+          <button type="button" class="btn btn-small btn-danger" (click)="deleting.set(true)">Supprimer</button>
+        </div>
+        <h3 class="advice-title">Conseils pour vous</h3>
+        @for (advice of advices(); track advice.idAdvice) {
+          <p>
+            <app-status-badge [status]="advice.niveau" />
+            {{ service.pollutantName(advice.idPollutant) }} : {{ advice.message }}
+          </p>
+        } @empty {
+          <p class="muted">Aucun conseil pour ce profil.</p>
+        }
+      } @else {
+        <p class="muted">Indiquez votre sensibilité pour recevoir des conseils adaptés.</p>
+        <a class="btn btn-primary" routerLink="profil-sante">Créer mon profil</a>
+      }
+    </section>
+  }
+  <app-map [markers]="markers()" />
+  <div class="grid">
+    @for (entry of zones(); track entry.zone.idZone) {
+      <article class="card">
+        <h2>{{ entry.zone.nom }}</h2>
+        @if (entry.reading; as reading) {
+          <app-status-badge [status]="reading.indice" />
+          <p>{{ service.pollutantName(reading.idPollutant) }} : {{ reading.concentration }}</p>
+          <p class="muted">{{ reading.dateMesure | date: 'dd/MM HH:mm' }}</p>
+        } @else {
+          <p class="muted">Aucun relevé.</p>
+        }
+        @if (auth.isLoggedIn()) {
+          <a class="btn btn-small" [routerLink]="['/app/air', entry.zone.idZone]">Détails</a>
+        }
+      </article>
+    }
+  </div>
+</div>
+@if (deleting()) {
+  <app-confirm-dialog message="Supprimer votre profil santé ?" (confirmed)="deleteProfile()" (cancelled)="deleting.set(false)" />
+}

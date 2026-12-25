@@ -23,8 +23,7 @@ public class ForecastModel {
 
     private String nom;
     private String version;
-    private String fournisseur;
-    private Boolean actif;
+    private String description;
 
     @OneToMany(mappedBy = "forecastModel")
     @JsonIgnore

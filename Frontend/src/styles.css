@@ -1,0 +1,86 @@
+/* Toutes les couleurs sont définies ici, une seule fois. */
+:root {
+  --navy: #1b2640;
+  --orange: #f5822a;
+  --lime: #d8ee8a;
+  --light: #f6f6f6;
+  --white: #ffffff;
+  --sky: #a9dde0;
+  --peach: #f4cfc0;
+  --text-soft: #6d7488;
+  --border: #e8e9ee;
+  --danger: #c8372d;
+  --green: #2f8f5b;
+  --yellow: #f2c230;
+  --overlay: rgba(27, 38, 64, 0.45);
+  --gradient: linear-gradient(135deg, var(--sky), var(--peach));
+  --radius: 20px;
+  --radius-small: 12px;
+  --shadow: 0 8px 28px rgba(27, 38, 64, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--gradient) fixed;
+  color: var(--navy);
+}
+
+h1, h2, h3 { margin: 0 0 0.6rem; font-weight: 600; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.2rem; }
+h3 { font-size: 1rem; }
+a { color: inherit; }
+.muted { color: var(--text-soft); font-size: 0.9rem; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 0;
+  border-radius: var(--radius-small);
+  padding: 0.55rem 1rem;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-decoration: none;
+  background: var(--light);
+  color: var(--navy);
+}
+.btn:hover { filter: brightness(0.96); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn-primary { background: var(--orange); color: var(--white); }
+.btn-dark { background: var(--navy); color: var(--white); }
+.btn-danger { background: var(--danger); color: var(--white); }
+.btn-small { padding: 0.3rem 0.65rem; font-size: 0.8rem; }
+
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+}
+.card-soft { background: var(--light); box-shadow: none; }
+
+.grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.stack { display: flex; flex-direction: column; gap: 1.25rem; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.spread { justify-content: space-between; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+.tabs .btn.active { background: var(--navy); color: var(--white); }
+
+input:not([type='checkbox']), select, textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  padding: 0.6rem 0.75rem;
+  font: inherit;
+  color: var(--navy);
+  background: var(--white);
+}
+label { display: block; font-size: 0.85rem; margin-bottom: 0.3rem; }
+.error { color: var(--danger); font-size: 0.8rem; margin: 0.25rem 0 0; }
+.empty { text-align: center; color: var(--text-soft); padding: 1.5rem; }

@@ -5,7 +5,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.prevision.domain.WeatherCondition;
 import tn.esprit.prevision.exception.ResourceNotFoundException;
-import tn.esprit.prevision.repository.IWeatherConditionRepository;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.prevision.repository.*;
 import tn.esprit.prevision.service.IWeatherConditionService;
 
 @Service
@@ -13,6 +14,7 @@ import tn.esprit.prevision.service.IWeatherConditionService;
 public class WeatherConditionServiceImpl implements IWeatherConditionService {
 
     private final IWeatherConditionRepository conditionRepository;
+    private final IForecastRepository forecastRepository;
 
     @Override
     public WeatherCondition create(WeatherCondition condition) {
@@ -40,15 +42,18 @@ public class WeatherConditionServiceImpl implements IWeatherConditionService {
         WeatherCondition existant = findById(id);
         existant.setCode(condition.getCode());
         existant.setLibelle(condition.getLibelle());
-        existant.setDescription(condition.getDescription());
+        existant.setIcone(condition.getIcone());
         return conditionRepository.save(existant);
     }
 
+    /** Supprime aussi les prévisions liées à la condition. */
     @Override
+    @Transactional
     public void deleteById(Long id) {
         if (!conditionRepository.existsById(id)) {
             throw new ResourceNotFoundException("Condition météo", id);
         }
+        forecastRepository.deleteByWeatherCondition_IdCondition(id);
         conditionRepository.deleteById(id);
     }
 

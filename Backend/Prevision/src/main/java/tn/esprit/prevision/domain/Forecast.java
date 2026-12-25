@@ -1,11 +1,12 @@
 package tn.esprit.prevision.domain;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import tn.esprit.prevision.domain.enums.HorizonPrevision;
+import tn.esprit.prevision.domain.enums.TypePrevision;
 
 import java.time.LocalDateTime;
 
@@ -21,15 +22,22 @@ public class Forecast {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idForecast;
 
-    private LocalDateTime datePrevision;
+    private LocalDateTime dateEmission;
+    private LocalDateTime dateCible;
 
     @Enumerated(EnumType.STRING)
-    private HorizonPrevision horizon;
+    private TypePrevision typePrevision;
 
     private Double temperature;
     private Double humidite;
     private Double vitesseVent;
-    private Double probabilitePluie;
+    private Double pression;
+    private Double precipitation;
+
+    /** Température + écart local de la ville (forecast_corrections) ; calculée à la lecture, jamais stockée. */
+    @Transient
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Double temperatureCorrigee;
 
     @ManyToOne
     @JoinColumn(name = "city_id")
@@ -42,4 +50,10 @@ public class Forecast {
     @ManyToOne
     @JoinColumn(name = "model_id")
     private ForecastModel forecastModel;
+
+    /** Ancien nom de dateCible, encore lu par le client Feign d'Air & Santé. */
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    public LocalDateTime getDatePrevision() {
+        return dateCible;
+    }
 }

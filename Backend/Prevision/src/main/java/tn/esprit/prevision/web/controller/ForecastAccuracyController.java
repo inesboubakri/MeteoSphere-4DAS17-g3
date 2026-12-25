@@ -35,7 +35,7 @@ public class ForecastAccuracyController {
     private final IForecastAccuracyService accuracyService;
 
     @Operation(summary = "Lister les mesures de précision",
-               description = "Retourne toutes les évaluations MAE/RMSE enregistrées pour les modèles.")
+               description = "Retourne toutes les évaluations enregistrées pour les modèles.")
     @ApiResponses(@ApiResponse(responseCode = "200", description = "Liste retournée",
             content = @Content(mediaType = MEDIA,
                     schema = @Schema(implementation = ForecastAccuracy.class))))
@@ -59,7 +59,7 @@ public class ForecastAccuracyController {
     }
 
     @Operation(summary = "Créer une mesure de précision",
-               description = "Enregistre une évaluation MAE/RMSE pour un modèle donné.")
+               description = "Enregistre une évaluation pour un modèle et une ville.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Mesure créée",
                     content = @Content(mediaType = MEDIA,
@@ -74,13 +74,29 @@ public class ForecastAccuracyController {
                     content = @Content(mediaType = MEDIA,
                             examples = @ExampleObject(value = """
                                     {
-                                      "dateEvaluation": "2026-11-29T00:00:00",
-                                      "mae": 1.23,
-                                      "rmse": 1.87,
+                                      "dateEvaluation": "2026-12-25",
+                                      "cityId": 1,
+                                      "erreurMoyenne": 1.2,
+                                      "tauxPrecision": 91.0,
                                       "forecastModel": {"idModel": 1}
                                     }""")))
             @RequestBody ForecastAccuracy accuracy) {
         return accuracyService.create(accuracy);
+    }
+
+    @Operation(summary = "Recalculer la précision d'un modèle pour une ville",
+               description = "Appelle Ingestion (OpenFeign), compare les températures mesurées aux prévisions "
+                       + "horaires, puis met à jour la précision et la correction de la ville.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Précision recalculée"),
+            @ApiResponse(responseCode = "404", description = "Ville ou modèle introuvable"),
+            @ApiResponse(responseCode = "409", description = "Ville sans zone, ou aucune mesure comparable"),
+            @ApiResponse(responseCode = "502", description = "Réponse d'Ingestion illisible"),
+            @ApiResponse(responseCode = "503", description = "Ingestion indisponible")
+    })
+    @PostMapping("/recalculate")
+    public ForecastAccuracy recalculate(@RequestParam Long cityId, @RequestParam Long modelId) {
+        return accuracyService.recalculate(cityId, modelId);
     }
 
     @Operation(summary = "Modifier une mesure de précision")

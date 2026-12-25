@@ -1,0 +1,3 @@
+.field { margin-bottom: 0.9rem; }
+.check { display: flex; gap: 0.5rem; align-items: center; }
+.actions { justify-content: flex-end; }

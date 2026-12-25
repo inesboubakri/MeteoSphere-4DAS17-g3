@@ -1,0 +1,4 @@
+.hero { background: var(--gradient); border-radius: var(--radius); padding: 3rem 2rem; margin-bottom: 1.25rem; }
+.hero h1 { font-size: 2rem; max-width: 560px; }
+.tile { display: flex; gap: 0.8rem; align-items: center; text-decoration: none; }
+.tile app-icon { color: var(--orange); }

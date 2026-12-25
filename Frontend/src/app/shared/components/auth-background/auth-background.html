@@ -1,0 +1,41 @@
+<svg viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="auth-sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" class="sky-stop" />
+      <stop offset="1" class="peach-stop" />
+    </linearGradient>
+    <path id="auth-cloud" d="M40 80h150a38 38 0 000-76 56 56 0 00-104-14 40 40 0 00-46 40 26 26 0 000 50z" />
+  </defs>
+  <rect width="1200" height="760" fill="url(#auth-sky)" />
+
+  <!-- soleil -->
+  <circle class="halo" cx="930" cy="170" r="130" />
+  <circle class="sun" cx="930" cy="170" r="80" />
+
+  <use href="#auth-cloud" class="cloud" transform="translate(110 130) scale(1.2)" />
+  <use href="#auth-cloud" class="cloud soft" transform="translate(850 230) scale(1.5)" />
+  <use href="#auth-cloud" class="cloud soft" transform="translate(420 90) scale(0.7)" />
+  <use href="#auth-cloud" class="cloud" transform="translate(1030 90) scale(0.6)" />
+
+  <!-- pluie -->
+  <path class="rain" d="M150 245l-14 30M200 250l-14 30M250 245l-14 30M300 250l-14 30M175 295l-14 30M225 300l-14 30M275 295l-14 30" />
+
+  <!-- collines -->
+  <path class="hill-back" d="M0 560Q180 440 380 540T760 520T1200 500V760H0z" />
+  <path class="hill-front" d="M0 650Q240 560 520 645T1200 610V760H0z" />
+
+  <!-- station météo -->
+  <g class="station">
+    <path d="M190 640V500M170 640h40M150 505h80" />
+    <circle cx="150" cy="505" r="11" />
+    <circle cx="230" cy="505" r="11" />
+    <path d="M190 500l34-24" />
+  </g>
+
+  <!-- maisons -->
+  <g class="house">
+    <path d="M940 640v-60l40-34 40 34v60z" />
+    <path d="M1035 650v-44l30-26 30 26v44z" />
+  </g>
+  <path class="door" d="M968 640v-30h24v30zM1055 650v-22h20v22z" />
+</svg>

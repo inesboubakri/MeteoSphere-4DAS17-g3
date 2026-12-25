@@ -9,4 +9,6 @@ public interface IForecastAccuracyService {
     List<ForecastAccuracy> findAll();
     ForecastAccuracy update(Long id, ForecastAccuracy accuracy);
     void deleteById(Long id);
+    /** Compare les observations d'Ingestion aux prévisions du modèle pour cette ville. */
+    ForecastAccuracy recalculate(Long cityId, Long modelId);
 }
