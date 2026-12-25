@@ -18,8 +18,9 @@ import java.util.List;
 public class DepassementSeuilScheduler {
     private final IAirReadingRepository airReadingRepository;
 
+    /** Renvoie le nombre de dépassements, affiché dans la page d'administration. */
     @Scheduled(cron = "0 0 7 * * *")
-    public void alerterDepassements() {
+    public int alerterDepassements() {
         int fenetreHeures =
                 AirQualityGlobalConfig.getInstance()
                         .getFenetreAlerteHeures();
@@ -33,5 +34,6 @@ public class DepassementSeuilScheduler {
                 r.getPollutant().getUnite(), r.getPollutant().getSeuilAlerte()
         ));
         log.info("[SCHEDULER] {} depassement(s) detecte(s) sur {}h", depassements.size(), fenetreHeures);
+        return depassements.size();
     }
 }

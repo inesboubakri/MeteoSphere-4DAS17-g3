@@ -2,7 +2,8 @@
 <app-auth-background />
 <div class="auth card">
   <h1>Inscription</h1>
-  <p class="muted">Les comptes sont créés dans Keycloak par un administrateur (rôle et identifiant utilisateur).</p>
+  <p class="muted">Vous allez être redirigé vers Keycloak pour créer votre compte.</p>
+  <button type="button" class="btn btn-primary" (click)="auth.register()">Créer mon compte</button>
   <p class="muted">Déjà inscrit ? <a routerLink="/connexion">Se connecter</a></p>
 </div>
 </div>

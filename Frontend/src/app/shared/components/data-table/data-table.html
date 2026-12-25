@@ -1,7 +1,7 @@
 <div class="toolbar">
   <input type="search" placeholder="Rechercher…" aria-label="Rechercher" [value]="search()" (input)="setSearch($any($event.target).value)" />
   @if (config().create) {
-    <button type="button" class="btn btn-primary" (click)="add()">+ Ajouter</button>
+    <button type="button" class="btn btn-primary" (click)="add()">+ {{ config().createLabel ?? 'Ajouter' }}</button>
   }
 </div>
 
@@ -54,7 +54,7 @@
               }
             }
             @if (config().remove) {
-              <button type="button" class="btn btn-small btn-danger" (click)="deleting.set(row)">Supprimer</button>
+              <button type="button" class="btn btn-small btn-danger" (click)="deleting.set(row)">{{ config().removeLabel ?? 'Supprimer' }}</button>
             }
           </td>
         </tr>
@@ -84,8 +84,8 @@
 </div>
 
 @if (editing() !== undefined) {
-  <app-modal [heading]="(editing() ? 'Modifier' : 'Ajouter') + ' — ' + config().title" (closed)="editing.set(undefined)">
-    <app-entity-form [fields]="config().fields ?? []" [value]="editing() ?? undefined" (saved)="save($event)" (cancelled)="editing.set(undefined)" />
+  <app-modal [heading]="(editing() ? (config().updateLabel ?? 'Modifier') : (config().createLabel ?? 'Ajouter')) + ' — ' + config().title" (closed)="editing.set(undefined)">
+    <app-entity-form [fields]="formFields()" [value]="editing() ?? undefined" (saved)="save($event)" (cancelled)="editing.set(undefined)" />
   </app-modal>
 }
 @if (viewing(); as row) {
@@ -94,5 +94,6 @@
   </app-modal>
 }
 @if (deleting()) {
-  <app-confirm-dialog (confirmed)="confirmDelete()" (cancelled)="deleting.set(undefined)" />
+  <app-confirm-dialog [action]="config().removeLabel ?? 'Supprimer'"
+    [message]="'Voulez-vous vraiment ' + (config().removeLabel ?? 'Supprimer').toLowerCase() + ' cet élément ?'" (confirmed)="confirmDelete()" (cancelled)="deleting.set(undefined)" />
 }

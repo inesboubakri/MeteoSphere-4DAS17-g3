@@ -14,6 +14,10 @@ describe('AuthService', () => {
     expect(user).toEqual({ userId: 1, nom: 'Ahmed Ben Ahmed', email: 'ahmed@meteosphere.tn', role: Role.ADMIN });
   });
 
+  it('utilise compteId pour un compte créé par inscription', () => {
+    expect(userFromToken({ compteId: 1766650000000, roles: ['user'] }).userId).toBe(1766650000000);
+  });
+
   it('donne le rôle USER quand le rôle admin est absent', () => {
     expect(userFromToken({ preferred_username: 'amine', userId: 2, roles: ['user'] }).role).toBe(Role.USER);
     expect(userFromToken({}).role).toBe(Role.USER);

@@ -5,7 +5,8 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { API_URL } from '../../../core/http/api';
 import { HttpCollection } from '../../../shared/data/http-collection';
 import {
-  AirReading, AirZone, ConseilPersonnalise, HealthAdvice, Pollutant, PollutionSource, SensitivityCache, StatistiqueProfil, ZoneVent,
+  AirReading, AirZone, ConseilPersonnalise, HealthAdvice, IndiceQualiteAir, PageOf, Pollutant, PollutionMoyenne, PollutionSource,
+  ProfilSante, SensitivityCache, StatistiqueProfil, TopZone, TypeSourcePollution, TypeZone, ZoneVent,
 } from '../models/air.models';
 
 /** Données du microservice Air & Santé, lues à travers le Gateway. */
@@ -63,7 +64,83 @@ export class AirService {
     this.http.post(`${API_URL}/air-readings/import/${zoneId}`, null).subscribe({ next: this.reload, error: () => undefined });
   }
 
-  zoneName(id: number): string {
+  // ===================== Recherches et rapports =====================
+
+  zonesParNom(nom: string): Observable<AirZone[]> {
+    return this.http.get<AirZone[]>(`${API_URL}/air-zones/nom`, { params: { nom } });
+  }
+
+  zonesParType(type: TypeZone): Observable<AirZone[]> {
+    return this.http.get<AirZone[]>(`${API_URL}/air-zones/type`, { params: { type } });
+  }
+
+  polluantsParSymbole(symbole: string): Observable<Pollutant[]> {
+    return this.http.get<Pollutant[]>(`${API_URL}/pollutants/symbole`, { params: { symbole } });
+  }
+
+  sourcesParType(type: TypeSourcePollution): Observable<PollutionSource[]> {
+    return this.http.get<PollutionSource[]>(`${API_URL}/pollution-sources/type`, { params: { type } });
+  }
+
+  sourcesParPolluant(pollutantId: number): Observable<PollutionSource[]> {
+    return this.http.get<PollutionSource[]>(`${API_URL}/pollution-sources/polluant/${pollutantId}`);
+  }
+
+  conseilsParNiveauEtProfil(niveau: IndiceQualiteAir, profil: ProfilSante): Observable<HealthAdvice[]> {
+    return this.http.get<HealthAdvice[]>(`${API_URL}/health-advices/recherche`, { params: { niveau, profil } });
+  }
+
+  moyennes(): Observable<PollutionMoyenne[]> {
+    return this.http.get<PollutionMoyenne[]>(`${API_URL}/air-readings/moyenne-zones`);
+  }
+
+  topZones(limit: number): Observable<TopZone[]> {
+    return this.http.get<TopZone[]>(`${API_URL}/air-readings/top-zones`, { params: { limit } });
+  }
+
+  relevesParPeriode(zoneId: number, pollutantId: number, dateDebut: string, dateFin: string): Observable<AirReading[]> {
+    return this.http.get<AirReading[]>(`${API_URL}/air-readings/recherche`, { params: { zoneId, pollutantId, dateDebut, dateFin } });
+  }
+
+  relevesParIndice(indice: IndiceQualiteAir, page: number, size: number): Observable<PageOf<AirReading>> {
+    return this.http.get<PageOf<AirReading>>(`${API_URL}/air-readings/indice`, { params: { indice, page, size } });
+  }
+
+  /** Dernier relevé de chaque polluant dans une zone. */
+  derniersReleves(zoneId: string): Observable<AirReading[]> {
+    return this.http.get<AirReading[]>(`${API_URL}/air-readings/zone/${zoneId}/derniers`);
+  }
+
+  // ===================== Affecter / désaffecter =====================
+
+  affecterZone(sourceId: number, zoneId: number): void {
+    this.put(`pollution-sources/${sourceId}/affecter-zone/${zoneId}`);
+  }
+
+  desaffecterZone(sourceId: number): void {
+    this.put(`pollution-sources/${sourceId}/desaffecter-zone`);
+  }
+
+  /** Même adresse pour les sources (pollution-sources) et les profils (sensitivity-caches). */
+  affecterPolluant(ressource: 'pollution-sources' | 'sensitivity-caches', id: number, pollutantId: number): void {
+    this.put(`${ressource}/${id}/affecter-polluant/${pollutantId}`);
+  }
+
+  desaffecterPolluant(ressource: 'pollution-sources' | 'sensitivity-caches', id: number, pollutantId: number): void {
+    this.put(`${ressource}/${id}/desaffecter-polluant/${pollutantId}`);
+  }
+
+  private put(path: string): void {
+    this.http.put(`${API_URL}/${path}`, null).subscribe({ next: this.reload, error: () => undefined });
+  }
+
+  // ===================== Schedulers (profil dev du backend) =====================
+
+  lancerScheduler(nom: 'depassements-seuil' | 'indices-manquants'): Observable<string> {
+    return this.http.post(`${API_URL}/air-readings/scheduler/${nom}`, null, { responseType: 'text' });
+  }
+
+  zoneName(id: number | null): string {
     return this.zones.find(id)?.nom ?? '—';
   }
 

@@ -18,8 +18,9 @@ export interface AirZone {
 
 export interface PollutionSource {
   id: number;
-  zoneId: number;
-  pollutantIds?: number[];
+  /** null quand la source a été désaffectée de sa zone. */
+  zoneId: number | null;
+  pollutantIds: number[];
   nom: string;
   type: TypeSourcePollution;
   latitude: number;
@@ -44,6 +45,33 @@ export interface AirReading {
   dateMesure: string;
   source: SourceReleve;
   indice: IndiceQualiteAir;
+  zoneNom: string;
+  pollutantSymbole: string;
+  pollutantUnite: string;
+  seuilDepasse: boolean;
+}
+
+/** Rapports calculés par le backend (JPQL). */
+export interface PollutionMoyenne {
+  zoneId: number;
+  nomZone: string;
+  pollutantId: number;
+  symbole: string;
+  concentrationMoyenne: number;
+}
+
+export interface TopZone {
+  zoneId: number;
+  nomZone: string;
+  nombreDepassements: number;
+}
+
+/** Page renvoyée par Spring Data. */
+export interface PageOf<T> {
+  content: T[];
+  number: number;
+  totalPages: number;
+  totalElements: number;
 }
 
 export interface HealthAdvice {
@@ -59,6 +87,8 @@ export interface SensitivityCache {
   userId: number;
   profil: ProfilSante;
   dateMiseAJour: string;
+  /** Polluants que l'utilisateur surveille. */
+  pollutantIds: number[];
 }
 
 export interface StatistiqueProfil {

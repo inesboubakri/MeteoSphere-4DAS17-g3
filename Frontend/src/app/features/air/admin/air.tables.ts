@@ -1,8 +1,40 @@
-import { Row, TableConfig, enumOptions, toLabel } from '../../../shared/models/table-config';
-import { IndiceQualiteAir, ProfilSante, TypeSourcePollution, TypeZone } from '../models/air.models';
+import { FieldConfig, Row, TableConfig, enumOptions, toLabel } from '../../../shared/models/table-config';
+import { IndiceQualiteAir, ProfilSante, SourceReleve, TypeSourcePollution, TypeZone } from '../models/air.models';
 import { AirService } from '../services/air.service';
+import { linkedPollutants } from '../linked-pollutants.table';
 
 export function airTables(service: AirService): TableConfig[] {
+  // « get options » : la liste est relue à chaque affichage, donc à jour après le chargement.
+  const zoneField: FieldConfig = {
+    key: 'zoneId', label: 'Zone', type: 'select', required: true,
+    get options() {
+      return service.zones.all().map((z) => ({ value: z.id, label: z.nom }));
+    },
+  };
+  const pollutantField: FieldConfig = {
+    key: 'pollutantId', label: 'Polluant', type: 'select', required: true,
+    get options() {
+      return service.pollutants.all().map((p) => ({ value: p.id, label: `${p.symbole} (${p.unite})` }));
+    },
+  };
+
+  /** Zone d'une source : affecter ou désaffecter. */
+  const sourceZone = (source: Row): TableConfig => ({
+    key: 'zone',
+    title: 'Zone de la source',
+    idKey: 'id',
+    columns: [
+      { key: 'nom', label: 'Nom' },
+      { key: 'type', label: 'Type', value: (r) => toLabel(r['type']) },
+    ],
+    rows: () => service.zones.all().filter((z) => z.id === source['zoneId']),
+    fields: [zoneField],
+    createLabel: 'Affecter à une zone',
+    create: (value) => service.affecterZone(source['id'], value['zoneId']),
+    removeLabel: 'Désaffecter',
+    remove: () => service.desaffecterZone(source['id']),
+  });
+
   const sources = (zone: Row): TableConfig => ({
     key: 'sources',
     title: 'Sources de pollution',
@@ -33,10 +65,19 @@ export function airTables(service: AirService): TableConfig[] {
       { key: 'pollutantId', label: 'Polluant', value: (r) => service.pollutantName(r['pollutantId']) },
       { key: 'concentration', label: 'Concentration' },
       { key: 'indice', label: 'Indice', type: 'badge' },
+      { key: 'seuilDepasse', label: 'Seuil dépassé', type: 'bool' },
       { key: 'source', label: 'Source' },
       { key: 'dateMesure', label: 'Mesuré le', type: 'datetime' },
     ],
     rows: () => service.readings.all().filter((r) => r.zoneId === zone['id']),
+    createFields: [
+      pollutantField,
+      { key: 'concentration', label: 'Concentration', type: 'number', required: true, min: 0 },
+      { key: 'dateMesure', label: 'Mesuré le', type: 'datetime-local', required: true },
+      { key: 'source', label: 'Source', type: 'select', required: true, options: enumOptions(SourceReleve) },
+      { key: 'indice', label: 'Indice (vide : calculé par le serveur)', type: 'select', options: enumOptions(IndiceQualiteAir) },
+    ],
+    create: (value) => service.readings.add({ ...value, zoneId: zone['id'] }),
     updateLabel: 'Corriger',
     fields: [
       { key: 'concentration', label: 'Concentration', type: 'number', required: true, min: 0 },
@@ -89,6 +130,20 @@ export function airTables(service: AirService): TableConfig[] {
       remove: (row) => service.zones.remove(row['id']),
       actions: [{ label: 'Importer Open-Meteo', run: (row) => service.importerOpenMeteo(row['id']) }],
       children: (zone) => [sources(zone), readings(zone)],
+    },
+    {
+      key: 'all-sources',
+      title: 'Sources',
+      idKey: 'id',
+      columns: [
+        { key: 'nom', label: 'Nom' },
+        { key: 'type', label: 'Type', value: (r) => toLabel(r['type']) },
+        { key: 'zoneId', label: 'Zone', value: (r) => service.zoneName(r['zoneId']) },
+        { key: 'pollutantIds', label: 'Polluants émis', value: (r) => r['pollutantIds'].map((id: number) => service.pollutantName(id)).join(', ') },
+      ],
+      rows: () => service.sources.all(),
+      remove: (row) => service.sources.remove(row['id']),
+      children: (source) => [sourceZone(source), linkedPollutants(service, 'pollution-sources', source, 'Polluants émis')],
     },
     {
       key: 'pollutants',

@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
 import { AuthBackground } from '../../shared/components/auth-background/auth-background';
 
 @Component({
@@ -8,4 +9,6 @@ import { AuthBackground } from '../../shared/components/auth-background/auth-bac
   templateUrl: './register.html',
   styleUrl: './register.css',
 })
-export class Register {}
+export class Register {
+  protected readonly auth = inject(AuthService);
+}

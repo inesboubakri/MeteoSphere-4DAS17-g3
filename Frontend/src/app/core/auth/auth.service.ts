@@ -3,11 +3,11 @@ import Keycloak, { KeycloakTokenParsed } from 'keycloak-js';
 import { Role } from '../models/role';
 import { User } from '../models/user';
 
-/** Construit l'utilisateur à partir du token Keycloak (rôles du client air-et-sante, attribut userId). */
+/** Construit l'utilisateur à partir du token Keycloak (rôles du client air-et-sante, userId, ou compteId après une inscription). */
 export function userFromToken(token: KeycloakTokenParsed): User {
   const roles: string[] = token['roles'] ?? [];
   return {
-    userId: Number(token['userId'] ?? 0),
+    userId: Number(token['userId'] ?? token['compteId'] ?? 0),
     nom: token['name'] ?? token['preferred_username'] ?? '',
     email: token['email'] ?? '',
     role: roles.includes('admin') ? Role.ADMIN : Role.USER,
@@ -43,6 +43,11 @@ export class AuthService {
   /** Redirige vers la page de connexion Keycloak. */
   login(): void {
     this.keycloak.login({ redirectUri: `${location.origin}/connexion` });
+  }
+
+  /** Redirige vers la page d'inscription Keycloak ; au retour, l'utilisateur est connecté. */
+  register(): void {
+    this.keycloak.register({ redirectUri: `${location.origin}/connexion` });
   }
 
   logout(): void {

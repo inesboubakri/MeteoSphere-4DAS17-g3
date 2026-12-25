@@ -8,6 +8,7 @@ import { Modal } from '../modal/modal';
   styleUrl: './confirm-dialog.css',
 })
 export class ConfirmDialog {
+  readonly action = input('Supprimer');
   readonly message = input('Voulez-vous vraiment supprimer cet élément ?');
   readonly confirmed = output<void>();
   readonly cancelled = output<void>();

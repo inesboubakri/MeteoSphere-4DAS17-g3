@@ -26,7 +26,7 @@ public class IndiceManquantScheduler {
 
     @Scheduled(cron = "0 0 1 * * *")
     @Transactional
-    public void completerIndices() {
+    public int completerIndices() {
         List<AirReading> releves = airReadingRepository.trouverRelevesSansIndice();
 
         for (AirReading releve : releves) {
@@ -36,5 +36,6 @@ public class IndiceManquantScheduler {
         }
 
         log.info("[SCHEDULER] {} indice(s) complete(s)", releves.size());
+        return releves.size();
     }
 }

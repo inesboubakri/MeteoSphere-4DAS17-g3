@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.air_et_sante.config.SecurityConfig;
 import tn.esprit.air_et_sante.service.ISensitivityCacheService;
 import tn.esprit.air_et_sante.web.dto.SensitivityCacheDTO;
 import tn.esprit.air_et_sante.web.dto.StatistiqueProfilDTO;
@@ -27,11 +28,11 @@ public class SensitivityCacheController {
 
     // Un utilisateur ne gère que son propre profil santé (userId du token)
     private static final String MON_PROFIL =
-            "@sensitivityCacheServiceImpl.findById(#id).userId == authentication.token.claims['userId']";
+            "@sensitivityCacheServiceImpl.findById(#id).userId == " + SecurityConfig.MON_ID;
     private static final String MON_PROFIL_CACHE =
-            "@sensitivityCacheServiceImpl.findById(#cacheId).userId == authentication.token.claims['userId']";
-    private static final String MON_USER_ID = "#userId == authentication.token.claims['userId']";
-    private static final String MON_DTO = "#dto.userId == authentication.token.claims['userId']";
+            "@sensitivityCacheServiceImpl.findById(#cacheId).userId == " + SecurityConfig.MON_ID;
+    private static final String MON_USER_ID = "#userId == " + SecurityConfig.MON_ID;
+    private static final String MON_DTO = "#dto.userId == " + SecurityConfig.MON_ID;
 
     private final ISensitivityCacheService sensitivityCacheService;
 

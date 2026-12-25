@@ -45,11 +45,17 @@ export interface TableConfig {
   columns: Column[];
   rows: () => Row[];
   fields?: FieldConfig[];
+  /** Champs du formulaire d'ajout, s'ils sont différents de ceux de la modification. */
+  createFields?: FieldConfig[];
+  /** Libellé du bouton « + Ajouter » (par exemple « Affecter »). */
+  createLabel?: string;
   create?: (value: Row) => void;
   update?: (row: Row, value: Row) => void;
   /** Libellé du bouton « Modifier » (par exemple « Corriger »). */
   updateLabel?: string;
   remove?: (row: Row) => void;
+  /** Libellé du bouton « Supprimer » (par exemple « Désaffecter »). */
+  removeLabel?: string;
   actions?: RowAction[];
   /** Tableaux affichés quand on déplie une ligne. */
   children?: (row: Row) => TableConfig[];

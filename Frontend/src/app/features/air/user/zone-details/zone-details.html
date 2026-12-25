@@ -4,7 +4,18 @@
   </app-page-header>
   <div class="grid">
     <section class="card">
-      <h2>Relevés</h2>
+      <h2>Qualité actuelle</h2>
+      @for (reading of latest(); track reading.id) {
+        <p>
+          <app-status-badge [status]="reading.indice" />
+          {{ reading.pollutantSymbole }} : {{ reading.concentration }} {{ reading.pollutantUnite }}
+        </p>
+      } @empty {
+        <p class="muted">Aucun relevé.</p>
+      }
+    </section>
+    <section class="card">
+      <h2>Historique des relevés</h2>
       @for (reading of readings(); track reading.id) {
         <p>
           <app-status-badge [status]="reading.indice" />
@@ -19,6 +30,9 @@
       <h2>Sources de pollution</h2>
       @for (source of sources(); track source.id) {
         <p>{{ source.nom }} <span class="muted">{{ source.type | label }} · {{ source.typeEmission }}</span></p>
+        @if (source.pollutantIds.length) {
+          <p class="muted">Émet : {{ pollutants(source) }}</p>
+        }
       } @empty {
         <p class="muted">Aucune source connue.</p>
       }
@@ -39,6 +53,7 @@
       @for (conseil of conseils(); track conseil.pollutantId) {
         <p>
           <app-status-badge [status]="conseil.niveau" />
+          @if (conseil.polluantSurveille) { <strong title="Polluant surveillé">★</strong> }
           {{ conseil.pollutantSymbole }} : {{ conseil.messages.join(' ') || 'aucun conseil particulier.' }}
         </p>
       } @empty {

@@ -1,0 +1,12 @@
+{
+  "name": "compteId",
+  "protocol": "openid-connect",
+  "protocolMapper": "oidc-usermodel-property-mapper",
+  "config": {
+    "user.attribute": "createdTimestamp",
+    "claim.name": "compteId",
+    "jsonType.label": "long",
+    "access.token.claim": "true",
+    "id.token.claim": "true"
+  }
+}

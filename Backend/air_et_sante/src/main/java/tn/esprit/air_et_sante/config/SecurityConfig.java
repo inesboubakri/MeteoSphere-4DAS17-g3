@@ -11,6 +11,10 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableMethodSecurity
 public class SecurityConfig {
 
+    /** Numéro de l'utilisateur connecté : attribut userId (ahmed, amine), sinon compteId (compte créé par inscription). */
+    public static final String MON_ID =
+            "(authentication.token.claims['userId'] ?: authentication.token.claims['compteId'])";
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http

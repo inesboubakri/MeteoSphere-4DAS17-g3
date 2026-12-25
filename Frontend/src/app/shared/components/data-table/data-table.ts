@@ -39,6 +39,11 @@ export class DataTable {
   protected readonly viewing = signal<Row | undefined>(undefined);
   protected readonly deleting = signal<Row | undefined>(undefined);
 
+  protected readonly formFields = computed(() => {
+    const { fields, createFields } = this.config();
+    return (this.editing() ? fields : (createFields ?? fields)) ?? [];
+  });
+
   protected readonly filtered = computed(() => {
     const { columns, rows } = this.config();
     const term = this.search().trim().toLowerCase();

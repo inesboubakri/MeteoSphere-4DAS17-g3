@@ -12,7 +12,8 @@ import tn.esprit.air_et_sante.scheduler.IndiceManquantScheduler;
 
 @RestController
 @Profile("dev")
-@RequestMapping("/test/scheduler")
+// Deuxième adresse : elle passe par la route /api/air-readings/** déjà présente dans le Gateway
+@RequestMapping({"/test/scheduler", "/air-readings/scheduler"})
 @RequiredArgsConstructor
 public class SchedulerTestController {
 
@@ -22,18 +23,14 @@ public class SchedulerTestController {
     @PreAuthorize("hasRole('admin')")
     @PostMapping("/depassements-seuil")
     public ResponseEntity<String> testerDepassements() {
-        depassementScheduler.alerterDepassements();
-        return ResponseEntity.ok(
-                "Traitement execute. Verifier les logs."
-        );
+        int total = depassementScheduler.alerterDepassements();
+        return ResponseEntity.ok(total + " dépassement(s) de seuil sur les dernières 24 heures.");
     }
 
     @PreAuthorize("hasRole('admin')")
     @PostMapping("/indices-manquants")
     public ResponseEntity<String> testerIndices() {
-        indiceScheduler.completerIndices();
-        return ResponseEntity.ok(
-                "Traitement execute. Verifier les logs."
-        );
+        int total = indiceScheduler.completerIndices();
+        return ResponseEntity.ok(total + " indice(s) manquant(s) calculé(s).");
     }
 }

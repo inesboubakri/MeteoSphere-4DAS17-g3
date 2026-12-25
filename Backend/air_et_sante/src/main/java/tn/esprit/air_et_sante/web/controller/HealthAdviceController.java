@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.air_et_sante.config.SecurityConfig;
 import tn.esprit.air_et_sante.domain.enums.IndiceQualiteAir;
 import tn.esprit.air_et_sante.domain.enums.ProfilSante;
 import tn.esprit.air_et_sante.service.IHealthAdviceService;
@@ -99,7 +100,7 @@ public class HealthAdviceController {
     @Operation(summary = "Conseils adaptés au profil santé d'un utilisateur dans une zone")
     @ApiResponse(responseCode = "200", description = "Niveau et conseils pour chaque polluant mesuré")
     @ApiResponse(responseCode = "404", description = "Profil santé ou zone introuvable")
-    @PreAuthorize("hasRole('admin') or #userId == authentication.token.claims['userId']")
+    @PreAuthorize("hasRole('admin') or #userId == " + SecurityConfig.MON_ID)
     @GetMapping("/personnalises")
     public ResponseEntity<List<ConseilPersonnaliseDTO>> conseilsPersonnalises(
             @RequestParam Long userId,

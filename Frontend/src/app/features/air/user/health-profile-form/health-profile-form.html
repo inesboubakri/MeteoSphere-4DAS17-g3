@@ -2,3 +2,10 @@
 <div class="card form">
   <app-entity-form [fields]="fields" [value]="profile()" (saved)="save($event)" (cancelled)="back()" />
 </div>
+@if (watched(); as table) {
+  <section class="card watched">
+    <h2>{{ table.title }}</h2>
+    <p class="muted">Ces polluants sont signalés dans vos conseils personnalisés.</p>
+    <app-data-table [config]="table" />
+  </section>
+}

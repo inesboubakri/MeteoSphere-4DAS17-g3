@@ -1,0 +1,14 @@
+<app-page-header heading="Tâches planifiées" subtitle="Elles tournent seules chaque jour ; ici, on les lance tout de suite.">
+  <a class="btn" routerLink="..">Retour</a>
+</app-page-header>
+<div class="grid">
+  @for (task of tasks; track task.nom) {
+    <section class="card">
+      <h2>{{ task.titre }}</h2>
+      <p class="muted">Tous les jours à {{ task.heure }}</p>
+      <p>{{ task.role }}</p>
+      <button type="button" class="btn btn-primary" (click)="run(task.nom)">Lancer maintenant</button>
+      <p role="status"><strong>{{ results()[task.nom] }}</strong></p>
+    </section>
+  }
+</div>
