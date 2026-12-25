@@ -1,18 +1,11 @@
 <app-page-header heading="Mon profil" />
 @if (auth.currentUser(); as user) {
   <div class="card profile">
+    <p><span class="muted">Nom complet</span><br />{{ user.nom }}</p>
     <p><span class="muted">Email</span><br />{{ user.email }}</p>
     <p><span class="muted">Rôle</span><br />{{ user.role }} — identifiant n° {{ user.userId }}</p>
-    <label for="nom">Nom complet</label>
-    <input id="nom" type="text" [formControl]="nom" />
-    @if (nom.touched && nom.invalid) {
-      <p class="error">Le nom est obligatoire (2 caractères minimum).</p>
-    }
     <div class="row">
-      <button type="button" class="btn btn-primary" (click)="save()">Enregistrer</button>
-      @if (saved()) {
-        <span class="muted">Profil mis à jour.</span>
-      }
+      <button type="button" class="btn btn-primary" (click)="auth.manageAccount()">Modifier dans Keycloak</button>
     </div>
   </div>
 }

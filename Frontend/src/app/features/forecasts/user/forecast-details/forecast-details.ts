@@ -24,6 +24,5 @@ export class ForecastDetails {
     { key: 'vitesseVent', label: 'Vent (km/h)' },
     { key: 'pression', label: 'Pression (hPa)' },
     { key: 'precipitation', label: 'Précipitations (mm)' },
-    { key: 'idModel', label: 'Modèle', value: (r) => this.service.modelName(r['idModel']) },
   ];
 }

@@ -9,6 +9,7 @@
     <div class="row">
       @if (auth.isLoggedIn()) {
         <a class="btn btn-primary" [routerLink]="auth.homeUrl()">Mon espace</a>
+        <button type="button" class="btn btn-dark" (click)="auth.logout()"><app-icon name="logout" /> Se déconnecter</button>
       } @else {
         <a class="btn" routerLink="/connexion">Connexion</a>
         <a class="btn btn-primary" routerLink="/inscription">Inscription</a>
@@ -61,5 +62,7 @@
         </div>
       }
     </div>
+
+    <button type="button" class="btn btn-dark" (click)="auth.logout()"><app-icon name="logout" /> Se déconnecter</button>
   </header>
 }

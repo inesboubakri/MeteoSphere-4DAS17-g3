@@ -35,10 +35,9 @@ describe('ForecastsService', () => {
     http.expectOne('/api/forecasts');
   });
 
-  it('montre le message d’erreur du backend', () => {
-    service.recalculate(1, 2);
-    http.expectOne('/api/forecast-accuracies/recalculate?cityId=1&modelId=2')
-      .flush({ message: 'Service distant indisponible' }, { status: 503, statusText: 'Service Unavailable' });
-    expect(service.error()).toBe('Service distant indisponible');
+  it('ne demande pas les données réservées à l’admin', () => {
+    http.expectNone('/api/forecast-models');
+    http.expectNone('/api/forecast-corrections');
+    http.expectNone('/api/forecast-accuracies');
   });
 });

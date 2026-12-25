@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { signal } from '@angular/core';
 
 export interface ApiCollectionOptions<T> {
@@ -6,7 +6,6 @@ export interface ApiCollectionOptions<T> {
   idKey: keyof T & string;
   /** Appelé après chaque création, modification ou suppression réussie. */
   changed: () => void;
-  failed: (error: HttpErrorResponse) => void;
   /** Conversion entre le JSON du backend et le modèle du front. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   fromApi?: (json: any) => T;
@@ -33,25 +32,25 @@ export class ApiCollection<T extends object> {
   }
 
   load(): void {
-    const { url, fromApi, failed } = this.options;
+    const { url, fromApi } = this.options;
     this.http.get<T[]>(url).subscribe({
       next: (list) => this.data.set(fromApi ? list.map(fromApi) : list),
-      error: failed,
+      error: () => undefined, // message affiché par l'intercepteur
     });
   }
 
   add(value: object): void {
-    this.http.post(this.options.url, this.body(value as T)).subscribe({ next: this.options.changed, error: this.options.failed });
+    this.http.post(this.options.url, this.body(value as T)).subscribe({ next: this.options.changed, error: () => undefined });
   }
 
   /** Le backend attend l'objet complet (PUT). */
   update(id: unknown, changes: object): void {
     const body = this.body({ ...this.find(id), ...changes } as T);
-    this.http.put(`${this.options.url}/${id}`, body).subscribe({ next: this.options.changed, error: this.options.failed });
+    this.http.put(`${this.options.url}/${id}`, body).subscribe({ next: this.options.changed, error: () => undefined });
   }
 
   remove(id: unknown): void {
-    this.http.delete(`${this.options.url}/${id}`).subscribe({ next: this.options.changed, error: this.options.failed });
+    this.http.delete(`${this.options.url}/${id}`).subscribe({ next: this.options.changed, error: () => undefined });
   }
 
   private body(item: T): object {

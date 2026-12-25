@@ -1,12 +1,11 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
+import { AuthService } from '../../../core/auth/auth.service';
+import { API_URL } from '../../../core/http/api';
 import {
   City, Forecast, ForecastAccuracy, ForecastCorrection, ForecastModel, TypePrevision, WeatherCondition,
 } from '../models/forecast.models';
 import { ApiCollection } from './api-collection';
-
-/** Le serveur Angular transmet /api au Gateway (voir proxy.conf.json). */
-const API_URL = '/api';
 
 /** Date locale au format du backend : 2026-12-25T14:00. */
 function localIso(date: Date): string {
@@ -19,11 +18,7 @@ function localIso(date: Date): string {
 export class ForecastsService {
   private readonly http = inject(HttpClient);
   private readonly changed = () => this.load();
-  private readonly failed = (e: HttpErrorResponse) =>
-    this.error.set(e.error?.message ?? 'Le service Prévisions ne répond pas. Réessayez dans un instant.');
-
-  /** Dernière erreur renvoyée par le backend, vide si tout va bien. */
-  readonly error = signal('');
+  private readonly auth = inject(AuthService);
 
   readonly cities = this.collection<City>('cities', 'idCity');
   readonly conditions = this.collection<WeatherCondition>('weather-conditions', 'idCondition');
@@ -32,7 +27,7 @@ export class ForecastsService {
 
   // Le backend renvoie les objets liés (city, forecastModel…) ; les écrans utilisent leurs identifiants.
   readonly forecasts = new ApiCollection<Forecast>(this.http, {
-    url: `${API_URL}/forecasts`, idKey: 'idForecast', changed: this.changed, failed: this.failed,
+    url: `${API_URL}/forecasts`, idKey: 'idForecast', changed: this.changed,
     fromApi: ({ city, forecastModel, weatherCondition, ...f }) => ({
       ...f,
       idCity: city?.idCity, idModel: forecastModel?.idModel, idCondition: weatherCondition?.idCondition,
@@ -47,7 +42,7 @@ export class ForecastsService {
   });
 
   readonly accuracies = new ApiCollection<ForecastAccuracy>(this.http, {
-    url: `${API_URL}/forecast-accuracies`, idKey: 'idAccuracy', changed: this.changed, failed: this.failed,
+    url: `${API_URL}/forecast-accuracies`, idKey: 'idAccuracy', changed: this.changed,
     fromApi: ({ forecastModel, ...a }) => ({ ...a, idModel: forecastModel?.idModel }),
   });
 
@@ -59,8 +54,10 @@ export class ForecastsService {
   }
 
   load(): void {
-    this.error.set('');
-    [this.cities, this.conditions, this.models, this.corrections, this.forecasts, this.accuracies].forEach((c) => c.load());
+    [this.cities, this.conditions, this.forecasts].forEach((c) => c.load());
+    if (this.auth.isAdmin()) {
+      [this.models, this.corrections, this.accuracies].forEach((c) => c.load());
+    }
   }
 
   favouriteCity(userId: number): number | undefined {
@@ -98,16 +95,16 @@ export class ForecastsService {
   /** Compare les prévisions du modèle aux mesures d'Ingestion (appel synchrone côté backend). */
   recalculate(cityId: number, modelId: number): void {
     this.http.post(`${API_URL}/forecast-accuracies/recalculate`, null, { params: { cityId, modelId } })
-      .subscribe({ next: this.changed, error: this.failed });
+      .subscribe({ next: this.changed, error: () => undefined });
   }
 
   /** Demande au backend les prévisions réelles d'Open-Meteo pour cette ville (fait aussi toutes les heures). */
   importer(cityId: number): void {
     this.http.post(`${API_URL}/forecasts/import`, null, { params: { cityId } })
-      .subscribe({ next: this.changed, error: this.failed });
+      .subscribe({ next: this.changed, error: () => undefined });
   }
 
   private collection<T extends object>(path: string, idKey: keyof T & string): ApiCollection<T> {
-    return new ApiCollection<T>(this.http, { url: `${API_URL}/${path}`, idKey, changed: this.changed, failed: this.failed });
+    return new ApiCollection<T>(this.http, { url: `${API_URL}/${path}`, idKey, changed: this.changed });
   }
 }

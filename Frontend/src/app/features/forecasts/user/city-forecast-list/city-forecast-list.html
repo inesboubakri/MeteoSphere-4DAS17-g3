@@ -5,9 +5,6 @@
     </button>
   }
 </app-page-header>
-@if (service.error()) {
-  <p class="error" role="alert">{{ service.error() }}</p>
-}
 <div class="tabs">
   @for (city of service.cities.all(); track city.idCity) {
     <button type="button" class="btn" [class.active]="city.idCity === cityId()" (click)="select(city.idCity)">{{ city.nom }}</button>

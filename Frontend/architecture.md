@@ -43,7 +43,7 @@ correspondante existe (`create`, `update`, `remove`) : c'est ainsi que les droit
 | `/app/**` | USER, et ADMIN (« Voir comme utilisateur ») | `authGuard`, `roleGuard` |
 | `/admin/**` | ADMIN | `authGuard`, `roleGuard` |
 
-Toute la logique d'authentification est dans `core/auth/auth.service.ts`, pour la remplacer par Keycloak.
+Toute la logique d'authentification est dans `core/auth/auth.service.ts` : Angular redirige vers Keycloak pour la connexion et l'inscription, puis reçoit un token.
 
 ## À valider avec l'équipe (absent du diagramme de classes)
 

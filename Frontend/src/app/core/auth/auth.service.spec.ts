@@ -1,28 +1,25 @@
 import { TestBed } from '@angular/core/testing';
 import { Role } from '../models/role';
-import { AuthService } from './auth.service';
+import { AuthService, userFromToken } from './auth.service';
 
 describe('AuthService', () => {
-  let auth: AuthService;
-
-  beforeEach(() => {
-    sessionStorage.clear();
-    auth = TestBed.inject(AuthService);
-  });
-
-  it('connecte un admin et le dirige vers /admin', () => {
-    expect(auth.login('admin@meteosphere.tn', 'secret1')).toBe(true);
-    expect(auth.homeUrl()).toBe('/admin');
-  });
-
-  it('refuse un mot de passe de moins de 6 caractères', () => {
-    expect(auth.login('user@meteosphere.tn', '123')).toBe(false);
+  it('n’a aucun utilisateur ni token avant la connexion', async () => {
+    const auth = TestBed.inject(AuthService);
     expect(auth.isLoggedIn()).toBe(false);
+    expect(await auth.token()).toBeUndefined();
   });
 
-  it('crée toujours un USER à l’inscription', () => {
-    expect(auth.register('Lina', 'lina@test.tn')).toBe(true);
-    expect(auth.currentUser()?.role).toBe(Role.USER);
-    expect(auth.register('Lina', 'LINA@test.tn')).toBe(false);
+  it('lit l’administrateur dans le token Keycloak', () => {
+    const user = userFromToken({ name: 'Ahmed Ben Ahmed', email: 'ahmed@meteosphere.tn', userId: 1, roles: ['admin'] });
+    expect(user).toEqual({ userId: 1, nom: 'Ahmed Ben Ahmed', email: 'ahmed@meteosphere.tn', role: Role.ADMIN });
+  });
+
+  it('utilise compteId pour un compte créé par inscription', () => {
+    expect(userFromToken({ compteId: 1766650000000, roles: ['user'] }).userId).toBe(1766650000000);
+  });
+
+  it('donne le rôle USER quand le rôle admin est absent', () => {
+    expect(userFromToken({ preferred_username: 'amine', userId: 2, roles: ['user'] }).role).toBe(Role.USER);
+    expect(userFromToken({}).role).toBe(Role.USER);
   });
 });
