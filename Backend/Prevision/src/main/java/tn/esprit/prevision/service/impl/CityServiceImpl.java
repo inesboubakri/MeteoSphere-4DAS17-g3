@@ -2,7 +2,9 @@ package tn.esprit.prevision.service.impl;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
+import tn.esprit.prevision.config.RedisConfig;
 import tn.esprit.prevision.domain.City;
 import tn.esprit.prevision.exception.ResourceNotFoundException;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +41,7 @@ public class CityServiceImpl implements ICityService {
     }
 
     @Override
+    @CacheEvict(cacheNames = RedisConfig.PREVISIONS, allEntries = true)
     public City update(Long id, City city) {
         verifierRegles(city);
         City existant = findById(id);
@@ -52,6 +55,7 @@ public class CityServiceImpl implements ICityService {
 
     /** Supprime aussi les prévisions, précisions et corrections de la ville. */
     @Override
+    @CacheEvict(cacheNames = RedisConfig.PREVISIONS, allEntries = true)
     @Transactional
     public void deleteById(Long id) {
         if (!cityRepository.existsById(id)) {

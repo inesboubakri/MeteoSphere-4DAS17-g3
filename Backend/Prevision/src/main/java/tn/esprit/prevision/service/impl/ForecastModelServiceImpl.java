@@ -2,7 +2,9 @@ package tn.esprit.prevision.service.impl;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
+import tn.esprit.prevision.config.RedisConfig;
 import tn.esprit.prevision.domain.ForecastModel;
 import tn.esprit.prevision.exception.ResourceNotFoundException;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +40,7 @@ public class ForecastModelServiceImpl implements IForecastModelService {
     }
 
     @Override
+    @CacheEvict(cacheNames = RedisConfig.PREVISIONS, allEntries = true)
     public ForecastModel update(Long id, ForecastModel model) {
         verifierRegles(model);
         ForecastModel existant = findById(id);
@@ -49,6 +52,7 @@ public class ForecastModelServiceImpl implements IForecastModelService {
 
     /** Supprime aussi les prévisions et précisions du modèle. */
     @Override
+    @CacheEvict(cacheNames = RedisConfig.PREVISIONS, allEntries = true)
     @Transactional
     public void deleteById(Long id) {
         if (!modelRepository.existsById(id)) {

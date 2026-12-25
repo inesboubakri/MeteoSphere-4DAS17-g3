@@ -1,6 +1,7 @@
 package tn.esprit.prevision.domain;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -36,7 +37,7 @@ public class Forecast {
 
     /** Température + écart local de la ville (forecast_corrections) ; calculée à la lecture, jamais stockée. */
     @Transient
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     private Double temperatureCorrigee;
 
     @ManyToOne

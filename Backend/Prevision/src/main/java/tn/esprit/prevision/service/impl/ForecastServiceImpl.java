@@ -5,7 +5,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import tn.esprit.prevision.config.RedisConfig;
 import tn.esprit.prevision.domain.Forecast;
 import tn.esprit.prevision.domain.ForecastCorrection;
 import tn.esprit.prevision.exception.ResourceNotFoundException;
@@ -29,6 +32,7 @@ public class ForecastServiceImpl implements IForecastService {
     private final ForecastProducer forecastProducer;
 
     @Override
+    @CacheEvict(cacheNames = RedisConfig.PREVISIONS, allEntries = true)
     public Forecast create(Forecast forecast) {
         if (forecast.getIdForecast() != null) {
             throw new IllegalArgumentException("Une nouvelle prévision ne doit pas avoir d'identifiant");
@@ -47,11 +51,13 @@ public class ForecastServiceImpl implements IForecastService {
     }
 
     @Override
+    @Cacheable(cacheNames = RedisConfig.PREVISIONS, key = "'toutes'")
     public List<Forecast> findAll() {
         return corriger(forecastRepository.findAll());
     }
 
     @Override
+    @CacheEvict(cacheNames = RedisConfig.PREVISIONS, allEntries = true)
     public Forecast update(Long id, Forecast forecast) {
         Forecast existant = trouver(id);
         if (forecast.getDateEmission() == null) {
@@ -74,6 +80,7 @@ public class ForecastServiceImpl implements IForecastService {
     }
 
     @Override
+    @CacheEvict(cacheNames = RedisConfig.PREVISIONS, allEntries = true)
     public void deleteById(Long id) {
         if (!forecastRepository.existsById(id)) {
             throw new ResourceNotFoundException("Prévision", id);

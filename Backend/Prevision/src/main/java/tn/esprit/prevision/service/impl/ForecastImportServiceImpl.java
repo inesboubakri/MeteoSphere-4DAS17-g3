@@ -9,7 +9,9 @@ import java.util.List;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
+import tn.esprit.prevision.config.RedisConfig;
 import tn.esprit.prevision.domain.City;
 import tn.esprit.prevision.domain.Forecast;
 import tn.esprit.prevision.domain.ForecastCorrection;
@@ -40,6 +42,7 @@ public class ForecastImportServiceImpl implements IForecastImportService {
     private final ForecastProducer forecastProducer;
 
     @Override
+    @CacheEvict(cacheNames = RedisConfig.PREVISIONS, allEntries = true)
     public int importerTout() {
         int total = 0;
         FeignException panne = null;
@@ -60,6 +63,7 @@ public class ForecastImportServiceImpl implements IForecastImportService {
     }
 
     @Override
+    @CacheEvict(cacheNames = RedisConfig.PREVISIONS, allEntries = true)
     public int importerVille(Long cityId) {
         City city = cityService.findById(cityId);
         if (city.getLatitude() == null || city.getLongitude() == null) {

@@ -2,7 +2,9 @@ package tn.esprit.prevision.service.impl;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
+import tn.esprit.prevision.config.RedisConfig;
 import tn.esprit.prevision.domain.WeatherCondition;
 import tn.esprit.prevision.exception.ResourceNotFoundException;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,6 +39,7 @@ public class WeatherConditionServiceImpl implements IWeatherConditionService {
     }
 
     @Override
+    @CacheEvict(cacheNames = RedisConfig.PREVISIONS, allEntries = true)
     public WeatherCondition update(Long id, WeatherCondition condition) {
         verifierRegles(condition);
         WeatherCondition existant = findById(id);
@@ -48,6 +51,7 @@ public class WeatherConditionServiceImpl implements IWeatherConditionService {
 
     /** Supprime aussi les prévisions liées à la condition. */
     @Override
+    @CacheEvict(cacheNames = RedisConfig.PREVISIONS, allEntries = true)
     @Transactional
     public void deleteById(Long id) {
         if (!conditionRepository.existsById(id)) {

@@ -8,7 +8,9 @@ import java.util.Comparator;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
+import tn.esprit.prevision.config.RedisConfig;
 import tn.esprit.prevision.domain.City;
 import tn.esprit.prevision.domain.Forecast;
 import tn.esprit.prevision.domain.ForecastCorrection;
@@ -46,6 +48,7 @@ public class ForecastCorrectionServiceImpl implements IForecastCorrectionService
     }
 
     @Override
+    @CacheEvict(cacheNames = RedisConfig.PREVISIONS, allEntries = true)
     public ForecastCorrection update(Long id, ForecastCorrection correction) {
         Double ecart = correction.getEcartTemperature();
         if (ecart == null || Math.abs(ecart) > ECART_MAX) {
@@ -57,6 +60,7 @@ public class ForecastCorrectionServiceImpl implements IForecastCorrectionService
     }
 
     @Override
+    @CacheEvict(cacheNames = RedisConfig.PREVISIONS, allEntries = true)
     public void deleteById(Long id) {
         if (!correctionRepository.existsById(id)) {
             throw new ResourceNotFoundException("Correction", id);
@@ -65,6 +69,7 @@ public class ForecastCorrectionServiceImpl implements IForecastCorrectionService
     }
 
     @Override
+    @CacheEvict(cacheNames = RedisConfig.PREVISIONS, allEntries = true)
     public ForecastCorrection enregistrer(Long cityId, double ecart) {
         ForecastCorrection correction = correctionRepository.findByCityId(cityId).orElseGet(ForecastCorrection::new);
         correction.setCityId(cityId);
@@ -73,6 +78,7 @@ public class ForecastCorrectionServiceImpl implements IForecastCorrectionService
     }
 
     @Override
+    @CacheEvict(cacheNames = RedisConfig.PREVISIONS, allEntries = true)
     public void appliquerMesure(String zoneId, double temperature, Instant date) {
         LocalDateTime moment = LocalDateTime.ofInstant(date, ZoneId.systemDefault());
         for (City city : cityRepository.findByZoneId(zoneId)) {
