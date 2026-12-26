@@ -1,0 +1,3 @@
+Question 2.b : algorithme par defaut = Round Robin
+Instance 8085 : Message envoye [report.created] reportId 12 et 14
+Instance 8095 : Message envoye [report.created] reportId 13 et 15
