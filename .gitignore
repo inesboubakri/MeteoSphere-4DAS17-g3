@@ -1,2 +1,5 @@
 # Documentation personnelle : reste sur le PC, jamais sur GitHub
 /Documentation/AirEtSante/
+
+# Cles privees (Gemini, Gmail) : jamais sur GitHub
+secrets.properties

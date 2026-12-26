@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import tn.esprit.planificateurdevoyage.domain.Trip;
 import tn.esprit.planificateurdevoyage.domain.enums.TripStatus;
 import tn.esprit.planificateurdevoyage.exception.ResourceNotFoundException;
+import tn.esprit.planificateurdevoyage.repository.ITripAlertRepository;
 import tn.esprit.planificateurdevoyage.repository.ITripRepository;
 import tn.esprit.planificateurdevoyage.service.ITripService;
 
@@ -14,6 +15,7 @@ import tn.esprit.planificateurdevoyage.service.ITripService;
 public class TripServiceImpl implements ITripService {
 
     private final ITripRepository tripRepository;
+    private final ITripAlertRepository tripAlertRepository;
 
     @Override
     public List<Trip> findAll() {
@@ -68,6 +70,7 @@ public class TripServiceImpl implements ITripService {
     @Override
     public void deleteById(String id) {
         findById(id);
+        tripAlertRepository.deleteByTripId(id);
         tripRepository.deleteById(id);
     }
 }

@@ -1,12 +1,21 @@
 # MeteoSphere : tous les conteneurs avec une seule commande, depuis le dossier Backend :
 #   docker compose up -d --build
-# Les .jar doivent exister (mvnw clean package dans eureka, Gateway, Prevision, air_et_sante et Planificateur de voyage).
+# Les .jar doivent exister (mvnw clean package dans config-server, eureka, Gateway, Prevision, air_et_sante et Planificateur de voyage).
 #
 # Dans Docker, « localhost » désigne le conteneur lui-même : les adresses d'application.properties
 # sont donc remplacées ici par le nom des services (postgres, redis, eureka-server...).
 name: meteosphere-integration
 
 services:
+
+  # Envoie a chaque service la configuration du dossier config-repo : http://localhost:8888/prevision/default
+  config-server:
+    build: ./config-server
+    image: ${DOCKER_USER:-meteosphere-integration}/config-server:1.0
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./config-repo:/config-repo:ro
 
   eureka-server:
     build: ./eureka
@@ -20,9 +29,11 @@ services:
     ports:
       - "8085:8085"
     depends_on:
+      - config-server
       - eureka-server
       - keycloak
     environment:
+      - CONFIG_SERVER_URL=http://config-server:8888
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
       # le token est émis pour localhost:8180 (navigateur), mais les clés se lisent par le réseau Docker
       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8180/realms/MeteoSphere
@@ -34,6 +45,8 @@ services:
     ports:
       - "8083:8083"
     depends_on:
+      config-server:
+        condition: service_started
       postgres:
         condition: service_healthy
       eureka-server:
@@ -44,7 +57,12 @@ services:
         condition: service_healthy
       keycloak:
         condition: service_started
+    # cle Gemini de l'assistant meteo : fichier local, absent de Git ; sans lui, l'assistant repond quand meme
+    env_file:
+      - path: ./Prevision/secrets.properties
+        required: false
     environment:
+      - CONFIG_SERVER_URL=http://config-server:8888
       # les prévisions sont enregistrées à l'heure locale
       - TZ=Africa/Tunis
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
@@ -62,6 +80,8 @@ services:
     ports:
       - "8086:8086"
     depends_on:
+      config-server:
+        condition: service_started
       postgres-air:
         condition: service_healthy
       eureka-server:
@@ -75,6 +95,7 @@ services:
       - path: ./air_et_sante/secrets.properties
         required: false
     environment:
+      - CONFIG_SERVER_URL=http://config-server:8888
       - TZ=Africa/Tunis
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-air:5432/air_et_sante_db
@@ -104,6 +125,8 @@ services:
     ports:
       - "8087:8087"
     depends_on:
+      config-server:
+        condition: service_started
       neo4j:
         condition: service_healthy
       eureka-server:
@@ -113,6 +136,7 @@ services:
       keycloak:
         condition: service_started
     environment:
+      - CONFIG_SERVER_URL=http://config-server:8888
       - TZ=Africa/Tunis
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
       - SPRING_NEO4J_URI=bolt://neo4j:7687
@@ -128,6 +152,8 @@ services:
     ports:
       - "8081:8081"
     depends_on:
+      config-server:
+        condition: service_started
       eureka-server:
         condition: service_started
       rabbitmq:
@@ -137,6 +163,7 @@ services:
     volumes:
       - refuges_data:/data
     environment:
+      - CONFIG_SERVER_URL=http://config-server:8888
       - TZ=Africa/Tunis
       - HOST=0.0.0.0
       - DB_PATH=/data/db.sqlite3
@@ -144,6 +171,16 @@ services:
       - RABBITMQ_HOST=rabbitmq
       - KEYCLOAK_ISSUER=http://localhost:8180/realms/MeteoSphere
       - KEYCLOAK_JWKS=http://keycloak:8180/realms/MeteoSphere/protocol/openid-connect/certs
+
+  # Le site : http://localhost:4200 (arreter « ng serve » avant, il utilise le meme port)
+  frontend:
+    build: ../Frontend
+    image: ${DOCKER_USER:-meteosphere-integration}/frontend:1.0
+    ports:
+      - "4200:80"
+    depends_on:
+      - gateway
+      - keycloak
 
   # Base de Voyages (graphe). Interface : http://localhost:7474 (neo4j / neo4j123)
   # Avec IntelliJ, lancer seulement elle : docker compose up -d neo4j

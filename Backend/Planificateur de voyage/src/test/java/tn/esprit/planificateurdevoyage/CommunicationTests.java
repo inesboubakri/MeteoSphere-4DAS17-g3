@@ -1,6 +1,8 @@
 package tn.esprit.planificateurdevoyage;
 
 import feign.FeignException;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import feign.Request;
 import feign.codec.DecodeException;
 import java.nio.charset.StandardCharsets;
@@ -19,6 +21,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.util.AopTestUtils;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
@@ -30,6 +34,7 @@ import tn.esprit.planificateurdevoyage.domain.DestinationClimate;
 import tn.esprit.planificateurdevoyage.domain.PackingItem;
 import tn.esprit.planificateurdevoyage.domain.Trip;
 import tn.esprit.planificateurdevoyage.domain.TripActivity;
+import tn.esprit.planificateurdevoyage.domain.TripAlert;
 import tn.esprit.planificateurdevoyage.domain.TripStop;
 import tn.esprit.planificateurdevoyage.domain.enums.ActivityType;
 import tn.esprit.planificateurdevoyage.domain.enums.DestinationType;
@@ -40,8 +45,10 @@ import tn.esprit.planificateurdevoyage.feignClient.RefugeClient;
 import tn.esprit.planificateurdevoyage.repository.IDestinationClimateRepository;
 import tn.esprit.planificateurdevoyage.repository.IPackingItemRepository;
 import tn.esprit.planificateurdevoyage.repository.ITripActivityRepository;
+import tn.esprit.planificateurdevoyage.repository.ITripAlertRepository;
 import tn.esprit.planificateurdevoyage.repository.ITripRepository;
 import tn.esprit.planificateurdevoyage.repository.ITripStopRepository;
+import tn.esprit.planificateurdevoyage.service.impl.AppelsProteges;
 import tn.esprit.planificateurdevoyage.web.dto.CityDto;
 import tn.esprit.planificateurdevoyage.web.dto.ForecastDto;
 import tn.esprit.planificateurdevoyage.web.dto.ShelterDto;
@@ -56,7 +63,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** Tests des communications OpenFeign (PREVISION, REFUGES) et RabbitMQ (exchange meteosphere.events). */
-@SpringBootTest
+@SpringBootTest(properties = "resilience4j.circuitbreaker.configs.default.minimum-number-of-calls=3")
 @WithMockUser(authorities = "ROLE_admin")
 class CommunicationTests {
 
@@ -67,6 +74,10 @@ class CommunicationTests {
 
     @Autowired private WebApplicationContext context;
     @Autowired private MeteoEventsConsumer consumer;
+
+    @MockitoBean private ITripAlertRepository tripAlertRepository;
+    @Autowired private AppelsProteges appels;
+    @Autowired private CircuitBreakerRegistry disjoncteurs;
 
     @MockitoBean private ITripRepository tripRepository;
     @MockitoBean private ITripStopRepository tripStopRepository;
@@ -83,6 +94,9 @@ class CommunicationTests {
     @BeforeEach
     void setup() {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).build();
+        // chaque test repart d'un disjoncteur fermé et d'une mémoire vide
+        disjoncteurs.getAllCircuitBreakers().forEach(CircuitBreaker::reset);
+        ReflectionTestUtils.setField((Object) AopTestUtils.getTargetObject(appels), "dernieresPrevisions", null);
 
         tunis = Destination.builder()
                 .id("dest-tunis")
@@ -200,6 +214,26 @@ class CommunicationTests {
         mockMvc.perform(get("/trips/trip-1/weather")).andExpect(status().isServiceUnavailable());
     }
 
+    @Test
+    void previsionsArreteDonneLaDerniereReponseConnuePuisNEstPlusAppele() throws Exception {
+        when(previsionClient.findAllForecasts()).thenReturn(List.of(new ForecastDto(
+                1L, LocalDateTime.of(2026, 12, 25, 12, 0), LocalDateTime.of(2026, 12, 27, 12, 0),
+                "JOURNALIERE", 18.0, 17.5, 65.0, 15.0, 1015.0, 0.0,
+                new CityDto(1L, "Tunis", "TN", 36.8, 10.18, "TUN"))));
+        mockMvc.perform(get("/trips/trip-1/weather")).andExpect(status().isOk());
+
+        reset(previsionClient);
+        Request req = Request.create(Request.HttpMethod.GET, "http://PREVISION/api/forecasts",
+                Map.of(), null, StandardCharsets.UTF_8, null);
+        when(previsionClient.findAllForecasts()).thenThrow(new FeignException.ServiceUnavailable("arrêté", req, null, null));
+        for (int i = 0; i < 6; i++) {
+            mockMvc.perform(get("/trips/trip-1/weather")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$[0].city.nom").value("Tunis"));
+        }
+        assertEquals(CircuitBreaker.State.OPEN, disjoncteurs.circuitBreaker("prevision").getState());
+        verify(previsionClient, atMost(5)).findAllForecasts();
+    }
+
     // ------------------------------------------------------------- Métier + Plan B + Producer
 
     @Test
@@ -259,12 +293,26 @@ class CommunicationTests {
                 """);
         verify(rabbitTemplate).convertAndSend(eq(RabbitMQConfig.EXCHANGE), eq(RabbitMQConfig.TRIP_WEATHER_ALERT),
                 (Object) contains("\"typeAlerte\":\"FORECAST_UPDATED\""));
+        // l'alerte est aussi gardée pour la cloche du propriétaire du voyage
+        verify(tripAlertRepository).save(argThat(a -> "user-1".equals(a.getUserId()) && !a.isLue()
+                && "FORECAST_UPDATED".equals(a.getTypeAlerte()) && "Tunis".equals(a.getDestination())));
+    }
+
+    @Test
+    void uneAlertePasEncoreLueEstMiseAJourAuLieuDEtreRepetee() {
+        TripAlert ancienne = TripAlert.builder().id("a-1").severite("JAUNE").build();
+        when(tripAlertRepository.findFirstByTripIdAndTypeAlerteAndLueFalse("trip-1", "FORECAST_UPDATED"))
+                .thenReturn(Optional.of(ancienne));
+        consumer.recevoirPrevision("""
+                {"ville":"Tunis","zoneId":"TUN","temperature":12.0,"vitesseVent":80.0,"precipitation":30.0}
+                """);
+        verify(tripAlertRepository).save(argThat(a -> "a-1".equals(a.getId()) && !"JAUNE".equals(a.getSeverite())));
     }
 
     @Test
     void consumerVigilanceOrangeEtQualiteAirMauvaiseDeclenchentAlertes() {
         consumer.recevoirVigilance("""
-                {"zoneId":"TUN","typeRisque":"INONDATION","previousLevel":"JAUNE","newLevel":"ORANGE","indice":72,"timestamp":"2026-12-25T10:00:00Z"}
+                {"zoneId":"TUN-01","type":"INONDATION","ancienNiveau":"JAUNE","nouveauNiveau":"ORANGE","indice":72}
                 """);
         consumer.recevoirQualiteAir("""
                 {"zoneId":23,"zone":"Tunis","polluant":"PM2.5","concentration":85.0,"unite":"µg/m3","ancienNiveau":"BON","nouveauNiveau":"MAUVAIS","dateMesure":"2026-12-25T10:05:00"}
@@ -272,6 +320,8 @@ class CommunicationTests {
 
         verify(rabbitTemplate).convertAndSend(eq(RabbitMQConfig.EXCHANGE), eq(RabbitMQConfig.TRIP_WEATHER_ALERT),
                 (Object) contains("\"typeAlerte\":\"VIGILANCE_ORANGE\""));
+        verify(rabbitTemplate).convertAndSend(eq(RabbitMQConfig.EXCHANGE), eq(RabbitMQConfig.TRIP_WEATHER_ALERT),
+                (Object) contains("(INONDATION)"));
         verify(rabbitTemplate).convertAndSend(eq(RabbitMQConfig.EXCHANGE), eq(RabbitMQConfig.TRIP_WEATHER_ALERT),
                 (Object) contains("\"typeAlerte\":\"QUALITE_AIR_MAUVAIS\""));
     }
@@ -281,6 +331,7 @@ class CommunicationTests {
         consumer.recevoirPrevision("pas du json");
         consumer.recevoirPrevision("{}");
         consumer.recevoirVigilance("null");
+        consumer.recevoirVigilance("{\"zoneId\":\"SFX-01\",\"newLevel\":\"ROUGE\"}");
         consumer.recevoirVigilance("{\"zoneId\":\"TUN\",\"newLevel\":\"VERT\"}");
         consumer.recevoirQualiteAir("{\"zoneId\":\"TUN\",\"ville\":\"Tunis\",\"indice\":\"BON\"}");
 

@@ -20,9 +20,6 @@ export class UserHome {
   protected readonly weather = inject(ForecastsService);
   protected readonly air = inject(AirService);
 
-  /** Valeur fictive : la visibilité n'est pas dans le diagramme de classes. */
-  protected readonly visibility = 4.3;
-
   protected readonly city = computed<City | undefined>(() => {
     const cities = this.weather.cities.all();
     return cities.find((c) => c.idCity === this.weather.favouriteCity(this.auth.userId())) ?? cities[0];

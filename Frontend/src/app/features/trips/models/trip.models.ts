@@ -108,6 +108,19 @@ export interface PackingItem {
   coche: boolean;
 }
 
+/** Alerte météo d'un voyage, affichée dans la cloche. */
+export interface TripAlert {
+  id: string;
+  tripId: string;
+  titreVoyage: string;
+  destination: string;
+  typeAlerte: string;
+  severite: string;
+  message: string;
+  date: string;
+  lue: boolean;
+}
+
 /** Résultat de l'évaluation météo d'un voyage, avec les prévisions du microservice Prévisions. */
 export interface TripEvaluation {
   scoreMeteo: number;

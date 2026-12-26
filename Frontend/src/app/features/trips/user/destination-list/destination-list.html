@@ -7,6 +7,9 @@
         <h2>{{ card.destination.nom }}</h2>
         <p class="muted">{{ card.destination.pays }} · {{ card.destination.type | label }}</p>
         <p>{{ card.destination.description }}</p>
+        @if (best()[card.destination.idDestination]; as climate) {
+          <p><strong>⭐ Meilleure période : {{ monthName(climate.mois) }}</strong> ({{ climate.temperatureMoyenne }}°C, score {{ climate.scoreSaison }}/10)</p>
+        }
         @for (climate of card.climates; track climate.idClimate) {
           <p class="muted">Mois {{ climate.mois }} : {{ climate.temperatureMoyenne }}°C, score {{ climate.scoreSaison }}/10</p>
         }

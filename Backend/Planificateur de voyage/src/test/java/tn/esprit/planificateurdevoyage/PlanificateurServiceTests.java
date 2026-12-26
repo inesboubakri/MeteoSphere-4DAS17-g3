@@ -40,6 +40,8 @@ class PlanificateurServiceTests {
     @MockitoBean
     private ITripRepository tripRepository;
     @MockitoBean
+    private ITripAlertRepository tripAlertRepository;
+    @MockitoBean
     private ITripStopRepository tripStopRepository;
     @MockitoBean
     private IActivityRepository activityRepository;

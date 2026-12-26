@@ -41,6 +41,7 @@ public class AirZoneServiceImpl implements IAirZoneService {
     private final IAirZoneRepository airZoneRepository;
     private final AirZoneMapper airZoneMapper;
     private final PrevisionClient previsionClient;
+    private final VentRecu ventRecu;
     private final UtilisateurCourant utilisateurCourant;
     private final ILieuService lieuService;
 
@@ -137,7 +138,7 @@ public class AirZoneServiceImpl implements IAirZoneService {
                         && f.city().latitude() != null && f.city().longitude() != null)
                 .min(Comparator.comparingDouble((Forecast f) -> distance(zone, f.city()))
                         .thenComparing(f -> Duration.between(maintenant, f.datePrevision()).abs()))
-                .orElse(null);
+                .orElseGet(() -> ventRecu.lire(zone.getNom()));
         return new ZoneVentDTO(zone.getIdZone(), zone.getNom(), prevision);
     }
 

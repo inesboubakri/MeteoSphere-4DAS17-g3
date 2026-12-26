@@ -89,7 +89,7 @@ class CacheTests {
         clearInvocations(forecastRepository);
         forecastService.findAll();
         forecastService.findAll();
-        verify(forecastRepository, times(1)).findAll();
+        verify(forecastRepository, times(1)).findAllSaufModeles(any());
     }
 
     @Test
@@ -103,7 +103,7 @@ class CacheTests {
         videLeCache("modifier une correction", () -> correctionService.update(correction.getIdCorrection(), correction));
         videLeCache("supprimer une correction", () -> correctionService.deleteById(correction.getIdCorrection()));
         when(openMeteoClient.previsions(anyDouble(), anyDouble(), anyString())).thenReturn(new OpenMeteoResponse(
-                new OpenMeteoResponse.Hourly(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of()),
+                new OpenMeteoResponse.Hourly(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of()),
                 new OpenMeteoResponse.Daily(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of())));
         videLeCache("importer une ville", () -> importService.importerVille(ville.getIdCity()));
         videLeCache("importer toutes les villes", () -> importService.importerTout());

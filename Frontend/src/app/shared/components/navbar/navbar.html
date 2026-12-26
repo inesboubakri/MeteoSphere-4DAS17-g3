@@ -61,6 +61,13 @@
             }
             @default {
               <strong>Notifications</strong>
+              @for (alert of trips.alerts(); track alert.id) {
+                <button type="button" class="notification" [class.new]="!alert.lue"
+                  (click)="toggle('notifications'); go('/app/voyages/' + alert.tripId)">
+                  {{ alert.severite === 'ROUGE' ? '🔴' : '⚠️' }} {{ alert.titreVoyage }} ({{ alert.destination }})
+                  <span class="muted">{{ alert.date | date: 'dd/MM HH:mm' }} · {{ alert.message }}</span>
+                </button>
+              }
               @for (notification of air.notifications(); track notification.id) {
                 <button type="button" class="notification" [class.new]="!notification.lue"
                   (click)="toggle('notifications'); go('/app/air/' + notification.zoneId)">
@@ -68,7 +75,9 @@
                   <span class="muted">{{ notification.date | date: 'dd/MM HH:mm' }} · {{ notification.polluant }}</span>
                 </button>
               }
-              <p class="muted">Vigilance jaune « vent fort » à Bizerte.</p>
+              @if (!air.notifications().length && !trips.alerts().length) {
+                <p class="muted">Aucune notification.</p>
+              }
             }
           }
         </div>

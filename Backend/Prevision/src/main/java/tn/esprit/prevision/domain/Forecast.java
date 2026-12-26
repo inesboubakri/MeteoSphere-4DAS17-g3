@@ -34,6 +34,8 @@ public class Forecast {
     private Double vitesseVent;
     private Double pression;
     private Double precipitation;
+    /** En km ; connue seulement pour les prévisions horaires. */
+    private Double visibilite;
 
     /** Température + écart local de la ville (forecast_corrections) ; calculée à la lecture, jamais stockée. */
     @Transient

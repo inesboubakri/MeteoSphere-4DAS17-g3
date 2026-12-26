@@ -15,8 +15,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.prevision.domain.Forecast;
+import tn.esprit.prevision.service.IConsensusService;
 import tn.esprit.prevision.service.IForecastImportService;
 import tn.esprit.prevision.service.IForecastService;
+import tn.esprit.prevision.web.dto.ConsensusDTO;
 
 /**
  * D. Partie 4 — Documentation et Test des Services REST
@@ -44,6 +46,7 @@ public class ForecastController {
 
     private final IForecastService forecastService;
     private final IForecastImportService importService;
+    private final IConsensusService consensusService;
 
     // ------------------------------------------------------------------ IMPORT
     @Operation(
@@ -93,6 +96,19 @@ public class ForecastController {
             @Parameter(description = ID_DESC, example = "1", required = true)
             @PathVariable Long id) {
         return forecastService.findById(id);
+    }
+
+    // ------------------------------------------------------------------ CONSENSUS
+    @Operation(
+            summary     = "Détail du consensus",
+            description = "Température donnée par chaque modèle (ECMWF, GFS, ICON), poids de chacun et écart entre eux.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Liste vide si la prévision ne vient pas du consensus"),
+            @ApiResponse(responseCode = "404", description = NOT_FOUND)
+    })
+    @GetMapping("/{id}/consensus")
+    public ConsensusDTO consensus(@Parameter(description = ID_DESC, example = "1") @PathVariable Long id) {
+        return consensusService.consulter(id);
     }
 
     // ------------------------------------------------------------------ POST

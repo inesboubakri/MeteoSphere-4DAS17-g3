@@ -8,6 +8,8 @@ from django.conf import settings
 from django.test import SimpleTestCase
 from rest_framework.test import APIClient, APITestCase
 
+from config.configserver import fusionner
+
 from . import communication
 from .models import HelpRequest, Mission, Shelter, Volunteer
 from .securite import Utilisateur
@@ -170,6 +172,7 @@ class ApiTest(APITestCase):
                 (communication.AIR, air, True), (communication.AIR, {**air, 'nouveauNiveau': 'MAUVAIS'}, False),
                 (communication.AIR, {**air, 'zone': 'Sfax'}, False),
                 (communication.VIGILANCE, vigilance, True),
+                (communication.VIGILANCE, {'zoneId': 'TUN-01', 'nouveauNiveau': 'ROUGE'}, True),
                 (communication.VIGILANCE, {**vigilance, 'newLevel': 'ORANGE'}, False)):
             with self.subTest(message):
                 Shelter.objects.update(ouvert=False)
@@ -178,7 +181,7 @@ class ApiTest(APITestCase):
                 self.assertEqual(self.abri.ouvert, ouvert)
 
     def test_message_illisible_ignore(self):
-        for corps in (b'pas du json', b'[]', b'{}'):
+        for corps in (b'pas du json', b'[]', b'{}', b'{"zone": "Tunis", "nouveauNiveau": 3}'):
             communication.traiter(communication.AIR, corps)
 
 
@@ -213,3 +216,9 @@ class JetonTest(APITestCase):
         self.assertEqual(self.appeler(iss='http://autre'), 401)
         self.assertEqual(self.appeler(cle=rsa.generate_private_key(public_exponent=65537, key_size=2048)), 401)
         self.assertEqual(self.appeler(userId=None), 403)
+
+
+class ConfigServerTest(SimpleTestCase):
+    def test_le_fichier_du_service_passe_avant_la_configuration_commune(self):
+        sources = [{'source': {'server.port': 8081}}, {'source': {'server.port': 1, 'spring.rabbitmq.host': 'localhost'}}]
+        self.assertEqual(fusionner(sources), {'server.port': 8081, 'spring.rabbitmq.host': 'localhost'})

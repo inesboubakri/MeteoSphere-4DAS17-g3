@@ -89,8 +89,10 @@ def traiter(evenement: str, corps: bytes):
     try:
         message = json.loads(corps)
         zone = code_zone(message['zoneId'] if evenement == VIGILANCE else message['zone'])
-        danger = message['newLevel'] == 'ROUGE' if evenement == VIGILANCE else message['nouveauNiveau'] == 'DANGEREUX'
-    except (ValueError, KeyError, TypeError) as e:
+        # Signalements écrit nouveauNiveau, le contrat du projet dit newLevel
+        niveau = message['newLevel'] if 'newLevel' in message else message['nouveauNiveau']
+        danger = niveau.upper() == ('ROUGE' if evenement == VIGILANCE else 'DANGEREUX')
+    except (ValueError, KeyError, TypeError, AttributeError) as e:
         log.warning('%s ignoré, message illisible : %r', evenement, e)
         return
     log.info('%s reçu : zone %s, danger : %s', evenement, zone, 'oui' if danger else 'non')

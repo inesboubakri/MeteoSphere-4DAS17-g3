@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AirService } from '../../../features/air/services/air.service';
+import { TripAlertsService } from '../../../features/trips/services/trip-alerts.service';
 import { toLabel } from '../../models/table-config';
 import { AuthService } from '../../../core/auth/auth.service';
 import { MenuItem } from '../../../core/navigation/menu.config';
@@ -23,9 +24,10 @@ export class Navbar {
 
   protected readonly auth = inject(AuthService);
   protected readonly air = inject(AirService);
+  protected readonly trips = inject(TripAlertsService);
   private readonly router = inject(Router);
   protected readonly toLabel = toLabel;
-  protected readonly unread = computed(() => this.air.notifications().filter((n) => !n.lue).length);
+  protected readonly unread = computed(() => this.air.notifications().filter((n) => !n.lue).length + this.trips.alerts().filter((a) => !a.lue).length);
 
   protected readonly today = new Date();
   protected readonly panel = signal<Panel | null>(null);
@@ -43,7 +45,9 @@ export class Navbar {
     const closing = this.panel();
     this.panel.set(closing === panel ? null : panel);
     // Marquées comme lues à la fermeture, pour voir lesquelles sont nouvelles.
-    if (closing === 'notifications' && this.unread()) this.air.marquerNotificationsLues();
+    if (closing !== 'notifications') return;
+    if (this.air.notifications().some((n) => !n.lue)) this.air.marquerNotificationsLues();
+    if (this.trips.alerts().some((a) => !a.lue)) this.trips.markRead();
   }
 
   protected go(path: string): void {

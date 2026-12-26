@@ -10,7 +10,7 @@
         <p class="muted">Ressenti {{ feelsLike() }}°C</p>
       </div>
       <div class="boxes">
-        <div class="box lime"><span>Visibilité</span><strong>{{ visibility }} km</strong></div>
+        <div class="box lime"><span>Visibilité</span><strong>{{ current.visibilite ?? '—' }} km</strong></div>
         <div class="box"><span>Humidité</span><strong>{{ current.humidite }} %</strong></div>
       </div>
     } @else {

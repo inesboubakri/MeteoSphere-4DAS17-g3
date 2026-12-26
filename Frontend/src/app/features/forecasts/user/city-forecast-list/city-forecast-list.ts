@@ -4,12 +4,13 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { TypePrevision } from '../../models/forecast.models';
+import { ConsensusCard } from '../consensus/consensus';
 import { ForecastsService } from '../../services/forecasts.service';
 
 /** Page publique et utilisateur ; la ville favorite demande une connexion. */
 @Component({
   selector: 'app-city-forecast-list',
-  imports: [DatePipe, PageHeader, RouterLink],
+  imports: [ConsensusCard, DatePipe, PageHeader, RouterLink],
   templateUrl: './city-forecast-list.html',
   styleUrl: './city-forecast-list.css',
 })

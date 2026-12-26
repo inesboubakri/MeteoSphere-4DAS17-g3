@@ -21,6 +21,8 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/**", "/swagger-ui.html", "/swagger-ui/**", "/api-docs/**").permitAll()
                         // Données publiques : visiteurs et autres microservices
                         .requestMatchers(HttpMethod.GET, "/cities/**", "/weather-conditions/**", "/forecasts/**").permitAll()
+                        // Assistant météo : tout utilisateur connecté
+                        .requestMatchers(HttpMethod.POST, "/weather-assistant").authenticated()
                         // Tout le reste est réservé à l'administrateur
                         .anyRequest().hasRole("admin"))
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));

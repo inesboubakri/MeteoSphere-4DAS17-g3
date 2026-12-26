@@ -1,6 +1,8 @@
 package tn.esprit.planificateurdevoyage.service.impl;
 
 import feign.FeignException;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
+import java.text.Normalizer;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -26,14 +28,12 @@ import tn.esprit.planificateurdevoyage.domain.enums.PackingCategory;
 import tn.esprit.planificateurdevoyage.domain.enums.TripActivityStatus;
 import tn.esprit.planificateurdevoyage.domain.enums.TripStatus;
 import tn.esprit.planificateurdevoyage.exception.ResourceNotFoundException;
-import tn.esprit.planificateurdevoyage.feignClient.PrevisionClient;
-import tn.esprit.planificateurdevoyage.feignClient.RefugeClient;
-import tn.esprit.planificateurdevoyage.producer.TripAlertProducer;
 import tn.esprit.planificateurdevoyage.repository.IDestinationClimateRepository;
 import tn.esprit.planificateurdevoyage.repository.IPackingItemRepository;
 import tn.esprit.planificateurdevoyage.repository.ITripActivityRepository;
 import tn.esprit.planificateurdevoyage.repository.ITripRepository;
 import tn.esprit.planificateurdevoyage.repository.ITripStopRepository;
+import tn.esprit.planificateurdevoyage.service.ITripAlertService;
 import tn.esprit.planificateurdevoyage.service.ITripWeatherService;
 import tn.esprit.planificateurdevoyage.web.dto.AirQualityChangedEvent;
 import tn.esprit.planificateurdevoyage.web.dto.ForecastDto;
@@ -55,15 +55,14 @@ public class TripWeatherServiceImpl implements ITripWeatherService {
     private final ITripActivityRepository tripActivityRepository;
     private final IPackingItemRepository packingItemRepository;
     private final IDestinationClimateRepository climateRepository;
-    private final PrevisionClient previsionClient;
-    private final RefugeClient refugeClient;
-    private final TripAlertProducer tripAlertProducer;
+    private final AppelsProteges appels;
+    private final ITripAlertService tripAlertService;
 
     @Override
     public List<ForecastDto> getTripWeather(String tripId) {
         Trip trip = getTripOrThrow(tripId);
         List<TripStop> stops = tripStopRepository.findByTripIdOrderByOrdreAsc(tripId);
-        List<ForecastDto> allForecasts = previsionClient.findAllForecasts();
+        List<ForecastDto> allForecasts = appels.previsions();
         if (allForecasts == null || allForecasts.isEmpty() || stops.isEmpty()) {
             return List.of();
         }
@@ -77,7 +76,7 @@ public class TripWeatherServiceImpl implements ITripWeatherService {
             throw new IllegalArgumentException("La distance maximale doit être positive");
         }
         List<TripStop> stops = tripStopRepository.findByTripIdOrderByOrdreAsc(tripId);
-        List<ShelterDto> allShelters = refugeClient.findAllShelters();
+        List<ShelterDto> allShelters = appels.abris();
         if (allShelters == null || allShelters.isEmpty() || stops.isEmpty()) {
             return List.of();
         }
@@ -133,7 +132,7 @@ public class TripWeatherServiceImpl implements ITripWeatherService {
         boolean windy = false;
 
         try {
-            List<ForecastDto> allForecasts = previsionClient.findAllForecasts();
+            List<ForecastDto> allForecasts = appels.previsions();
             if (allForecasts != null && !stops.isEmpty()) {
                 List<ForecastDto> matching = filterForecastsForTrip(trip, stops, allForecasts);
                 for (ForecastDto f : matching) {
@@ -152,7 +151,7 @@ public class TripWeatherServiceImpl implements ITripWeatherService {
                     }
                 }
             }
-        } catch (FeignException e) {
+        } catch (FeignException | CallNotPermittedException e) {
             log.warn("Service PREVISION indisponible lors de la génération de la valise pour {} : {}",
                     tripId, e.getMessage());
         }
@@ -271,7 +270,7 @@ public class TripWeatherServiceImpl implements ITripWeatherService {
             String destinationName = stops.isEmpty() || stops.get(0).getDestination() == null
                     ? "Destination inconnue"
                     : stops.get(0).getDestination().getNom();
-            tripAlertProducer.publier(new TripWeatherAlertEvent(
+            tripAlertService.alerter(new TripWeatherAlertEvent(
                     savedTrip.getId(),
                     savedTrip.getUserId(),
                     savedTrip.getTitre(),
@@ -303,7 +302,7 @@ public class TripWeatherServiceImpl implements ITripWeatherService {
                 double newScore = Math.max(10.0, computePenaltyScore(rain, wind, temp));
                 trip.setScoreMeteo(newScore);
                 tripRepository.save(trip);
-                tripAlertProducer.publier(new TripWeatherAlertEvent(
+                tripAlertService.alerter(new TripWeatherAlertEvent(
                         trip.getId(),
                         trip.getUserId(),
                         trip.getTitre(),
@@ -328,7 +327,7 @@ public class TripWeatherServiceImpl implements ITripWeatherService {
         for (Trip trip : activeTrips()) {
             List<TripStop> stops = tripStopRepository.findByTripIdOrderByOrdreAsc(trip.getId());
             if (matchesDestination(stops, null, event.zoneId())) {
-                tripAlertProducer.publier(new TripWeatherAlertEvent(
+                tripAlertService.alerter(new TripWeatherAlertEvent(
                         trip.getId(),
                         trip.getUserId(),
                         trip.getTitre(),
@@ -354,7 +353,7 @@ public class TripWeatherServiceImpl implements ITripWeatherService {
         for (Trip trip : activeTrips()) {
             List<TripStop> stops = tripStopRepository.findByTripIdOrderByOrdreAsc(trip.getId());
             if (matchesDestination(stops, event.ville(), event.zoneId())) {
-                tripAlertProducer.publier(new TripWeatherAlertEvent(
+                tripAlertService.alerter(new TripWeatherAlertEvent(
                         trip.getId(),
                         trip.getUserId(),
                         trip.getTitre(),
@@ -413,8 +412,9 @@ public class TripWeatherServiceImpl implements ITripWeatherService {
                 }
             }
             if (zoneId != null && !zoneId.isBlank()) {
-                String zoneNorm = normalize(zoneId);
-                if (destNorm.equals(zoneNorm) || destNorm.startsWith(zoneNorm)) {
+                // Les codes de zone sont le début du nom (« TUN-01 » → Tunis), sauf Sfax (« SFX »)
+                String code = normalize(zoneId).replaceFirst("-.*", "").replace("sfx", "sfax");
+                if (!code.isEmpty() && destNorm.startsWith(code)) {
                     return true;
                 }
             }
@@ -423,7 +423,8 @@ public class TripWeatherServiceImpl implements ITripWeatherService {
     }
 
     private String normalize(String value) {
-        return value.trim().toLowerCase(Locale.ROOT);
+        return Normalizer.normalize(value.trim().toLowerCase(Locale.ROOT), Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").replaceFirst("^(le|la) ", "");
     }
 
     private void addIfMissing(List<PackingItem> created, Set<String> existingNames, Trip trip,

@@ -194,7 +194,8 @@ class CommunicationTests {
         return new OpenMeteoResponse(
                 new OpenMeteoResponse.Hourly(List.of(heure, heure.plusHours(1), heure.plusHours(2)),
                         Arrays.asList(temperature, 18.0, null), List.of(60.0, 61.0, 62.0), List.of(10.0, 11.0, 12.0),
-                        List.of(1015.0, 1015.0, 1015.0), List.of(0.0, 1.5, 0.0), List.of(0, 61, 0)),
+                        List.of(1015.0, 1015.0, 1015.0), List.of(0.0, 1.5, 0.0), List.of(0, 61, 0),
+                        List.of(24140.0, 8000.0, 500.0)),
                 new OpenMeteoResponse.Daily(List.of(heure.toLocalDate().plusDays(1)), List.of(19.0), List.of(65.0),
                         List.of(20.0), List.of(1016.0), List.of(0.0), List.of(95)));
     }

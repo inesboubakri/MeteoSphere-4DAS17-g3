@@ -1,6 +1,9 @@
 """Réglages du microservice. Docker remplace les adresses par des variables d'environnement."""
 import os
+import sys
 from pathlib import Path
+
+from .configserver import lire
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -59,9 +62,12 @@ LOGGING = {
 }
 
 # ---------- MeteoSphere ----------
+# Ordre : variable d'environnement (Docker), puis Config Server. Les tests n'ont besoin d'aucun des deux.
+CONFIG = {} if 'test' in sys.argv else lire(os.getenv('CONFIG_SERVER_URL', 'http://localhost:8888'))
 HOST = os.getenv('HOST', '127.0.0.1')
-PORT = int(os.getenv('PORT', '8081'))
-EUREKA_URL = os.getenv('EUREKA_URL', 'http://localhost:8761/eureka/')
-RABBITMQ_HOST = os.getenv('RABBITMQ_HOST', '127.0.0.1')
-KEYCLOAK_ISSUER = os.getenv('KEYCLOAK_ISSUER', 'http://localhost:8180/realms/MeteoSphere')
-KEYCLOAK_JWKS = os.getenv('KEYCLOAK_JWKS', f'{KEYCLOAK_ISSUER}/protocol/openid-connect/certs')
+PORT = int(os.getenv('PORT', CONFIG.get('server.port', 8081)))
+EUREKA_URL = os.getenv('EUREKA_URL', CONFIG.get('eureka.client.service-url.defaultZone', ''))
+RABBITMQ_HOST = os.getenv('RABBITMQ_HOST', CONFIG.get('spring.rabbitmq.host', ''))
+_JWT = 'spring.security.oauth2.resourceserver.jwt.'
+KEYCLOAK_ISSUER = os.getenv('KEYCLOAK_ISSUER', CONFIG.get(_JWT + 'issuer-uri', 'http://localhost:8180/realms/MeteoSphere'))
+KEYCLOAK_JWKS = os.getenv('KEYCLOAK_JWKS', CONFIG.get(_JWT + 'jwk-set-uri', ''))

@@ -14,7 +14,8 @@ public record OpenMeteoResponse(Hourly hourly, Daily daily) {
                          @JsonProperty("wind_speed_10m") List<Double> vent,
                          @JsonProperty("pressure_msl") List<Double> pression,
                          List<Double> precipitation,
-                         @JsonProperty("weather_code") List<Integer> code) {
+                         @JsonProperty("weather_code") List<Integer> code,
+                         List<Double> visibility) {
     }
 
     public record Daily(List<LocalDate> time,

@@ -1,4 +1,5 @@
 <app-page-header heading="Prévisions">
+  <a class="btn btn-primary" routerLink="assistant">💬 Assistant météo</a>
   @if (auth.isLoggedIn()) {
     <button type="button" class="btn" [disabled]="favourite() === cityId()" (click)="setFavourite()">
       {{ favourite() === cityId() ? '★ Ville favorite' : '☆ Mettre en favori' }}
@@ -10,6 +11,10 @@
     <button type="button" class="btn" [class.active]="city.idCity === cityId()" (click)="select(city.idCity)">{{ city.nom }}</button>
   }
 </div>
+
+@if (hourly()[0]; as current) {
+  <app-consensus [idForecast]="current.idForecast" />
+}
 
 <h2>Heure par heure</h2>
 <div class="grid small">

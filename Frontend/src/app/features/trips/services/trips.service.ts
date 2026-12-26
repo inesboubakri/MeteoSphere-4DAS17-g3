@@ -55,6 +55,11 @@ export class TripsService {
     this.load();
   }
 
+  /** Mois classés du meilleur au moins bon par le backend. */
+  bestPeriod(idDestination: string): Observable<DestinationClimate[]> {
+    return this.http.get<DestinationClimate[]>(`${API_URL}/destinations/${idDestination}/best-period`);
+  }
+
   load(): void {
     [this.destinations, this.climates, this.activities].forEach((c) => c.load());
     if (this.auth.isAdmin()) {

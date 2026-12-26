@@ -35,6 +35,14 @@ describe('ForecastsService', () => {
     http.expectOne('/api/forecasts');
   });
 
+  it('garde la ville favorite après un rechargement', () => {
+    localStorage.clear();
+    service.setFavouriteCity(2, 5);
+    TestBed.resetTestingModule().configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    expect(TestBed.inject(ForecastsService).favouriteCity(2)).toBe(5);
+    localStorage.clear();
+  });
+
   it('ne demande pas les données réservées à l’admin', () => {
     http.expectNone('/api/forecast-models');
     http.expectNone('/api/forecast-corrections');

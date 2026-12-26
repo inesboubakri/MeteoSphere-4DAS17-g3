@@ -1,0 +1,21 @@
+@if (consensus(); as c) {
+  @if (c.modeles.length) {
+    <section class="card">
+      <h2>Consensus de {{ c.modeles.length }} modèles : {{ c.valeur }}°</h2>
+      <p [class.warning]="!c.fiable">
+        {{ c.fiable ? '✅ Les modèles sont d’accord' : '⚠️ Prévision incertaine : les modèles ne sont pas d’accord' }}
+        (écart {{ c.ecart }}°)
+      </p>
+      <ul>
+        @for (avis of c.modeles; track avis.modele) {
+          <li>
+            <strong>{{ avis.modele }}</strong>
+            <span>{{ avis.temperature }}°</span>
+            <span class="muted">poids {{ avis.poids }} %{{ avis.erreurMoyenne === null ? '' : ' · se trompe de ' + avis.erreurMoyenne + '° en moyenne' }}</span>
+          </li>
+        }
+      </ul>
+      <p class="muted">Le modèle qui s’est le moins trompé ici compte le plus.</p>
+    </section>
+  }
+}

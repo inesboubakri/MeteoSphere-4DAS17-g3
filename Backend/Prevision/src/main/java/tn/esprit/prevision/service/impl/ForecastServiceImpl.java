@@ -53,7 +53,8 @@ public class ForecastServiceImpl implements IForecastService {
     @Override
     @Cacheable(cacheNames = RedisConfig.PREVISIONS, key = "'toutes'")
     public List<Forecast> findAll() {
-        return corriger(forecastRepository.findAll());
+        // une seule prévision par date : l'avis de chaque modèle se lit dans GET /forecasts/{id}/consensus
+        return corriger(forecastRepository.findAllSaufModeles(ConsensusServiceImpl.MODELES));
     }
 
     @Override

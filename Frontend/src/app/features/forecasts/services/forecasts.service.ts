@@ -1,16 +1,27 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
+import { Observable } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { API_URL } from '../../../core/http/api';
 import { ApiCollection } from '../../../shared/data/api-collection';
 import {
-  City, Forecast, ForecastAccuracy, ForecastCorrection, ForecastModel, TypePrevision, WeatherCondition,
+  City, Consensus, Forecast, ForecastAccuracy, ForecastCorrection, ForecastModel, TypePrevision, WeatherCondition,
 } from '../models/forecast.models';
 
 /** Date locale au format du backend : 2026-12-25T14:00. */
 function localIso(date: Date): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+const FAVOURITES = 'meteosphere.favourites';
+
+function readFavourites(): Record<number, number> {
+  try {
+    return JSON.parse(localStorage.getItem(FAVOURITES) ?? '{}');
+  } catch {
+    return {};
+  }
 }
 
 /** Données du microservice Prévisions, lues à travers le Gateway. */
@@ -46,8 +57,8 @@ export class ForecastsService {
     fromApi: ({ forecastModel, ...a }) => ({ ...a, idModel: forecastModel?.idModel }),
   });
 
-  /** Ville favorite de chaque utilisateur (userId → idCity). */
-  private readonly favourites = signal<Record<number, number>>({});
+  /** Ville favorite de chaque utilisateur (userId → idCity), gardée dans ce navigateur. */
+  private readonly favourites = signal<Record<number, number>>(readFavourites());
 
   constructor() {
     this.load();
@@ -66,6 +77,7 @@ export class ForecastsService {
 
   setFavouriteCity(userId: number, idCity: number): void {
     this.favourites.update((all) => ({ ...all, [userId]: idCity }));
+    localStorage.setItem(FAVOURITES, JSON.stringify(this.favourites()));
   }
 
   cityName(id: number): string {
@@ -102,6 +114,14 @@ export class ForecastsService {
   importer(cityId: number): void {
     this.http.post(`${API_URL}/forecasts/import`, null, { params: { cityId } })
       .subscribe({ next: this.changed, error: () => undefined });
+  }
+
+  consensus(idForecast: number): Observable<Consensus> {
+    return this.http.get<Consensus>(`${API_URL}/forecasts/${idForecast}/consensus`);
+  }
+
+  ask(question: string, cityId: number | undefined, historique: { parAssistant: boolean; texte: string }[]): Observable<{ texte: string; parIa: boolean }> {
+    return this.http.post<{ texte: string; parIa: boolean }>(`${API_URL}/weather-assistant`, { question, cityId, historique });
   }
 
   private collection<T extends object>(path: string, idKey: keyof T & string): ApiCollection<T> {

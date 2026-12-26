@@ -1,7 +1,8 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { MapView } from '../../../../shared/components/map/map';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { LabelPipe } from '../../../../shared/pipes/label.pipe';
+import { DestinationClimate } from '../../models/trip.models';
 import { TripsService } from '../../services/trips.service';
 
 @Component({
@@ -20,7 +21,25 @@ export class DestinationList {
     })),
   );
 
+  /** Meilleur mois de chaque destination, choisi par le backend (idDestination → climat). */
+  protected readonly best = signal<Record<string, DestinationClimate | undefined>>({});
+
   protected readonly markers = computed(() =>
     this.service.destinations.all().map((d) => ({ latitude: d.latitude, longitude: d.longitude, label: d.nom, text: d.nom })),
   );
+
+  constructor() {
+    effect(() => {
+      for (const { idDestination } of this.service.destinations.all()) {
+        this.service.bestPeriod(idDestination).subscribe({
+          next: ([first]) => this.best.update((all) => ({ ...all, [idDestination]: first })),
+          error: () => undefined,
+        });
+      }
+    });
+  }
+
+  protected monthName(mois: number): string {
+    return new Date(2000, mois - 1).toLocaleDateString('fr-FR', { month: 'long' });
+  }
 }

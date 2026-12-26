@@ -3,11 +3,12 @@ import { RouterLink } from '@angular/router';
 import { InfoCard } from '../../../../shared/components/info-card/info-card';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { Column } from '../../../../shared/models/table-config';
+import { ConsensusCard } from '../consensus/consensus';
 import { ForecastsService } from '../../services/forecasts.service';
 
 @Component({
   selector: 'app-forecast-details',
-  imports: [InfoCard, PageHeader, RouterLink],
+  imports: [ConsensusCard, InfoCard, PageHeader, RouterLink],
   templateUrl: './forecast-details.html',
   styleUrl: './forecast-details.css',
 })
@@ -24,5 +25,6 @@ export class ForecastDetails {
     { key: 'vitesseVent', label: 'Vent (km/h)' },
     { key: 'pression', label: 'Pression (hPa)' },
     { key: 'precipitation', label: 'Précipitations (mm)' },
+    { key: 'visibilite', label: 'Visibilité (km)' },
   ];
 }

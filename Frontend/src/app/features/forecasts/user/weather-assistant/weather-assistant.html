@@ -1,0 +1,36 @@
+<app-page-header heading="Assistant météo" subtitle="Il répond avec les prévisions des 7 prochains jours.">
+  <a class="btn" routerLink="..">Retour</a>
+</app-page-header>
+<section class="card stack">
+  <label class="zone">Ville
+    <select (change)="chosenId.set(+$any($event.target).value)">
+      @for (city of service.cities.all(); track city.idCity) {
+        <option [value]="city.idCity" [selected]="city.idCity === cityId()">{{ city.nom }}</option>
+      }
+    </select>
+  </label>
+  <div class="talk" aria-live="polite">
+    @for (message of messages(); track $index) {
+      <div class="bubble" [class.me]="!message.parAssistant">
+        {{ message.texte }}
+        @if (message.parAssistant) {
+          <span class="muted">{{ message.parIa ? 'Texte généré par IA à partir des prévisions : il peut contenir des erreurs.' : 'Réponse automatique, sans IA.' }}</span>
+        }
+      </div>
+    } @empty {
+      <div class="row">
+        @for (suggestion of suggestions; track suggestion) {
+          <button type="button" class="btn" (click)="ask(suggestion)">{{ suggestion }}</button>
+        }
+      </div>
+    }
+    @if (waiting()) {
+      <div class="bubble muted">Réponse en cours…</div>
+    }
+  </div>
+  <form class="row" (ngSubmit)="ask()">
+    <input class="question" name="question" placeholder="Votre question…" aria-label="Votre question" autocomplete="off" minlength="3" maxlength="500" [ngModel]="question()" (ngModelChange)="question.set($event)" />
+    <button type="submit" class="btn btn-primary" [disabled]="waiting() || question().trim().length < 3">Envoyer</button>
+  </form>
+  <p class="muted note">Votre question peut être envoyée à Google Gemini, sans votre nom ni votre email : n’écrivez pas d’informations personnelles.</p>
+</section>

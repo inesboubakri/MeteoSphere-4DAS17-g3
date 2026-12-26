@@ -1,6 +1,7 @@
 package tn.esprit.prevision.scheduler;
 
 import feign.FeignException;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import java.util.concurrent.TimeUnit;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +26,7 @@ public class ForecastImportScheduler {
     public void importer() {
         try {
             log.info("Import Open-Meteo terminé : {} prévisions", importService.importerTout());
-        } catch (FeignException e) {
+        } catch (FeignException | CallNotPermittedException e) {
             log.error("Open-Meteo est injoignable, nouvel essai dans une heure");
         }
     }

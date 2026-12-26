@@ -40,6 +40,17 @@ export interface Forecast {
   vitesseVent: number;
   pression: number;
   precipitation: number;
+  /** En km, seulement pour les prévisions horaires importées. */
+  visibilite?: number | null;
+}
+
+/** Détail du calcul d'une température à partir de plusieurs modèles. */
+export interface Consensus {
+  valeur: number;
+  ecart: number | null;
+  /** Faux quand l'écart entre les modèles dépasse le réglage du Config Server. */
+  fiable: boolean;
+  modeles: { modele: string; temperature: number; poids: number; erreurMoyenne: number | null }[];
 }
 
 export interface ForecastAccuracy {

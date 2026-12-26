@@ -51,4 +51,4 @@ Toute la logique d'authentification est dans `core/auth/auth.service.ts` : Angul
 - `Volunteer.valide` : ajouté pour « valider un volontaire ».
 - `IngestionError.traite` : ajouté pour « marquer une erreur traitée ».
 - Les identifiants de liaison (`idShelter`, `idTrip`, `idReport`…) traduisent les associations.
-- La visibilité affichée sur l'accueil utilisateur est une valeur fictive.
+- `Forecast.visibilite` : ajoutée pour l'accueil utilisateur (valeur réelle d'Open-Meteo).

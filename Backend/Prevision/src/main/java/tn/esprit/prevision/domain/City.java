@@ -32,4 +32,9 @@ public class City {
     @OneToMany(mappedBy = "city")
     @JsonIgnore
     private List<Forecast> forecasts;
+
+    /** « TUN-01 » (un capteur, un quartier) fait partie de la zone « TUN ». */
+    public boolean couvre(String zone) {
+        return zoneId != null && zone != null && (zone.equals(zoneId) || zone.startsWith(zoneId + "-"));
+    }
 }

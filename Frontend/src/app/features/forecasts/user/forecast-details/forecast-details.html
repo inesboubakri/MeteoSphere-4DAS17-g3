@@ -3,6 +3,7 @@
 </app-page-header>
 @if (forecast(); as current) {
   <app-info-card [columns]="columns" [item]="current" />
+  <app-consensus [idForecast]="current.idForecast" />
 } @else {
   <p class="empty">Prévision introuvable.</p>
 }

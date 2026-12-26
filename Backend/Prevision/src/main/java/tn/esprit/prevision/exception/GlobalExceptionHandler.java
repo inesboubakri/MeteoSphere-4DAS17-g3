@@ -2,6 +2,7 @@ package tn.esprit.prevision.exception;
 
 import feign.FeignException;
 import feign.codec.DecodeException;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.LinkedHashMap;
@@ -46,6 +47,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(FeignException.class)
     public ResponseEntity<Map<String, Object>> remoteUnavailable(FeignException ex) {
         return construireReponse(HttpStatus.SERVICE_UNAVAILABLE, "Service distant indisponible : " + ex.getMessage());
+    }
+
+    // disjoncteur ouvert : le service distant n'est même plus appelé pendant 30 secondes
+    @ExceptionHandler(CallNotPermittedException.class)
+    public ResponseEntity<Map<String, Object>> circuitOuvert(CallNotPermittedException ex) {
+        return construireReponse(HttpStatus.SERVICE_UNAVAILABLE,
+                "Service « " + ex.getCausingCircuitBreakerName() + " » en panne, réessayez dans 30 secondes");
     }
 
     private ResponseEntity<Map<String, Object>> construireReponse(HttpStatus statut, String message) {

@@ -1,6 +1,7 @@
 package tn.esprit.prevision.service.impl;
 
 import feign.FeignException;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -23,7 +24,9 @@ import tn.esprit.prevision.feignClient.OpenMeteoClient;
 import tn.esprit.prevision.producer.ForecastProducer;
 import tn.esprit.prevision.repository.*;
 import tn.esprit.prevision.service.ICityService;
+import tn.esprit.prevision.service.IConsensusService;
 import tn.esprit.prevision.service.IForecastImportService;
+import tn.esprit.prevision.web.dto.OpenMeteoModelesResponse;
 import tn.esprit.prevision.web.dto.OpenMeteoResponse;
 
 @Slf4j
@@ -31,7 +34,11 @@ import tn.esprit.prevision.web.dto.OpenMeteoResponse;
 @RequiredArgsConstructor
 public class ForecastImportServiceImpl implements IForecastImportService {
 
+    /** Modèle des prévisions finales, celles que lisent les écrans et les autres services. */
     static final String MODELE = "Open-Meteo";
+    /** Nom chez Open-Meteo de chaque modèle du consensus. */
+    private static final Map<String, String> CODES = Map.of(
+            "ECMWF", "ecmwf_ifs025", "GFS", "gfs_seamless", "ICON", "icon_seamless");
 
     private final OpenMeteoClient openMeteoClient;
     private final ICityService cityService;
@@ -40,16 +47,17 @@ public class ForecastImportServiceImpl implements IForecastImportService {
     private final IWeatherConditionRepository conditionRepository;
     private final IForecastCorrectionRepository correctionRepository;
     private final ForecastProducer forecastProducer;
+    private final IConsensusService consensusService;
 
     @Override
     @CacheEvict(cacheNames = RedisConfig.PREVISIONS, allEntries = true)
     public int importerTout() {
         int total = 0;
-        FeignException panne = null;
+        RuntimeException panne = null;
         for (City city : cityService.findAll()) {
             try {
                 total += importerVille(city.getIdCity());
-            } catch (FeignException e) {
+            } catch (FeignException | CallNotPermittedException e) {
                 panne = e;
                 log.error("Import Open-Meteo impossible pour {} : {}", city.getNom(), e.getMessage());
             } catch (RuntimeException e) {
@@ -69,14 +77,19 @@ public class ForecastImportServiceImpl implements IForecastImportService {
         if (city.getLatitude() == null || city.getLongitude() == null) {
             throw new ConflictException("La ville " + city.getNom() + " n'a pas de coordonnées");
         }
-        OpenMeteoResponse meteo = openMeteoClient.previsions(
-                city.getLatitude(), city.getLongitude(), ZoneId.systemDefault().getId());
+        String fuseau = ZoneId.systemDefault().getId();
+        OpenMeteoResponse meteo = openMeteoClient.previsions(city.getLatitude(), city.getLongitude(), fuseau);
+        importerModeles(city, openMeteoClient.previsionsParModele(city.getLatitude(), city.getLongitude(), fuseau));
 
-        Import lot = new Import(city);
+        Import lot = new Import(city, MODELE, "Prévisions réelles importées toutes les heures : consensus de "
+                + String.join(", ", ConsensusServiceImpl.MODELES));
         OpenMeteoResponse.Hourly h = meteo.hourly();
         for (int i = 0; i < h.time().size(); i++) {
             lot.ajouter(TypePrevision.HORAIRE, h.time().get(i), h.temperature().get(i), h.humidite().get(i),
                     h.vent().get(i), h.pression().get(i), h.precipitation().get(i), h.code().get(i));
+            if (h.visibility() != null && h.visibility().get(i) != null && h.temperature().get(i) != null) {
+                lot.previsions.getLast().setVisibilite(ForecastCorrectionServiceImpl.arrondir(h.visibility().get(i) / 1000));
+            }
         }
         OpenMeteoResponse.Daily d = meteo.daily();
         for (int i = 0; i < d.time().size(); i++) {
@@ -86,6 +99,7 @@ public class ForecastImportServiceImpl implements IForecastImportService {
         if (lot.previsions.isEmpty()) {
             return 0;
         }
+        consensusService.appliquer(cityId, lot.previsions);
         List<Forecast> saved = forecastRepository.saveAll(lot.previsions);
 
         // Un seul message par ville (l'heure en cours) : les consommateurs relisent le reste avec GET /api/forecasts
@@ -97,18 +111,34 @@ public class ForecastImportServiceImpl implements IForecastImportService {
         return saved.size();
     }
 
-    /** Prévisions d'une ville : met à jour celles qui existent déjà au lieu de créer des doublons. */
+    /** Enregistre l'avis de chaque modèle : il sert au consensus, puis à mesurer la précision du modèle. */
+    private void importerModeles(City city, OpenMeteoModelesResponse reponse) {
+        if (reponse == null) {
+            return;
+        }
+        CODES.forEach((nom, code) -> {
+            Import lot = new Import(city, nom, "Modèle du consensus");
+            reponse.horaires(code).forEach((date, t) ->
+                    lot.ajouter(TypePrevision.HORAIRE, date, t, null, null, null, null, null));
+            reponse.journalieres(code).forEach((date, t) ->
+                    lot.ajouter(TypePrevision.JOURNALIERE, date, t, null, null, null, null, null));
+            forecastRepository.saveAll(lot.previsions);
+        });
+    }
+
+    /** Prévisions d'une ville pour un modèle : met à jour celles qui existent déjà au lieu de créer des doublons. */
     private class Import {
         private final City city;
-        private final ForecastModel modele = modelRepository.findFirstByNomOrderByIdModel(MODELE)
-                .orElseGet(() -> modelRepository.save(nouveauModele()));
+        private final ForecastModel modele;
         private final LocalDateTime emission = LocalDateTime.now().withSecond(0).withNano(0);
         private final Map<String, WeatherCondition> conditions = new HashMap<>();
         private final Map<String, Forecast> existantes = new HashMap<>();
         private final List<Forecast> previsions = new ArrayList<>();
 
-        Import(City city) {
+        Import(City city, String nom, String description) {
             this.city = city;
+            this.modele = modelRepository.findFirstByNomOrderByIdModel(nom)
+                    .orElseGet(() -> modelRepository.save(nouveauModele(nom, description)));
             forecastRepository.findByCity_IdCityAndForecastModel_IdModelAndDateCibleGreaterThanEqual(
                             city.getIdCity(), modele.getIdModel(), emission.toLocalDate().atStartOfDay())
                     .forEach(f -> existantes.put(cle(f.getTypePrevision(), f.getDateCible()), f));
@@ -150,11 +180,11 @@ public class ForecastImportServiceImpl implements IForecastImportService {
         }
     }
 
-    private static ForecastModel nouveauModele() {
+    private static ForecastModel nouveauModele(String nom, String description) {
         ForecastModel m = new ForecastModel();
-        m.setNom(MODELE);
+        m.setNom(nom);
         m.setVersion("v1");
-        m.setDescription("Prévisions réelles importées toutes les heures");
+        m.setDescription(description);
         return m;
     }
 
