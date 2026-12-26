@@ -8,7 +8,7 @@
         <p class="muted">{{ card.destination.pays }} · {{ card.destination.type | label }}</p>
         <p>{{ card.destination.description }}</p>
         @for (climate of card.climates; track climate.idClimate) {
-          <p class="muted">Mois {{ climate.mois }} : {{ climate.temperatureMoy }}°C, score {{ climate.scoreSaison }}/100</p>
+          <p class="muted">Mois {{ climate.mois }} : {{ climate.temperatureMoyenne }}°C, score {{ climate.scoreSaison }}/10</p>
         }
       </article>
     } @empty {

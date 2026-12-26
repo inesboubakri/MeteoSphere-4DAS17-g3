@@ -4,6 +4,7 @@
     <toRun name="Eureka" type="SpringBootApplicationConfigurationType" />
     <toRun name="Gateway" type="SpringBootApplicationConfigurationType" />
     <toRun name="Prevision" type="SpringBootApplicationConfigurationType" />
+    <toRun name="Voyages" type="SpringBootApplicationConfigurationType" />
     <method v="2" />
   </configuration>
 </component>

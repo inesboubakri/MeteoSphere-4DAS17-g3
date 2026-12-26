@@ -1,0 +1,12 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Voyages" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <envs>
+      <env name="NEO4J_PASSWORD" value="neo4j123" />
+    </envs>
+    <module name="PlanificateurDeVoyage" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="tn.esprit.planificateurdevoyage.PlanificateurDeVoyageApplication" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

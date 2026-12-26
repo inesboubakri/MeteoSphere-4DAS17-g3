@@ -1,0 +1,55 @@
+{
+  "clientId": "planificateur-voyages",
+  "name": "Planificateur de voyages",
+  "enabled": true,
+  "publicClient": false,
+  "secret": "CHANGE_ME",
+  "rootUrl": "http://localhost:8087",
+  "baseUrl": "http://localhost:8087",
+  "adminUrl": "http://localhost:8087",
+  "redirectUris": [
+    "http://localhost:8087/*"
+  ],
+  "standardFlowEnabled": true,
+  "directAccessGrantsEnabled": true,
+  "serviceAccountsEnabled": true,
+  "protocolMappers": [
+    {
+      "name": "roles planificateur-voyages",
+      "protocol": "openid-connect",
+      "protocolMapper": "oidc-usermodel-client-role-mapper",
+      "config": {
+        "usermodel.clientRoleMapping.clientId": "planificateur-voyages",
+        "claim.name": "roles",
+        "jsonType.label": "String",
+        "multivalued": "true",
+        "access.token.claim": "true",
+        "id.token.claim": "true"
+      }
+    },
+    {
+      "name": "userId",
+      "protocol": "openid-connect",
+      "protocolMapper": "oidc-usermodel-attribute-mapper",
+      "config": {
+        "user.attribute": "userId",
+        "claim.name": "userId",
+        "jsonType.label": "long",
+        "access.token.claim": "true",
+        "id.token.claim": "true"
+      }
+    },
+    {
+      "name": "compteId",
+      "protocol": "openid-connect",
+      "protocolMapper": "oidc-usermodel-property-mapper",
+      "config": {
+        "user.attribute": "createdTimestamp",
+        "claim.name": "compteId",
+        "jsonType.label": "long",
+        "access.token.claim": "true",
+        "id.token.claim": "true"
+      }
+    }
+  ]
+}

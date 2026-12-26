@@ -84,6 +84,8 @@ export function enumOptions(values: object): Option[] {
 const ACCENTS: Record<string, string> = {
   tres: 'très', agee: 'âgée', cotier: 'côtier', residentiel: 'résidentiel', decharge: 'décharge',
   envoye: 'envoyé', echec: 'échec', annule: 'annulé', verifier: 'vérifier', verifie: 'vérifié', masque: 'masqué', a: 'à',
+  planifie: 'planifié', planifiee: 'planifiée', confirmee: 'confirmée', annulee: 'annulée', remplacee: 'remplacée',
+  termine: 'terminé', interieur: 'intérieur', exterieur: 'extérieur', vetements: 'vêtements', sante: 'santé', desert: 'désert',
 };
 
 /** EN_ATTENTE devient « En attente ». */

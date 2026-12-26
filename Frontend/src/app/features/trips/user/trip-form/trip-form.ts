@@ -33,7 +33,7 @@ export class TripForm {
     if (trip) {
       this.service.trips.update(trip.idTrip, value);
     } else {
-      this.service.trips.add({ ...value, userId: this.auth.userId(), scoreMeteo: 70 });
+      this.service.trips.add({ ...value, userId: this.auth.userId() });
     }
     this.back();
   }

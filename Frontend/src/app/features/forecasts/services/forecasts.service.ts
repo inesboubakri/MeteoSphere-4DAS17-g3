@@ -2,10 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { AuthService } from '../../../core/auth/auth.service';
 import { API_URL } from '../../../core/http/api';
+import { ApiCollection } from '../../../shared/data/api-collection';
 import {
   City, Forecast, ForecastAccuracy, ForecastCorrection, ForecastModel, TypePrevision, WeatherCondition,
 } from '../models/forecast.models';
-import { ApiCollection } from './api-collection';
 
 /** Date locale au format du backend : 2026-12-25T14:00. */
 function localIso(date: Date): string {

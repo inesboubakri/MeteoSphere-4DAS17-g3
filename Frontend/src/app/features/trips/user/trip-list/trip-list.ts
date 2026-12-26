@@ -17,7 +17,7 @@ export class TripList {
   protected readonly service = inject(TripsService);
   private readonly auth = inject(AuthService);
 
-  protected readonly deleting = signal<number | null>(null);
+  protected readonly deleting = signal<string | null>(null);
   /** « Mes voyages » : uniquement ceux de l'utilisateur connecté. */
   protected readonly trips = computed(() => this.service.trips.all().filter((t) => t.userId === this.auth.userId()));
 

@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { signal } from '@angular/core';
+import { Observable, map } from 'rxjs';
 
 export interface ApiCollectionOptions<T> {
   url: string;
@@ -32,11 +33,18 @@ export class ApiCollection<T extends object> {
   }
 
   load(): void {
+    // message d'erreur affiché par l'intercepteur
+    this.list().subscribe({ next: (list) => this.set(list), error: () => undefined });
+  }
+
+  /** Lit les lignes sans les garder, par exemple celles d'un seul voyage. */
+  list(params: Record<string, string> = {}): Observable<T[]> {
     const { url, fromApi } = this.options;
-    this.http.get<T[]>(url).subscribe({
-      next: (list) => this.data.set(fromApi ? list.map(fromApi) : list),
-      error: () => undefined, // message affiché par l'intercepteur
-    });
+    return this.http.get<T[]>(url, { params }).pipe(map((list) => (fromApi ? list.map(fromApi) : list)));
+  }
+
+  set(list: T[]): void {
+    this.data.set(list);
   }
 
   add(value: object): void {

@@ -130,6 +130,57 @@
       ]
     },
     {
+      "clientId": "planificateur-voyages",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "planificateur-voyages-secret-dev",
+      "redirectUris": [
+        "http://localhost:8087/*"
+      ],
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "roles planificateur-voyages",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "planificateur-voyages",
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        },
+        {
+          "name": "userId",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "userId",
+            "claim.name": "userId",
+            "jsonType.label": "long",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        },
+        {
+          "name": "compteId",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-property-mapper",
+          "config": {
+            "user.attribute": "createdTimestamp",
+            "claim.name": "compteId",
+            "jsonType.label": "long",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
       "clientId": "angular",
       "enabled": true,
       "publicClient": true,
@@ -166,6 +217,19 @@
           "protocolMapper": "oidc-usermodel-client-role-mapper",
           "config": {
             "usermodel.clientRoleMapping.clientId": "prevision",
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        },
+        {
+          "name": "roles planificateur-voyages",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "planificateur-voyages",
             "claim.name": "roles",
             "jsonType.label": "String",
             "multivalued": "true",
@@ -217,6 +281,9 @@
             ],
             "prevision": [
               "user"
+            ],
+            "planificateur-voyages": [
+              "user"
             ]
           }
         }
@@ -232,6 +299,14 @@
         }
       ],
       "prevision": [
+        {
+          "name": "user"
+        },
+        {
+          "name": "admin"
+        }
+      ],
+      "planificateur-voyages": [
         {
           "name": "user"
         },
@@ -270,6 +345,9 @@
         ],
         "prevision": [
           "admin"
+        ],
+        "planificateur-voyages": [
+          "admin"
         ]
       }
     },
@@ -300,6 +378,9 @@
           "user"
         ],
         "prevision": [
+          "user"
+        ],
+        "planificateur-voyages": [
           "user"
         ]
       }

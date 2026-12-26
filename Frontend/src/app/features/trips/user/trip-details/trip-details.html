@@ -1,8 +1,19 @@
 @if (trip(); as current) {
   <app-page-header [heading]="current.titre" [subtitle]="(current.dateDebut | date: 'dd/MM/yyyy') + ' → ' + (current.dateFin | date: 'dd/MM/yyyy')">
+    <button type="button" class="btn btn-dark" (click)="evaluate()">Évaluer la météo</button>
     <a class="btn" routerLink="..">Retour</a>
     <a class="btn btn-primary" routerLink="modifier">Modifier</a>
   </app-page-header>
+
+  @if (evaluation(); as result) {
+    <section class="card weather" role="status">
+      <h2>Météo du voyage : {{ result.niveauRisque | label }}</h2>
+      <p>{{ result.resume }}</p>
+      @if (result.alerteDeclenchee) {
+        <p><strong>Une alerte météo a été envoyée.</strong></p>
+      }
+    </section>
+  }
 
   <div class="columns">
     <section class="stack">
@@ -18,7 +29,7 @@
             <div class="line">
               <span>
                 {{ service.activityName(activity.idActivity) }}
-                <span class="muted">{{ activity.jour | date: 'dd/MM' }} à {{ activity.heure }} · {{ activity.statut }}</span>
+                <span class="muted">{{ activity.jour | date: 'dd/MM' }} à {{ activity.heure }} · {{ activity.statut | label }}</span>
                 @if (activity.alternativePluieId) {
                   <span class="muted">· plan B : {{ service.activityName(activity.alternativePluieId) }}</span>
                 }
@@ -43,7 +54,10 @@
     <section class="card">
       <div class="row spread">
         <h2>Valise</h2>
-        <button type="button" class="btn btn-small btn-primary" (click)="editItem()">+ Objet</button>
+        <span class="row">
+          <button type="button" class="btn btn-small btn-dark" (click)="service.preparePacking(current.idTrip)">Préparer selon la météo</button>
+          <button type="button" class="btn btn-small btn-primary" (click)="editItem()">+ Objet</button>
+        </span>
       </div>
       @for (item of packing(); track item.idItem) {
         <div class="line">

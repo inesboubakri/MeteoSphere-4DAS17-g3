@@ -14,14 +14,31 @@ export enum TypeActivite {
 }
 
 export enum StatutVoyage {
+  BROUILLON = 'BROUILLON',
   PLANIFIE = 'PLANIFIE',
   EN_COURS = 'EN_COURS',
   TERMINE = 'TERMINE',
   ANNULE = 'ANNULE',
 }
 
+export enum StatutActivite {
+  PLANIFIEE = 'PLANIFIEE',
+  CONFIRMEE = 'CONFIRMEE',
+  ANNULEE = 'ANNULEE',
+  REMPLACEE = 'REMPLACEE',
+}
+
+export enum CategorieObjet {
+  VETEMENTS = 'VETEMENTS',
+  PROTECTION_SOLAIRE = 'PROTECTION_SOLAIRE',
+  PLUIE = 'PLUIE',
+  SANTE = 'SANTE',
+  DOCUMENTS = 'DOCUMENTS',
+  AUTRE = 'AUTRE',
+}
+
 export interface Destination {
-  idDestination: number;
+  idDestination: string;
   nom: string;
   pays: string;
   latitude: number;
@@ -31,60 +48,70 @@ export interface Destination {
 }
 
 export interface DestinationClimate {
-  idClimate: number;
-  idDestination: number;
+  idClimate: string;
+  idDestination: string;
   mois: number;
-  temperatureMoy: number;
-  pluieMoy: number;
+  temperatureMoyenne: number;
+  pluieMoyenne: number;
   ensoleillement: number;
   scoreSaison: number;
 }
 
 export interface Trip {
-  idTrip: number;
+  idTrip: string;
   userId: number;
   titre: string;
   dateDebut: string;
   dateFin: string;
   statut: StatutVoyage;
   nbVoyageurs: number;
-  scoreMeteo: number;
+  /** Calculé par le backend avec les prévisions ; absent tant que le voyage n'est pas évalué. */
+  scoreMeteo: number | null;
 }
 
 export interface TripStop {
-  idStop: number;
-  idTrip: number;
-  idDestination: number;
+  idStop: string;
+  idTrip: string;
+  idDestination: string;
   arrivee: string;
   depart: string;
   ordre: number;
 }
 
 export interface Activity {
-  idActivity: number;
+  idActivity: string;
   nom: string;
   type: TypeActivite;
-  tempIdeale: number;
+  temperatureMinIdeale: number;
+  temperatureMaxIdeale: number;
   ventMax: number;
   pluieMax: number;
 }
 
 export interface TripActivity {
-  idTripActivity: number;
-  idStop: number;
-  idActivity: number;
+  idTripActivity: string;
+  idStop: string;
+  idActivity: string;
   jour: string;
   heure: string;
-  statut: string;
+  statut: StatutActivite;
   /** Activité de remplacement en cas de pluie. */
-  alternativePluieId: number | null;
+  alternativePluieId: string | null;
 }
 
 export interface PackingItem {
-  idItem: number;
-  idTrip: number;
+  idItem: string;
+  idTrip: string;
   objet: string;
-  categorie: string;
+  categorie: CategorieObjet;
   raisonMeteo: string;
   coche: boolean;
+}
+
+/** Résultat de l'évaluation météo d'un voyage, avec les prévisions du microservice Prévisions. */
+export interface TripEvaluation {
+  scoreMeteo: number;
+  alerteDeclenchee: boolean;
+  niveauRisque: string;
+  resume: string;
 }

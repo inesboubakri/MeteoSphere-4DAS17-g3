@@ -10,7 +10,7 @@
         <app-status-badge [status]="trip.statut" />
       </div>
       <p class="muted">{{ trip.dateDebut | date: 'dd/MM/yyyy' }} → {{ trip.dateFin | date: 'dd/MM/yyyy' }}</p>
-      <p>{{ trip.nbVoyageurs }} voyageur(s) · score météo {{ trip.scoreMeteo }}/100</p>
+      <p>{{ trip.nbVoyageurs }} voyageur(s) · score météo {{ trip.scoreMeteo === null ? '—' : trip.scoreMeteo + '/100' }}</p>
       <div class="row">
         <a class="btn btn-small btn-dark" [routerLink]="[trip.idTrip]">Voir</a>
         <a class="btn btn-small" [routerLink]="[trip.idTrip, 'modifier']">Modifier</a>

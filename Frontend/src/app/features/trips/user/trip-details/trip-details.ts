@@ -5,13 +5,14 @@ import { AuthService } from '../../../../core/auth/auth.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { FormModal } from '../../../../shared/components/form-modal/form-modal';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
-import { FieldConfig, FormRequest } from '../../../../shared/models/table-config';
-import { PackingItem, TripActivity, TripStop } from '../../models/trip.models';
+import { FieldConfig, FormRequest, enumOptions } from '../../../../shared/models/table-config';
+import { CategorieObjet, PackingItem, StatutActivite, TripActivity, TripEvaluation, TripStop } from '../../models/trip.models';
+import { LabelPipe } from '../../../../shared/pipes/label.pipe';
 import { TripsService } from '../../services/trips.service';
 
 @Component({
   selector: 'app-trip-details',
-  imports: [ConfirmDialog, DatePipe, FormModal, PageHeader, RouterLink],
+  imports: [ConfirmDialog, DatePipe, FormModal, LabelPipe, PageHeader, RouterLink],
   templateUrl: './trip-details.html',
   styleUrl: './trip-details.css',
 })
@@ -25,6 +26,8 @@ export class TripDetails {
   /** Suppression en attente de confirmation. */
   protected readonly pendingDelete = signal<(() => void) | null>(null);
 
+  protected readonly evaluation = signal<TripEvaluation | null>(null);
+
   protected readonly trip = computed(() => {
     const trip = this.service.trips.find(this.id());
     return trip?.userId === this.auth.userId() ? trip : undefined;
@@ -36,6 +39,11 @@ export class TripDetails {
       : [];
   });
   protected readonly packing = computed(() => (this.trip() ? this.service.packingOf(this.trip()!.idTrip) : []));
+
+  protected evaluate(): void {
+    this.service.evaluate(this.trip()!.idTrip)
+      .subscribe({ next: (result) => this.evaluation.set(result), error: () => this.evaluation.set(null) });
+  }
 
   protected editStop(stop?: TripStop): void {
     const fields: FieldConfig[] = [
@@ -56,7 +64,7 @@ export class TripDetails {
     });
   }
 
-  protected editActivity(idStop: number, activity?: TripActivity): void {
+  protected editActivity(idStop: string, activity?: TripActivity): void {
     const options = this.service.activities.all().map((a) => ({ value: a.idActivity, label: a.nom }));
     this.form.set({
       title: activity ? 'Modifier l’activité' : 'Ajouter une activité',
@@ -64,10 +72,10 @@ export class TripDetails {
         { key: 'idActivity', label: 'Activité', type: 'select', required: true, options },
         { key: 'jour', label: 'Jour', type: 'date', required: true },
         { key: 'heure', label: 'Heure', type: 'time', required: true },
-        { key: 'statut', label: 'Statut', type: 'text', required: true },
+        { key: 'statut', label: 'Statut', type: 'select', required: true, options: enumOptions(StatutActivite) },
         { key: 'alternativePluieId', label: 'Plan B en cas de pluie', type: 'select', options },
       ],
-      value: activity ?? { statut: 'Prévue' },
+      value: activity ?? { statut: StatutActivite.PLANIFIEE },
       save: (value) =>
         activity
           ? this.service.tripActivities.update(activity.idTripActivity, value)
@@ -80,7 +88,7 @@ export class TripDetails {
       title: item ? 'Modifier l’objet' : 'Ajouter à la valise',
       fields: [
         { key: 'objet', label: 'Objet', type: 'text', required: true },
-        { key: 'categorie', label: 'Catégorie', type: 'text', required: true },
+        { key: 'categorie', label: 'Catégorie', type: 'select', required: true, options: enumOptions(CategorieObjet) },
         { key: 'raisonMeteo', label: 'Raison météo', type: 'text' },
         { key: 'coche', label: 'Déjà dans la valise', type: 'checkbox' },
       ],

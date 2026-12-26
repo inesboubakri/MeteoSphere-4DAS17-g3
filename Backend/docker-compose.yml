@@ -1,6 +1,6 @@
 # MeteoSphere : tous les conteneurs avec une seule commande, depuis le dossier Backend :
 #   docker compose up -d --build
-# Les .jar doivent exister (mvnw clean package dans eureka, Gateway, Prevision et air_et_sante).
+# Les .jar doivent exister (mvnw clean package dans eureka, Gateway, Prevision, air_et_sante et Planificateur de voyage).
 #
 # Dans Docker, « localhost » désigne le conteneur lui-même : les adresses d'application.properties
 # sont donc remplacées ici par le nom des services (postgres, redis, eureka-server...).
@@ -98,6 +98,50 @@ services:
       interval: 5s
       retries: 20
 
+  voyages:
+    build: "./Planificateur de voyage"
+    image: ${DOCKER_USER:-meteosphere-integration}/voyages:1.0
+    ports:
+      - "8087:8087"
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    environment:
+      - TZ=Africa/Tunis
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
+      - SPRING_NEO4J_URI=bolt://neo4j:7687
+      - NEO4J_PASSWORD=neo4j123
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8180/realms/MeteoSphere
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8180/realms/MeteoSphere/protocol/openid-connect/certs
+
+  # Base de Voyages (graphe). Interface : http://localhost:7474 (neo4j / neo4j123)
+  # Avec IntelliJ, lancer seulement elle : docker compose up -d neo4j
+  # Données d'exemple : docker compose exec neo4j cypher-shell -u neo4j -p neo4j123 -f /seed.cypher
+  neo4j:
+    image: neo4j:5-community
+    ports:
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
+    environment:
+      - NEO4J_AUTH=neo4j/neo4j123
+      - NEO4J_server_memory_heap_max__size=512m
+      - NEO4J_server_memory_pagecache_size=128m
+    volumes:
+      - neo4j_data:/data
+      - "./Planificateur de voyage/seed.cypher:/seed.cypher:ro"
+    healthcheck:
+      test: ["CMD", "cypher-shell", "-u", "neo4j", "-p", "neo4j123", "RETURN 1"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
   # Base de Prévisions. Pas de port publié : le 5432 est souvent pris par un PostgreSQL local.
   # Données fictives : docker compose exec postgres psql -U postgres -d prevision_db -f /seed.sql
   postgres:
@@ -147,4 +191,5 @@ services:
 volumes:
   prevision_data:
   air_data:
+  neo4j_data:
   rabbitmq_data:
