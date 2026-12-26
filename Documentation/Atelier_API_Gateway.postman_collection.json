@@ -1,0 +1,132 @@
+{
+  "info": {
+    "name": "Atelier API Gateway - MeteoSphere",
+    "_postman_id": "a1b2c3d4-e5f6-4789-abcd-ef0123456789",
+    "description": "Collection Postman pour tester le microservice Planificateur de voyages à travers l'API Gateway unique (port 8080).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Destinations - Lister (GET public sans token)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/destinations",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "destinations"]
+        }
+      }
+    },
+    {
+      "name": "Destinations - Créer (POST role admin)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nom\": \"Djerba\",\n  \"pays\": \"Tunisie\",\n  \"latitude\": 33.8076,\n  \"longitude\": 10.8451,\n  \"type\": \"PLAGE\",\n  \"description\": \"Île ensoleillée idéale au printemps\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/destinations",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "destinations"]
+        }
+      }
+    },
+    {
+      "name": "Voyages - Lister (GET via Gateway)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/trips",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "trips"]
+        }
+      }
+    },
+    {
+      "name": "Activités - Lister (GET public sans token)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/activities",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "activities"]
+        }
+      }
+    },
+    {
+      "name": "Voyages - Météo du voyage (OpenFeign via Gateway)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/trips/trip-tunisie-1/weather",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "trips", "trip-tunisie-1", "weather"]
+        }
+      }
+    },
+    {
+      "name": "Voyages - Abris proches (OpenFeign via Gateway)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/trips/trip-tunisie-1/nearby-shelters?maxDistanceKm=25",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "trips", "trip-tunisie-1", "nearby-shelters"],
+          "query": [{ "key": "maxDistanceKm", "value": "25" }]
+        }
+      }
+    },
+    {
+      "name": "Voyages - Générer la valise météo (POST via Gateway)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/trips/trip-tunisie-1/generate-packing-list",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "trips", "trip-tunisie-1", "generate-packing-list"]
+        }
+      }
+    },
+    {
+      "name": "Voyages - Évaluer météo et Plan B (POST via Gateway)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/trips/trip-tunisie-1/evaluate-weather",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8080",
+          "path": ["api", "trips", "trip-tunisie-1", "evaluate-weather"]
+        }
+      }
+    }
+  ]
+}
