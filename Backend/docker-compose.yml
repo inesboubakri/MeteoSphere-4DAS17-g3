@@ -1,0 +1,107 @@
+# MeteoSphere : tous les conteneurs avec une seule commande, depuis le dossier Backend :
+#   docker compose up -d --build
+# Les .jar doivent exister (mvnw clean package dans eureka, Gateway et Prevision).
+#
+# Dans Docker, « localhost » désigne le conteneur lui-même : les adresses d'application.properties
+# sont donc remplacées ici par le nom des services (postgres, redis, eureka-server...).
+name: meteosphere
+
+services:
+
+  eureka-server:
+    build: ./eureka
+    image: ${DOCKER_USER:-meteosphere}/eureka:1.0
+    ports:
+      - "8761:8761"
+
+  gateway:
+    build: ./Gateway
+    image: ${DOCKER_USER:-meteosphere}/gateway:1.0
+    ports:
+      - "8085:8085"
+    depends_on:
+      - eureka-server
+      - keycloak
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
+      # le token est émis pour localhost:8180 (navigateur), mais les clés se lisent par le réseau Docker
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8180/realms/MeteoSphere
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8180/realms/MeteoSphere/protocol/openid-connect/certs
+
+  prevision:
+    build: ./Prevision
+    image: ${DOCKER_USER:-meteosphere}/prevision:1.0
+    ports:
+      - "8083:8083"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+      redis:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    environment:
+      # les prévisions sont enregistrées à l'heure locale
+      - TZ=Africa/Tunis
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/prevision_db
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=postgres
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8180/realms/MeteoSphere
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8180/realms/MeteoSphere/protocol/openid-connect/certs
+
+  # Base de Prévisions. Pas de port publié : le 5432 est souvent pris par un PostgreSQL local.
+  # Données fictives : docker compose exec postgres psql -U postgres -d prevision_db -f /seed.sql
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      - TZ=Africa/Tunis
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=prevision_db
+    volumes:
+      - prevision_data:/var/lib/postgresql
+      - ./Prevision/seed.sql:/seed.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "prevision_db"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+
+  # Interface : http://localhost:15673 (guest / guest). Le 15672 est celui du RabbitMQ installé sur le PC.
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    hostname: rabbitmq
+    ports:
+      - "127.0.0.1:15673:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  # Console : http://localhost:8180 (admin / admin). Le realm MeteoSphere est importé au premier démarrage.
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: start-dev --http-port=8180 --import-realm
+    ports:
+      - "127.0.0.1:8180:8180"
+    environment:
+      - KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=admin
+    volumes:
+      - ./keycloak/MeteoSphere-realm.json:/opt/keycloak/data/import/MeteoSphere-realm.json:ro
+      - ./keycloak/themes/meteosphere:/opt/keycloak/themes/meteosphere:ro
+
+volumes:
+  prevision_data:
+  rabbitmq_data:
