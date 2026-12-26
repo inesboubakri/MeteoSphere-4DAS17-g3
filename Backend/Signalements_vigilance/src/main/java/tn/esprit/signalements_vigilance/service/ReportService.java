@@ -9,6 +9,8 @@ import tn.esprit.signalements_vigilance.exception.BadRequestException;
 import tn.esprit.signalements_vigilance.exception.ConflictException;
 import tn.esprit.signalements_vigilance.exception.NotFoundException;
 import tn.esprit.signalements_vigilance.repository.*;
+import tn.esprit.signalements_vigilance.messaging.EventPublisher;
+import java.util.Map;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,10 +33,11 @@ public class ReportService {
     private final BadgeService badges;
     private final VigilanceService vigilance;
     private final NotificationService notifications;
+    private final EventPublisher events;
 
     public ReportService(ReportRepository reports, ReportPhotoRepository photos, CommentRepository comments,
                          VoteRepository votes, BadgeService badges, VigilanceService vigilance,
-                         NotificationService notifications) {
+                         NotificationService notifications, EventPublisher events) {
         this.reports = reports;
         this.photos = photos;
         this.comments = comments;
@@ -42,6 +45,7 @@ public class ReportService {
         this.badges = badges;
         this.vigilance = vigilance;
         this.notifications = notifications;
+        this.events = events;
     }
 
     // ---------- CRUD ----------
@@ -52,7 +56,13 @@ public class ReportService {
         r.setStatut(ReportStatus.EN_ATTENTE);
         r.setScoreFiabilite(badges.isTrusted(req.userId()) ? 60 : 50);
         detectDuplicate(r);
-        return ReportDto.Response.from(reports.save(r));
+        Report saved = reports.save(r);
+        events.publish("report.created", Map.of(
+                "reportId", saved.getId(),
+                "type", saved.getType(),
+                "gravite", saved.getGravite(),
+                "zoneId", saved.getZoneId()));
+        return ReportDto.Response.from(saved);
     }
 
     @Transactional(readOnly = true)

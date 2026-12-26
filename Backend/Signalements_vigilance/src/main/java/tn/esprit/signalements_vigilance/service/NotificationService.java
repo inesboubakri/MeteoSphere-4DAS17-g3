@@ -6,6 +6,8 @@ import tn.esprit.signalements_vigilance.entity.Report;
 import tn.esprit.signalements_vigilance.enums.RiskType;
 import tn.esprit.signalements_vigilance.enums.VigilanceLevel;
 import tn.esprit.signalements_vigilance.repository.NotificationSubscriptionRepository;
+import tn.esprit.signalements_vigilance.messaging.EventPublisher;
+import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -33,8 +35,11 @@ public class NotificationService {
     private final Deque<NotificationEvent> journal = new ConcurrentLinkedDeque<>();
     private final AtomicLong sequence = new AtomicLong();
 
-    public NotificationService(NotificationSubscriptionRepository subscriptions) {
+    private final EventPublisher events;
+
+    public NotificationService(NotificationSubscriptionRepository subscriptions, EventPublisher events) {
         this.subscriptions = subscriptions;
+        this.events = events;
     }
 
     /** Le niveau de vigilance d'une zone a change. */
@@ -43,6 +48,12 @@ public class NotificationService {
         String titre = "Vigilance " + current + " - " + zone;
         String message = String.format("Zone %s, risque %s : passage de %s a %s (indice %d/100).",
                 zone, type, previous, current, index);
+        events.publish("vigilance.level.changed", Map.of(
+                "zoneId", zone,
+                "type", type,
+                "ancienNiveau", previous,
+                "nouveauNiveau", current,
+                "indice", index));
         return dispatch(zone, type, titre, message, null);
     }
 
