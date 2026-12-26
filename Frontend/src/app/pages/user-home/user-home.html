@@ -1,6 +1,6 @@
 <div class="board">
   <section class="weather card">
-    <span class="place">📍 {{ city().nom }}, {{ city().pays }}</span>
+    <span class="place">📍 {{ city()?.nom ?? '—' }}, {{ city()?.pays }}</span>
     @if (now(); as current) {
       <span class="art" aria-hidden="true">{{ weather.conditionOf(current)?.icone }}</span>
       <div>
@@ -25,7 +25,7 @@
       <a class="card card-soft city" routerLink="previsions">
         <span class="small-art">{{ entry.forecast ? weather.conditionOf(entry.forecast)?.icone : '' }}</span>
         <span><strong>{{ entry.city.nom }}</strong><span class="muted">{{ entry.forecast ? weather.conditionOf(entry.forecast)?.libelle : '—' }}</span></span>
-        <span class="orange">{{ entry.forecast.temperature }}°C</span>
+        <span class="orange">{{ entry.forecast ? entry.forecast.temperature + '°C' : '' }}</span>
       </a>
     }
     @if (airQuality(); as quality) {
@@ -55,7 +55,7 @@
 
   <section class="tomorrow card">
     <p class="muted">Demain</p>
-    <h2>{{ city().nom }}</h2>
+    <h2>{{ city()?.nom }}</h2>
     @if (tomorrow(); as next) {
       <span class="art" aria-hidden="true">{{ weather.conditionOf(next)?.icone }}</span>
       <p class="temperature">{{ next.temperature }}°C</p>

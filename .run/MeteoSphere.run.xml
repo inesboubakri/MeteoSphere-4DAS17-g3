@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="MeteoSphere" type="CompoundRunConfigurationType">
+    <toRun name="AirEtSante" type="SpringBootApplicationConfigurationType" />
+    <toRun name="Eureka" type="SpringBootApplicationConfigurationType" />
+    <toRun name="Gateway" type="SpringBootApplicationConfigurationType" />
+    <toRun name="Prevision" type="SpringBootApplicationConfigurationType" />
+    <method v="2" />
+  </configuration>
+</component>

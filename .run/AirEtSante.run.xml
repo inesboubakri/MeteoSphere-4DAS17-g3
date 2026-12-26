@@ -1,0 +1,12 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="AirEtSante" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <envs>
+      <env name="SPRING_DATASOURCE_PASSWORD" value="postgres" />
+    </envs>
+    <module name="air_et_sante" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="tn.esprit.air_et_sante.AirEtSanteApplication" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

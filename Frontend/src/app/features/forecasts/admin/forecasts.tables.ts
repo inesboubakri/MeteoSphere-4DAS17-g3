@@ -10,7 +10,8 @@ export function forecastsTables(service: ForecastsService): TableConfig[] {
     columns: [
       { key: 'dateCible', label: 'Date cible', type: 'datetime' },
       { key: 'typePrevision', label: 'Type', value: (r) => toLabel(r['typePrevision']) },
-      { key: 'temperature', label: '°C' },
+      { key: 'temperature', label: '°C prévus' },
+      { key: 'temperatureCorrigee', label: '°C corrigés' },
       { key: 'humidite', label: 'Humidité %' },
       { key: 'vitesseVent', label: 'Vent km/h' },
       { key: 'precipitation', label: 'Pluie mm' },
@@ -18,6 +19,11 @@ export function forecastsTables(service: ForecastsService): TableConfig[] {
     ],
     rows: () => service.forecasts.all().filter((f) => f.idCity === city['idCity']),
     updateLabel: 'Corriger',
+    actions: [{
+      label: 'Évaluer le modèle',
+      show: (r) => !!r['idModel'] && r['typePrevision'] === TypePrevision.HORAIRE,
+      run: (r) => service.recalculate(r['idCity'], r['idModel']),
+    }],
     fields: [
       { key: 'idModel', label: 'Modèle', type: 'select', required: true,
         options: service.models.all().map((m) => ({ value: m.idModel, label: m.nom })) },
@@ -48,7 +54,7 @@ export function forecastsTables(service: ForecastsService): TableConfig[] {
       { key: 'tauxPrecision', label: 'Précision %' },
     ],
     rows: () => service.accuracies.all().filter((a) => a.idModel === model['idModel']),
-    actions: [{ label: 'Recalculer', run: (r) => service.recalculate(r['idAccuracy']) }],
+    actions: [{ label: 'Recalculer', run: (r) => service.recalculate(r['cityId'], r['idModel']) }],
     remove: (row) => service.accuracies.remove(row['idAccuracy']),
   });
 
@@ -72,7 +78,8 @@ export function forecastsTables(service: ForecastsService): TableConfig[] {
       ],
       create: (value) => service.cities.add(value),
       update: (row, value) => service.cities.update(row['idCity'], value),
-      remove: (row) => service.removeCity(row['idCity']),
+      actions: [{ label: 'Importer la météo', run: (r) => service.importer(r['idCity']) }],
+      remove: (row) => service.cities.remove(row['idCity']),
       children: (city) => [forecasts(city)],
     },
     {
@@ -92,7 +99,7 @@ export function forecastsTables(service: ForecastsService): TableConfig[] {
       ],
       create: (value) => service.models.add(value),
       update: (row, value) => service.models.update(row['idModel'], value),
-      remove: (row) => service.removeModel(row['idModel']),
+      remove: (row) => service.models.remove(row['idModel']),
       children: (model) => [accuracy(model)],
     },
     {
@@ -112,10 +119,9 @@ export function forecastsTables(service: ForecastsService): TableConfig[] {
       ],
       create: (value) => service.conditions.add(value),
       update: (row, value) => service.conditions.update(row['idCondition'], value),
-      remove: (row) => service.removeCondition(row['idCondition']),
+      remove: (row) => service.conditions.remove(row['idCondition']),
     },
     {
-      // TODO : modèle provisoire (absent du diagramme de classes).
       key: 'corrections',
       title: 'Corrections',
       idKey: 'idCorrection',

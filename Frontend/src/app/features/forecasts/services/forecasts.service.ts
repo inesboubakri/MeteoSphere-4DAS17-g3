@@ -1,73 +1,64 @@
-import { Injectable, signal } from '@angular/core';
-import { Collection } from '../../../shared/data/collection';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject, signal } from '@angular/core';
+import { AuthService } from '../../../core/auth/auth.service';
+import { API_URL } from '../../../core/http/api';
 import {
   City, Forecast, ForecastAccuracy, ForecastCorrection, ForecastModel, TypePrevision, WeatherCondition,
 } from '../models/forecast.models';
+import { ApiCollection } from './api-collection';
 
-const CITIES: City[] = [
-  { idCity: 1, nom: 'Tunis', pays: 'Tunisie', latitude: 36.8, longitude: 10.18, zoneId: 'TUN' },
-  { idCity: 2, nom: 'Sfax', pays: 'Tunisie', latitude: 34.74, longitude: 10.76, zoneId: 'SFX' },
-  { idCity: 3, nom: 'Bizerte', pays: 'Tunisie', latitude: 37.27, longitude: 9.87, zoneId: 'BIZ' },
-  { idCity: 4, nom: 'Tozeur', pays: 'Tunisie', latitude: 33.92, longitude: 8.13, zoneId: 'TOZ' },
-  { idCity: 5, nom: 'Sousse', pays: 'Tunisie', latitude: 35.83, longitude: 10.64, zoneId: 'SOU' },
-  { idCity: 6, nom: 'Djerba', pays: 'Tunisie', latitude: 33.81, longitude: 10.85, zoneId: 'DJE' },
-];
-
-/** Prévisions fictives : des heures du 22/12 puis 5 jours, pour chaque ville. */
-function mockForecasts(): Forecast[] {
-  const list: Forecast[] = [];
-  const add = (idCity: number, type: TypePrevision, dateCible: string, temperature: number) => {
-    const index = list.length;
-    list.push({
-      idForecast: index + 1, idCity, idModel: 1, idCondition: (index % 3) + 1,
-      dateEmission: '2026-12-22T06:00', dateCible, typePrevision: type, temperature,
-      humidite: 55 + ((index * 7) % 35), vitesseVent: 8 + ((index * 3) % 25),
-      pression: 1012 + (index % 8), precipitation: index % 3 === 2 ? 2.4 : 0,
-    });
-  };
-  const base = [17, 19, 15, 21, 18, 20];
-  CITIES.forEach((city, i) => {
-    [['09', -2], ['14', 2], ['19', -1], ['23', -5]].forEach(([hour, delta]) =>
-      add(city.idCity, TypePrevision.HORAIRE, `2026-12-22T${hour}:00`, base[i] + Number(delta)));
-    [23, 24, 25, 26, 27, 28, 29].forEach((day, d) =>
-      add(city.idCity, TypePrevision.JOURNALIERE, `2026-12-${day}T12:00`, base[i] + (d % 3) - 1));
-  });
-  return list;
+/** Date locale au format du backend : 2026-12-25T14:00. */
+function localIso(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-/**
- * Données fictives en mémoire.
- * Futur gateway : http://localhost:8080/api/forecasts/**
- */
+/** Données du microservice Prévisions, lues à travers le Gateway. */
 @Injectable({ providedIn: 'root' })
 export class ForecastsService {
-  readonly cities = new Collection<City>('idCity', CITIES);
+  private readonly http = inject(HttpClient);
+  private readonly changed = () => this.load();
+  private readonly auth = inject(AuthService);
 
-  readonly conditions = new Collection<WeatherCondition>('idCondition', [
-    { idCondition: 1, code: 'SUN', libelle: 'Ensoleillé', icone: '☀️' },
-    { idCondition: 2, code: 'CLOUD', libelle: 'Nuageux', icone: '⛅' },
-    { idCondition: 3, code: 'RAIN', libelle: 'Pluvieux', icone: '🌧️' },
-  ]);
+  readonly cities = this.collection<City>('cities', 'idCity');
+  readonly conditions = this.collection<WeatherCondition>('weather-conditions', 'idCondition');
+  readonly models = this.collection<ForecastModel>('forecast-models', 'idModel');
+  readonly corrections = this.collection<ForecastCorrection>('forecast-corrections', 'idCorrection');
 
-  readonly models = new Collection<ForecastModel>('idModel', [
-    { idModel: 1, nom: 'Open-Meteo', version: '1.0', description: 'Modèle principal.' },
-    { idModel: 2, nom: 'OpenWeatherMap', version: '2.5', description: 'Second modèle à comparer.' },
-  ]);
+  // Le backend renvoie les objets liés (city, forecastModel…) ; les écrans utilisent leurs identifiants.
+  readonly forecasts = new ApiCollection<Forecast>(this.http, {
+    url: `${API_URL}/forecasts`, idKey: 'idForecast', changed: this.changed,
+    fromApi: ({ city, forecastModel, weatherCondition, ...f }) => ({
+      ...f,
+      idCity: city?.idCity, idModel: forecastModel?.idModel, idCondition: weatherCondition?.idCondition,
+      dateEmission: f.dateEmission?.slice(0, 16), dateCible: f.dateCible?.slice(0, 16) ?? '',
+    }),
+    toApi: ({ idCity, idModel, idCondition, ...f }) => ({
+      ...f,
+      city: idCity ? { idCity } : null,
+      forecastModel: idModel ? { idModel } : null,
+      weatherCondition: idCondition ? { idCondition } : null,
+    }),
+  });
 
-  readonly forecasts = new Collection<Forecast>('idForecast', mockForecasts());
-
-  readonly accuracies = new Collection<ForecastAccuracy>('idAccuracy', [
-    { idAccuracy: 1, idModel: 1, dateEvaluation: '2026-12-21', cityId: 1, erreurMoyenne: 1.2, tauxPrecision: 91 },
-    { idAccuracy: 2, idModel: 2, dateEvaluation: '2026-12-21', cityId: 1, erreurMoyenne: 1.9, tauxPrecision: 84 },
-  ]);
-
-  readonly corrections = new Collection<ForecastCorrection>('idCorrection', [
-    { idCorrection: 1, cityId: 1, ecartTemperature: -0.6 },
-    { idCorrection: 2, cityId: 2, ecartTemperature: 0.4 },
-  ]);
+  readonly accuracies = new ApiCollection<ForecastAccuracy>(this.http, {
+    url: `${API_URL}/forecast-accuracies`, idKey: 'idAccuracy', changed: this.changed,
+    fromApi: ({ forecastModel, ...a }) => ({ ...a, idModel: forecastModel?.idModel }),
+  });
 
   /** Ville favorite de chaque utilisateur (userId → idCity). */
-  private readonly favourites = signal<Record<number, number>>({ 2: 1 });
+  private readonly favourites = signal<Record<number, number>>({});
+
+  constructor() {
+    this.load();
+  }
+
+  load(): void {
+    [this.cities, this.conditions, this.forecasts].forEach((c) => c.load());
+    if (this.auth.isAdmin()) {
+      [this.models, this.corrections, this.accuracies].forEach((c) => c.load());
+    }
+  }
 
   favouriteCity(userId: number): number | undefined {
     return this.favourites()[userId];
@@ -89,37 +80,31 @@ export class ForecastsService {
     return this.conditions.find(forecast.idCondition);
   }
 
+  /** Prévisions à venir d'une ville, avec la température corrigée : l'heure en cours et après, ou dès demain. */
   forecastsOf(idCity: number, type: TypePrevision): Forecast[] {
-    return this.forecasts.all().filter((f) => f.idCity === idCity && f.typePrevision === type)
+    const now = new Date();
+    const from = type === TypePrevision.HORAIRE
+      ? localIso(new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours()))
+      : localIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+    return this.forecasts.all()
+      .filter((f) => f.idCity === idCity && f.typePrevision === type && f.dateCible >= from)
+      .map((f) => ({ ...f, temperature: f.temperatureCorrigee ?? f.temperature }))
       .sort((a, b) => a.dateCible.localeCompare(b.dateCible));
   }
 
-  /** Simule le recalcul de la précision. */
-  recalculate(idAccuracy: number): void {
-    const accuracy = this.accuracies.find(idAccuracy);
-    if (!accuracy) return;
-    const erreurMoyenne = Math.round(Math.max(0.3, accuracy.erreurMoyenne - 0.1) * 10) / 10;
-    this.accuracies.update(idAccuracy, {
-      erreurMoyenne, tauxPrecision: Math.min(99, accuracy.tauxPrecision + 1),
-      dateEvaluation: new Date().toISOString().slice(0, 10),
-    });
+  /** Compare les prévisions du modèle aux mesures d'Ingestion (appel synchrone côté backend). */
+  recalculate(cityId: number, modelId: number): void {
+    this.http.post(`${API_URL}/forecast-accuracies/recalculate`, null, { params: { cityId, modelId } })
+      .subscribe({ next: this.changed, error: () => undefined });
   }
 
-  removeCity(idCity: number): void {
-    this.forecasts.removeWhere((f) => f.idCity === idCity);
-    this.accuracies.removeWhere((a) => a.cityId === idCity);
-    this.corrections.removeWhere((c) => c.cityId === idCity);
-    this.cities.remove(idCity);
+  /** Demande au backend les prévisions réelles d'Open-Meteo pour cette ville (fait aussi toutes les heures). */
+  importer(cityId: number): void {
+    this.http.post(`${API_URL}/forecasts/import`, null, { params: { cityId } })
+      .subscribe({ next: this.changed, error: () => undefined });
   }
 
-  removeModel(idModel: number): void {
-    this.forecasts.removeWhere((f) => f.idModel === idModel);
-    this.accuracies.removeWhere((a) => a.idModel === idModel);
-    this.models.remove(idModel);
-  }
-
-  removeCondition(idCondition: number): void {
-    this.forecasts.removeWhere((f) => f.idCondition === idCondition);
-    this.conditions.remove(idCondition);
+  private collection<T extends object>(path: string, idKey: keyof T & string): ApiCollection<T> {
+    return new ApiCollection<T>(this.http, { url: `${API_URL}/${path}`, idKey, changed: this.changed });
   }
 }

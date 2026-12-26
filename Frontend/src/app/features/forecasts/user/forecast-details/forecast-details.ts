@@ -18,11 +18,11 @@ export class ForecastDetails {
   protected readonly columns: Column[] = [
     { key: 'idCity', label: 'Ville', value: (r) => this.service.cityName(r['idCity']) },
     { key: 'dateCible', label: 'Date', type: 'datetime' },
-    { key: 'temperature', label: 'Température (°C)' },
+    { key: 'temperature', label: 'Température prévue (°C)' },
+    { key: 'temperatureCorrigee', label: 'Température corrigée (°C)' },
     { key: 'humidite', label: 'Humidité (%)' },
     { key: 'vitesseVent', label: 'Vent (km/h)' },
     { key: 'pression', label: 'Pression (hPa)' },
     { key: 'precipitation', label: 'Précipitations (mm)' },
-    { key: 'idModel', label: 'Modèle', value: (r) => this.service.modelName(r['idModel']) },
   ];
 }

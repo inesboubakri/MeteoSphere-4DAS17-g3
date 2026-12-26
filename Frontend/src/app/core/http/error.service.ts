@@ -22,7 +22,7 @@ export class ErrorService {
   }
 
   private toText({ status, error }: HttpErrorResponse): string {
-    if (status === 0) return 'Le Gateway (port 8080) ne répond pas.';
+    if (status === 0) return 'Le Gateway ne répond pas.';
     if (status === 401) return 'Votre session a expiré, reconnectez-vous.';
     if (status === 403) return 'Vous n’avez pas le droit de faire cette action.';
     if (typeof error === 'string' && error) return error;

@@ -10,5 +10,6 @@ import { forecastsTables } from '../forecasts.tables';
   styleUrl: './admin-forecast-list.css',
 })
 export class AdminForecastList {
-  protected readonly tables = forecastsTables(inject(ForecastsService));
+  protected readonly service = inject(ForecastsService);
+  protected readonly tables = forecastsTables(this.service);
 }

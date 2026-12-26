@@ -1,2 +1,2 @@
-/** Toutes les requêtes passent par l'API Gateway. */
-export const API_URL = 'http://localhost:8080/api';
+/** Le serveur Angular transmet /api à l'API Gateway (adresse dans proxy.conf.json). */
+export const API_URL = '/api';

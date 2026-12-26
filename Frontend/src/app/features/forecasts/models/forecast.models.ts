@@ -32,7 +32,10 @@ export interface Forecast {
   dateEmission: string;
   dateCible: string;
   typePrevision: TypePrevision;
+  /** Valeur brute du modèle. */
   temperature: number;
+  /** Calculée par le backend avec l'écart local de la ville. */
+  temperatureCorrigee?: number;
   humidite: number;
   vitesseVent: number;
   pression: number;
@@ -48,10 +51,7 @@ export interface ForecastAccuracy {
   tauxPrecision: number;
 }
 
-/**
- * TODO : « forecast_corrections » figure dans le tableau des droits mais n'a pas de
- * classe dans le diagramme. Modèle provisoire à valider avec l'équipe.
- */
+/** Table « forecast_corrections » : écart local entre température mesurée et prévue (absente du diagramme de classes). */
 export interface ForecastCorrection {
   idCorrection: number;
   cityId: number;

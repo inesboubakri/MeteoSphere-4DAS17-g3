@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Prevision" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <module name="Prevision" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="tn.esprit.prevision.PrevisionApplication" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

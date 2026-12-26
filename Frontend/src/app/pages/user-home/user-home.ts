@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { AirService } from '../../features/air/services/air.service';
-import { Forecast, TypePrevision } from '../../features/forecasts/models/forecast.models';
+import { City, Forecast, TypePrevision } from '../../features/forecasts/models/forecast.models';
 import { ForecastsService } from '../../features/forecasts/services/forecasts.service';
 import { MapView } from '../../shared/components/map/map';
 import { StatusBadge } from '../../shared/components/status-badge/status-badge';
@@ -23,7 +23,7 @@ export class UserHome {
   /** Valeur fictive : la visibilité n'est pas dans le diagramme de classes. */
   protected readonly visibility = 4.3;
 
-  protected readonly city = computed(() => {
+  protected readonly city = computed<City | undefined>(() => {
     const cities = this.weather.cities.all();
     return cities.find((c) => c.idCity === this.weather.favouriteCity(this.auth.userId())) ?? cities[0];
   });

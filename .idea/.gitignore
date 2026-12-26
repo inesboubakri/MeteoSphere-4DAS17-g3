@@ -1,0 +1,4 @@
+# Seule la liste des projets Maven est partagée
+*
+!.gitignore
+!misc.xml
