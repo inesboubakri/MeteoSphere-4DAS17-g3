@@ -1,5 +1,10 @@
 package tn.esprit.air_et_sante.service.impl;
 
+import tn.esprit.air_et_sante.exception.ChampInvalideException;
+import tn.esprit.air_et_sante.domain.enums.SituationSante;
+import tn.esprit.air_et_sante.domain.enums.ProfilSante;
+import java.util.HashSet;
+import java.util.Set;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -37,7 +42,11 @@ public class SensitivityCacheServiceImpl implements ISensitivityCacheService {
                     "Un nouveau profil santé ne doit pas avoir d'identifiant");
         }
         validerUtilisateurSansProfil(dto.getUserId());
+        validerAge(dto);
         SensitivityCache cache = sensitivityCacheMapper.toEntity(dto);
+        if (cache.getSituations() == null) {
+            cache.setSituations(new HashSet<>());
+        }
         if (dto.getPollutantIds() != null) {
             cache.setPollutants(resoudrePolluants(dto.getPollutantIds()));
         }
@@ -64,8 +73,11 @@ public class SensitivityCacheServiceImpl implements ISensitivityCacheService {
         if (!dto.getUserId().equals(existant.getUserId())) {
             validerUtilisateurSansProfil(dto.getUserId());
         }
+        validerAge(dto);
         existant.setUserId(dto.getUserId());
         existant.setProfil(dto.getProfil());
+        existant.setAge(dto.getAge());
+        existant.setSituations(dto.getSituations() == null ? new HashSet<>() : new HashSet<>(dto.getSituations()));
         if (dto.getPollutantIds() != null) {
             existant.setPollutants(resoudrePolluants(dto.getPollutantIds()));
         }
@@ -118,6 +130,30 @@ public class SensitivityCacheServiceImpl implements ISensitivityCacheService {
     private SensitivityCache getCache(Long id) {
         return sensitivityCacheRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(ENTITE_PROFIL, id));
+    }
+
+    /** L'âge doit être cohérent avec le profil et les situations choisis. */
+    private void validerAge(SensitivityCacheDTO dto) {
+        Integer age = dto.getAge();
+        if (age == null) {
+            throw new ChampInvalideException("age", "L'âge est obligatoire");
+        }
+        Set<SituationSante> situations = dto.getSituations() == null ? Set.of() : dto.getSituations();
+        if (dto.getProfil() == ProfilSante.ENFANT && age >= 18) {
+            throw new ChampInvalideException("age", "Le profil « Enfant » s'arrête à 17 ans");
+        }
+        if (dto.getProfil() == ProfilSante.ADULTE_SAIN && age < 18) {
+            throw new ChampInvalideException("age", "Le profil « Adulte sain » commence à 18 ans");
+        }
+        if (dto.getProfil() == ProfilSante.PERSONNE_AGEE && age < 60) {
+            throw new ChampInvalideException("age", "Le profil « Personne âgée » commence à 60 ans");
+        }
+        if (situations.contains(SituationSante.FEMME_ENCEINTE) && (age < 12 || age > 60)) {
+            throw new ChampInvalideException("situations", "« Femme enceinte » ne correspond pas à cet âge");
+        }
+        if (situations.contains(SituationSante.TRAVAIL_DEHORS) && age < 16) {
+            throw new ChampInvalideException("situations", "« Travail dehors » est possible à partir de 16 ans");
+        }
     }
 
     private void validerUtilisateurSansProfil(Long userId) {

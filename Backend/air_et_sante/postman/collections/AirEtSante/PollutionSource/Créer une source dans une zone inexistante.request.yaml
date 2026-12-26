@@ -7,8 +7,8 @@ body:
     {
         "nom": "Complexe chimique",
         "type": "USINE",
-        "latitude": 33.92,
-        "longitude": 10.11,
+        "latitude": 36.85,
+        "longitude": 11.09,
         "typeEmission": "NO2",
         "zoneId": 999999,
         "pollutantIds": [

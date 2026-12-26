@@ -1,5 +1,9 @@
 package tn.esprit.air_et_sante.exception;
 
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.bind.annotation.*;
 import feign.FeignException;
 import feign.codec.DecodeException;
 import java.time.LocalDateTime;
@@ -23,6 +27,18 @@ public class GlobalExceptionHandler {
         body.put("message", ex.getMessage());
         body.put("horodatage", LocalDateTime.now(ZoneId.systemDefault()));
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+    }
+
+    // Même format que les erreurs de DTO : un message par champ
+    @ExceptionHandler(ChampInvalideException.class)
+    public ResponseEntity<Map<String, String>> handleChamp(ChampInvalideException ex) {
+        return ResponseEntity.badRequest().body(ex.getErreurs());
+    }
+
+    // JSON illisible : valeur inconnue dans une liste, texte à la place d'un nombre…
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String, String>> handleIllisible(HttpMessageNotReadableException ex) {
+        return ResponseEntity.badRequest().body(Map.of("message", "Une valeur envoyée n'a pas le bon format"));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
@@ -53,6 +69,18 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> remoteUnavailable(FeignException e) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body("Service distant indisponible : " + e.getMessage());
+    }
+
+    // Valeur inconnue dans l'URL (nom de tâche, identifiant qui n'est pas un nombre…)
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, String>> handleType(MethodArgumentTypeMismatchException ex) {
+        return ResponseEntity.badRequest().body(Map.of("message", "Valeur inconnue pour « " + ex.getName() + " »"));
+    }
+
+    // Paramètre d'URL invalide (coordonnées hors limites…)
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<Map<String, String>> handleParametre(HandlerMethodValidationException ex) {
+        return ResponseEntity.badRequest().body(Map.of("message", "Paramètre invalide"));
     }
 
     // Atelier 7 — Partie 5.3 : erreurs de validation (Bean Validation)

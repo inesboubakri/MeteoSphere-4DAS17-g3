@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/health-advices/externes/{{externeId}}"
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+      "texte": "Repérez ce qui déclenche vos crises et évitez-le.",
+      "statut": "VERIFIE"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Statut 200", () => pm.response.to.have.status(200));
+      pm.test("statut = VERIFIE", () => pm.expect(pm.response.json().statut).to.eql("VERIFIE"));
+    language: text/javascript
+order: 4000

@@ -1,8 +1,9 @@
 @if (table(); as current) {
-  <app-page-header [heading]="(id() ? (current.updateLabel ?? 'Modifier') : 'Ajouter') + ' — ' + current.title" />
+  <app-page-header [heading]="(id() ? (current.updateLabel ?? 'Modifier') : (current.createLabel ?? 'Ajouter')) + ' — ' + current.title" />
   @if (allowed()) {
     <div class="card form">
-      <app-entity-form [fields]="current.fields ?? []" [value]="item()" (saved)="save($event)" (cancelled)="back()" />
+      <app-entity-form [fields]="current.fields ?? []" [value]="item()" [errors]="submission.errors()" [saving]="submission.saving()"
+        (saved)="save($event)" (cancelled)="back()" />
     </div>
   } @else {
     <p class="empty">Action non disponible.</p>

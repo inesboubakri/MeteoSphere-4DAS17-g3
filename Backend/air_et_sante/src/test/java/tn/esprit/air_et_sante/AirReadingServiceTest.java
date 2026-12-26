@@ -21,6 +21,7 @@ import tn.esprit.air_et_sante.service.factory.NotificationFactory;
 import tn.esprit.air_et_sante.web.dto.AirReadingRequestDTO;
 import tn.esprit.air_et_sante.web.dto.AirReadingResponseDTO;
 import tn.esprit.air_et_sante.web.dto.ConseilPersonnaliseDTO;
+import tn.esprit.air_et_sante.web.dto.SyntheseZoneDTO;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -42,6 +43,7 @@ class AirReadingServiceTest {
     @Autowired private IHealthAdviceService healthAdviceService;
     @Autowired private NotificationFactory notificationFactory;
     @Autowired private IAirZoneRepository airZoneRepository;
+    @Autowired private IAirReadingRepository airReadingRepository;
     @Autowired private IPollutantRepository pollutantRepository;
     @Autowired private IHealthAdviceRepository healthAdviceRepository;
     @Autowired private ISensitivityCacheRepository sensitivityCacheRepository;
@@ -143,5 +145,30 @@ class AirReadingServiceTest {
 
     private static int compter(CapturedOutput console, String texte) {
         return console.getOut().split(java.util.regex.Pattern.quote(texte), -1).length - 1;
+    }
+
+    @Test
+    void synthese_moyenneMaximumEtIndice_surLaPeriodeSeulement() {
+        AirZone zoneSynthese = airZoneRepository.save(zone("Zone synthese", TypeZone.COTIER));
+        Pollutant p = pollutantRepository.save(polluant("SYN", 100));
+        LocalDateTime maintenant = LocalDateTime.now();
+        airReadingRepository.save(releve(zoneSynthese, p, 60, maintenant.minusHours(2), IndiceQualiteAir.MOYEN));
+        airReadingRepository.save(releve(zoneSynthese, p, 180, maintenant.minusHours(1), IndiceQualiteAir.TRES_MAUVAIS));
+        airReadingRepository.save(releve(zoneSynthese, p, 900, maintenant.minusDays(3), IndiceQualiteAir.DANGEREUX));
+
+        SyntheseZoneDTO jour = synthese(1, zoneSynthese);
+        assertEquals(120, jour.moyenne());
+        assertEquals(180, jour.maximum());
+        assertEquals(2, jour.nombreReleves());
+        assertEquals(IndiceQualiteAir.MAUVAIS, jour.indice());
+        assertEquals(3, synthese(7, zoneSynthese).nombreReleves());
+
+        assertThrows(IllegalArgumentException.class, () -> airReadingService.synthese(0));
+        assertThrows(IllegalArgumentException.class, () -> airReadingService.synthese(31));
+    }
+
+    private SyntheseZoneDTO synthese(int jours, AirZone z) {
+        return airReadingService.synthese(jours).stream()
+                .filter(s -> s.zoneId().equals(z.getIdZone())).findFirst().orElseThrow();
     }
 }

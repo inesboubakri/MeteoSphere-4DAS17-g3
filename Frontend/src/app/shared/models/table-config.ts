@@ -10,11 +10,22 @@ export interface Option {
 export interface FieldConfig {
   key: string;
   label: string;
-  type: 'text' | 'textarea' | 'number' | 'date' | 'datetime-local' | 'time' | 'select' | 'checkbox';
+  type: 'text' | 'textarea' | 'number' | 'date' | 'datetime-local' | 'time' | 'select' | 'checkbox' | 'checklist';
   options?: Option[];
+  /** Texte du choix vide d'une liste (par défaut « — Choisir — »). */
+  emptyLabel?: string;
+  hint?: string;
   required?: boolean;
+  /** Champ obligatoire seulement dans certains cas. */
+  requiredIf?: (form: Row) => boolean;
   min?: number;
   max?: number;
+  integer?: boolean;
+  minLength?: number;
+  maxLength?: number;
+  pattern?: { regex: RegExp; message: string };
+  /** Règle propre au champ : renvoie le message d'erreur, ou rien. form : valeurs saisies ; row : ligne modifiée. */
+  check?: (value: any, form: Row, row?: Row) => string | null | undefined; // eslint-disable-line @typescript-eslint/no-explicit-any
   /** Nom d'un autre champ date : la valeur ne doit pas être avant lui. */
   notBefore?: string;
 }
@@ -49,13 +60,16 @@ export interface TableConfig {
   createFields?: FieldConfig[];
   /** Libellé du bouton « + Ajouter » (par exemple « Affecter »). */
   createLabel?: string;
-  create?: (value: Row) => void;
-  update?: (row: Row, value: Row) => void;
+  /** Si un Observable est renvoyé, il garde le formulaire ouvert jusqu'à la réponse du backend. */
+  create?: (value: Row) => unknown;
+  update?: (row: Row, value: Row) => unknown;
   /** Libellé du bouton « Modifier » (par exemple « Corriger »). */
   updateLabel?: string;
   remove?: (row: Row) => void;
   /** Libellé du bouton « Supprimer » (par exemple « Désaffecter »). */
   removeLabel?: string;
+  /** Cache ce bouton sur certaines lignes. */
+  removeShow?: (row: Row) => boolean;
   actions?: RowAction[];
   /** Tableaux affichés quand on déplie une ligne. */
   children?: (row: Row) => TableConfig[];
@@ -66,9 +80,15 @@ export function enumOptions(values: object): Option[] {
   return Object.values(values).map((value) => ({ value, label: toLabel(value) }));
 }
 
+/** Les énumérations Java n'ont pas d'accents. */
+const ACCENTS: Record<string, string> = {
+  tres: 'très', agee: 'âgée', cotier: 'côtier', residentiel: 'résidentiel', decharge: 'décharge',
+  envoye: 'envoyé', echec: 'échec', annule: 'annulé', verifier: 'vérifier', verifie: 'vérifié', masque: 'masqué', a: 'à',
+};
+
 /** EN_ATTENTE devient « En attente ». */
 export function toLabel(value: unknown): string {
-  const text = String(value ?? '').replace(/_/g, ' ').toLowerCase();
+  const text = String(value ?? '').toLowerCase().split('_').map((word) => ACCENTS[word] ?? word).join(' ');
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
@@ -77,5 +97,5 @@ export interface FormRequest {
   title: string;
   fields: FieldConfig[];
   value?: Row;
-  save: (value: Row) => void;
+  save: (value: Row) => unknown;
 }

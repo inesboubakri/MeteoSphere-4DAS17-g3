@@ -5,9 +5,9 @@ body:
   type: json
   content: |-
     {
-        "nom": "Gabès",
-        "latitude": 33.91,
-        "longitude": 10.1,
+        "nom": "Kélibia",
+        "latitude": 36.8476,
+        "longitude": 11.0939,
         "type": "MARTIEN"
     }
 scripts:

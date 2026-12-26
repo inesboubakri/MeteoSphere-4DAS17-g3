@@ -1,5 +1,6 @@
 package tn.esprit.air_et_sante.web.dto;
 
+import tn.esprit.air_et_sante.web.validator.NomValide;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
@@ -10,6 +11,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import tn.esprit.air_et_sante.domain.enums.OrigineZone;
 import tn.esprit.air_et_sante.domain.enums.TypeZone;
 
 @Getter
@@ -21,7 +23,8 @@ public class AirZoneDTO {
 
     private Long id;
     @NotBlank(message = "Le nom de la zone est obligatoire")
-    @Size(max = 255, message = "255 caractères au maximum")
+    @Size(min = 3, max = 100, message = "Entre 3 et 100 caractères")
+    @NomValide
     private String nom;
 
     @NotNull(message = "La latitude est obligatoire")
@@ -36,4 +39,7 @@ public class AirZoneDTO {
 
     @NotNull(message = "Le type de zone est obligatoire")
     private TypeZone type;
+
+    // Remplie par le serveur : une valeur envoyée par le client est ignorée
+    private OrigineZone origine;
 }

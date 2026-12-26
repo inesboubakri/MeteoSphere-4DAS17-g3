@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.air_et_sante.scheduler.DepassementSeuilScheduler;
+import tn.esprit.air_et_sante.scheduler.ImportOpenMeteoScheduler;
 import tn.esprit.air_et_sante.scheduler.IndiceManquantScheduler;
 
 @RestController
@@ -19,6 +20,14 @@ public class SchedulerTestController {
 
     private final DepassementSeuilScheduler depassementScheduler;
     private final IndiceManquantScheduler indiceScheduler;
+    private final ImportOpenMeteoScheduler importScheduler;
+
+    @PreAuthorize("hasRole('admin')")
+    @PostMapping("/import-open-meteo")
+    public ResponseEntity<String> testerImport() {
+        int total = importScheduler.importer();
+        return ResponseEntity.ok(total == 0 ? "Les zones sont déjà à jour." : total + " relevé(s) ajouté(s).");
+    }
 
     @PreAuthorize("hasRole('admin')")
     @PostMapping("/depassements-seuil")

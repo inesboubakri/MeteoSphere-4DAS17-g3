@@ -1,3 +1,6 @@
 .field { margin-bottom: 0.9rem; }
 .check { display: flex; gap: 0.5rem; align-items: center; }
 .actions { justify-content: flex-end; }
+.hint { font-size: 0.78rem; margin: 0.25rem 0 0; }
+fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
+legend { font-size: 0.85rem; margin-bottom: 0.3rem; padding: 0; }

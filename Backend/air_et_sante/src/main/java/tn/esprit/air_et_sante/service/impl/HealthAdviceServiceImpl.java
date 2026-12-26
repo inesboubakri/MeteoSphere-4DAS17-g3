@@ -1,5 +1,14 @@
 package tn.esprit.air_et_sante.service.impl;
 
+import tn.esprit.air_et_sante.exception.ChampInvalideException;
+import java.util.Comparator;
+import java.util.Objects;
+import java.util.Set;
+import java.util.Optional;
+import tn.esprit.air_et_sante.service.strategy.NiveauAir;
+import tn.esprit.air_et_sante.web.dto.ConseilDuJourDTO;
+import tn.esprit.air_et_sante.config.UtilisateurCourant;
+import tn.esprit.air_et_sante.service.strategy.CalculNiveauAir;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -34,6 +43,8 @@ public class HealthAdviceServiceImpl implements IHealthAdviceService {
     private final IAirReadingRepository airReadingRepository;
     private final HealthAdviceMapper healthAdviceMapper;
     private final IndiceStrategyFactory indiceStrategyFactory;
+    private final CalculNiveauAir calculNiveauAir;
+    private final UtilisateurCourant utilisateurCourant;
 
     @Override
     public HealthAdviceDTO creer(HealthAdviceDTO dto) {
@@ -41,6 +52,7 @@ public class HealthAdviceServiceImpl implements IHealthAdviceService {
             throw new IllegalArgumentException(
                     "Un nouveau conseil santé ne doit pas avoir d'identifiant");
         }
+        controler(null, dto);
         HealthAdvice healthAdvice = healthAdviceMapper.toEntity(dto);
         healthAdvice.setPollutant(resoudrePolluant(dto.getPollutantId())); // 404 si polluant inexistant
         HealthAdvice saved = healthAdviceRepository.save(healthAdvice);
@@ -64,9 +76,14 @@ public class HealthAdviceServiceImpl implements IHealthAdviceService {
     @Override
     public HealthAdviceDTO update(Long id, HealthAdviceDTO dto) {
         HealthAdvice existant = getHealthAdvice(id);
+        controler(id, dto);
         existant.setNiveau(dto.getNiveau());
         existant.setProfil(dto.getProfil());
+        existant.setSituation(dto.getSituation());
+        existant.setAgeMin(dto.getAgeMin());
+        existant.setAgeMax(dto.getAgeMax());
         existant.setMessage(dto.getMessage());
+        existant.setSource(dto.getSource());
         existant.setPollutant(resoudrePolluant(dto.getPollutantId()));
         return healthAdviceMapper.toDto(healthAdviceRepository.save(existant));
     }
@@ -86,7 +103,7 @@ public class HealthAdviceServiceImpl implements IHealthAdviceService {
 
     private Pollutant resoudrePolluant(Long pollutantId) {
         if (pollutantId == null) {
-            throw new IllegalArgumentException("Le polluant du conseil santé est obligatoire");
+            return null; // conseil général
         }
         return pollutantRepository.findById(pollutantId)
                 .orElseThrow(() -> new ResourceNotFoundException("Pollutant", pollutantId));
@@ -110,6 +127,68 @@ public class HealthAdviceServiceImpl implements IHealthAdviceService {
                 .toList();
     }
 
+    // ===================== Conseils du jour =====================
+
+    @Override
+    @Transactional(readOnly = true)
+    public ConseilDuJourDTO conseilDuJour(Long zoneId) {
+        verifierZone(zoneId);
+        return conseilDuJour(airReadingRepository.derniersReleves(zoneId));
+    }
+
+    /** D'abord les conseils généraux, puis ceux qui dépendent du profil, de l'âge, des situations et du polluant. */
+    @Override
+    @Transactional(readOnly = true)
+    public ConseilDuJourDTO conseilDuJour(List<AirReading> releves) {
+        Optional<SensitivityCache> personne = utilisateurCourant.id().flatMap(sensitivityCacheRepository::findByUserId);
+        ProfilSante profil = personne.map(SensitivityCache::getProfil).orElse(ProfilSante.ADULTE_SAIN);
+        Integer age = personne.map(SensitivityCache::getAge).orElse(null);
+        Optional<NiveauAir> air = calculNiveauAir.calculer(releves,
+                personne.map(SensitivityCache::profilDeCalcul).orElse(ProfilSante.ADULTE_SAIN));
+        if (air.isEmpty()) {
+            return new ConseilDuJourDTO(profil, personne.isPresent(), age, null, null, List.of());
+        }
+        IndiceQualiteAir niveau = air.get().niveau();
+        Pollutant pollutant = air.get().pire().getPollutant();
+        List<ConseilDuJourDTO.Message> messages = healthAdviceRepository.pourPersonne(niveau, profil,
+                        pollutant.getIdPollutant(), age == null ? -1 : age,
+                        personne.map(SensitivityCache::getSituations).orElse(Set.of())).stream()
+                .map(a -> new ConseilDuJourDTO.Message(a.getMessage(), a.getSource(), a.getProfil(), a.getSituation(),
+                        a.getAgeMin(), a.getAgeMax(), a.getPollutant() == null ? null : a.getPollutant().getSymbole()))
+                .sorted(Comparator.comparing(m -> !m.general()))
+                .toList();
+        return new ConseilDuJourDTO(profil, personne.isPresent(), age, niveau, pollutant.getSymbole(), messages);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public String conseilGeneral(IndiceQualiteAir niveau, ProfilSante profil) {
+        return healthAdviceRepository.findByPollutantIsNullAndNiveauAndProfil(niveau, profil).stream()
+                .filter(a -> a.getSituation() == null && a.getAgeMin() == null && a.getAgeMax() == null)
+                .map(HealthAdvice::getMessage).findFirst().orElse(null);
+    }
+
+    /** Âges dans le bon ordre, et pas deux fois le même texte pour les mêmes personnes. */
+    private void controler(Long id, HealthAdviceDTO dto) {
+        if (dto.getAgeMin() != null && dto.getAgeMax() != null && dto.getAgeMin() > dto.getAgeMax()) {
+            throw new ChampInvalideException("ageMax", "L'âge maximum doit être supérieur à l'âge minimum");
+        }
+        boolean doublon = healthAdviceRepository.findAll().stream().filter(a -> !a.getIdAdvice().equals(id))
+                .anyMatch(a -> a.getNiveau() == dto.getNiveau() && a.getProfil() == dto.getProfil()
+                        && a.getSituation() == dto.getSituation()
+                        && Objects.equals(a.getPollutant() == null ? null : a.getPollutant().getIdPollutant(), dto.getPollutantId())
+                        && Textes.pareils(a.getMessage(), dto.getMessage()));
+        if (doublon) {
+            throw new ChampInvalideException("message", "Ce conseil existe déjà pour ce niveau et ces personnes");
+        }
+    }
+
+    private void verifierZone(Long zoneId) {
+        if (airZoneRepository.findById(zoneId).filter(utilisateurCourant::peutVoir).isEmpty()) {
+            throw new ResourceNotFoundException("AirZone", zoneId);
+        }
+    }
+
     // ===================== Conseils personnalisés (pattern Strategy) =====================
 
     @Override
@@ -117,9 +196,7 @@ public class HealthAdviceServiceImpl implements IHealthAdviceService {
     public List<ConseilPersonnaliseDTO> conseilsPersonnalises(Long userId, Long zoneId) {
         SensitivityCache cache = sensitivityCacheRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Profil santé de l'utilisateur", userId));
-        if (!airZoneRepository.existsById(zoneId)) {
-            throw new ResourceNotFoundException("AirZone", zoneId);
-        }
+        verifierZone(zoneId);
         return airReadingRepository.derniersReleves(zoneId).stream()
                 .map(releve -> toConseil(cache, releve))
                 .toList();
@@ -131,7 +208,7 @@ public class HealthAdviceServiceImpl implements IHealthAdviceService {
      */
     private ConseilPersonnaliseDTO toConseil(SensitivityCache cache, AirReading releve) {
         Pollutant pollutant = releve.getPollutant();
-        IndiceQualiteAir niveau = indiceStrategyFactory.resoudre(cache.getProfil())
+        IndiceQualiteAir niveau = indiceStrategyFactory.resoudre(cache.profilDeCalcul())
                 .calculerIndice(pollutant, releve);
         List<String> messages = healthAdviceRepository.findByPollutant_IdPollutantAndNiveauAndProfil(
                         pollutant.getIdPollutant(), niveau, cache.getProfil()).stream()

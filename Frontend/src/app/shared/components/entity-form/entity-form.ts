@@ -1,8 +1,10 @@
-import { Component, OnInit, input, output } from '@angular/core';
-import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { Component, OnInit, effect, input, output, signal, untracked } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormErrors } from '../../data/submission';
+import { fieldError } from '../../models/field-rules';
 import { FieldConfig, Row } from '../../models/table-config';
 
-/** Formulaire réactif construit à partir d'une liste de champs. */
+/** Formulaire réactif construit à partir d'une liste de champs. Un champ touché montre son erreur tout de suite. */
 @Component({
   selector: 'app-entity-form',
   imports: [ReactiveFormsModule],
@@ -12,34 +14,72 @@ import { FieldConfig, Row } from '../../models/table-config';
 export class EntityForm implements OnInit {
   readonly fields = input.required<FieldConfig[]>();
   readonly value = input<Row | undefined>(undefined);
+  /** Refus du backend, montrés jusqu'à la prochaine modification. */
+  readonly errors = input<FormErrors>({});
+  readonly saving = input(false);
   readonly saved = output<Row>();
   readonly cancelled = output<void>();
 
   protected form = new FormGroup<Record<string, FormControl>>({});
+  protected readonly refused = signal<FormErrors>({});
+
+  constructor() {
+    effect(() => {
+      const errors = this.errors();
+      untracked(() => {
+        this.refused.set(errors);
+        Object.keys(errors).forEach((key) => this.form.get(key)?.markAsTouched());
+      });
+    });
+  }
 
   ngOnInit(): void {
     for (const field of this.fields()) {
-      const initial = this.value()?.[field.key] ?? (field.type === 'checkbox' ? false : null);
-      this.form.addControl(field.key, new FormControl(initial, this.validators(field)));
+      const empty = field.type === 'checkbox' ? false : field.type === 'checklist' ? [] : null;
+      this.form.addControl(field.key, new FormControl(this.value()?.[field.key] ?? empty, () => this.validate(field)));
     }
-    // Une date de fin dépend de la date de début : on revérifie quand un champ change.
-    for (const field of this.fields()) {
-      if (field.notBefore) {
-        this.form.get(field.notBefore)?.valueChanges.subscribe(() => this.form.get(field.key)?.updateValueAndValidity());
-      }
-    }
+    this.revalidate();
+    // Une règle peut dépendre d'un autre champ : on revérifie tout à chaque changement.
+    this.form.valueChanges.subscribe(() => {
+      this.refused.set({});
+      this.revalidate();
+    });
+  }
+
+  private validate(field: FieldConfig): { message: string } | null {
+    const message = fieldError(field, this.form.get(field.key)?.value, this.form.getRawValue(), this.value());
+    return message ? { message } : null;
+  }
+
+  private revalidate(): void {
+    Object.values(this.form.controls).forEach((control) => control.updateValueAndValidity({ emitEvent: false }));
+  }
+
+  protected touch(key: string): void {
+    this.form.get(key)?.markAsTouched();
   }
 
   protected errorFor(field: FieldConfig): string {
     const control = this.form.get(field.key);
-    if (!control || !control.touched || !control.errors) {
-      return '';
-    }
-    if (control.errors['required']) return 'Ce champ est obligatoire.';
-    if (control.errors['min']) return `La valeur minimale est ${field.min}.`;
-    if (control.errors['max']) return `La valeur maximale est ${field.max}.`;
-    if (control.errors['notBefore']) return 'La date ne peut pas précéder la date de début.';
-    return 'Valeur invalide.';
+    return control?.touched ? control.errors?.['message'] ?? this.refused()[field.key] ?? '' : '';
+  }
+
+  protected isValid(field: FieldConfig): boolean {
+    const control = this.form.get(field.key);
+    const value = control?.value;
+    return !!control?.touched && !this.errorFor(field) && value !== null && value !== '' && field.type !== 'checklist' && field.type !== 'checkbox';
+  }
+
+  /** Refus qui ne concernent aucun champ affiché. */
+  protected otherErrors(): string {
+    const keys = this.fields().map((field) => field.key);
+    return Object.entries(this.refused()).filter(([key]) => !keys.includes(key)).map(([, message]) => message).join(' · ');
+  }
+
+  protected toggle(key: string, value: unknown, checked: boolean): void {
+    const control = this.form.get(key)!;
+    const others = (control.value as unknown[]).filter((v) => v !== value);
+    control.setValue(checked ? [...others, value] : others);
   }
 
   protected submit(): void {
@@ -47,20 +87,10 @@ export class EntityForm implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
-    this.saved.emit(this.form.getRawValue());
-  }
-
-  private validators(field: FieldConfig): ValidatorFn[] {
-    const list: ValidatorFn[] = [];
-    if (field.required) list.push(Validators.required);
-    if (field.min !== undefined) list.push(Validators.min(field.min));
-    if (field.max !== undefined) list.push(Validators.max(field.max));
-    if (field.notBefore) {
-      list.push((control: AbstractControl): ValidationErrors | null => {
-        const start = control.parent?.get(field.notBefore!)?.value;
-        return start && control.value && control.value < start ? { notBefore: true } : null;
-      });
+    const value: Row = this.form.getRawValue();
+    for (const [key, v] of Object.entries(value)) {
+      if (typeof v === 'string') value[key] = v.trim() || null;
     }
-    return list;
+    this.saved.emit(value);
   }
 }

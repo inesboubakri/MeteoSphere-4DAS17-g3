@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/scheduled-tasks/IMPORT_OPEN_METEO"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Statut 200", () => pm.response.to.have.status(200));
+      pm.test("nom = IMPORT_OPEN_METEO", () => pm.expect(pm.response.json().nom).to.eql("IMPORT_OPEN_METEO"));
+      const t = pm.response.json();
+      pm.environment.set("frequenceDepart", JSON.stringify({ intervalle: t.intervalle, unite: t.unite, heure: t.heure, active: t.active }));
+    language: text/javascript
+order: 4000

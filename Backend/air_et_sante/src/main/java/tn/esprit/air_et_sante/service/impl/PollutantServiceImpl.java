@@ -1,5 +1,8 @@
 package tn.esprit.air_et_sante.service.impl;
 
+import tn.esprit.air_et_sante.exception.ChampInvalideException;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,6 +29,7 @@ public class PollutantServiceImpl implements IPollutantService {
                     "Un nouveau polluant ne doit pas avoir d'identifiant");
         }
         validerSeuil(dto.getSeuilAlerte());
+        validerUnique(null, dto);
         Pollutant pollutant = pollutantMapper.toEntity(dto);
         Pollutant saved = pollutantRepository.save(pollutant);
         return pollutantMapper.toDto(saved);
@@ -49,6 +53,7 @@ public class PollutantServiceImpl implements IPollutantService {
     public PollutantDTO update(Long id, PollutantDTO dto) {
         validerSeuil(dto.getSeuilAlerte());
         Pollutant existant = getPollutant(id);
+        validerUnique(id, dto);
         existant.setNom(dto.getNom());
         existant.setSymbole(dto.getSymbole());
         existant.setUnite(dto.getUnite());
@@ -71,6 +76,23 @@ public class PollutantServiceImpl implements IPollutantService {
     private Pollutant getPollutant(Long id) {
         return pollutantRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Pollutant", id));
+    }
+
+    private void validerUnique(Long id, PollutantDTO dto) {
+        Map<String, String> erreurs = new LinkedHashMap<>();
+        for (Pollutant autre : pollutantRepository.findAll()) {
+            if (!autre.getIdPollutant().equals(id)) {
+                if (autre.getSymbole().equalsIgnoreCase(dto.getSymbole().trim())) {
+                    erreurs.put("symbole", "Le polluant " + autre.getSymbole() + " existe déjà");
+                }
+                if (Textes.pareils(autre.getNom(), dto.getNom())) {
+                    erreurs.put("nom", "Un polluant porte déjà ce nom");
+                }
+            }
+        }
+        if (!erreurs.isEmpty()) {
+            throw new ChampInvalideException(erreurs);
+        }
     }
 
     private void validerSeuil(Double seuilAlerte) {

@@ -1,5 +1,6 @@
 package tn.esprit.air_et_sante.config;
 
+import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -22,6 +23,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Autoriser Swagger et Actuator
                         .requestMatchers("/actuator/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+                        // Lien « Ne plus m'alerter » d'un email : le jeton remplace la connexion
+                        .requestMatchers(HttpMethod.POST, "/air-alerts/desabonnement").permitAll()
                         // Toutes les autres requêtes nécessitent un token
                         .anyRequest().authenticated()
                 )

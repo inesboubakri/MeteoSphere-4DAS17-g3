@@ -23,7 +23,9 @@ import tn.esprit.air_et_sante.service.IAirReadingService;
 import tn.esprit.air_et_sante.web.dto.AirReadingRequestDTO;
 import tn.esprit.air_et_sante.web.dto.AirReadingResponseDTO;
 import tn.esprit.air_et_sante.web.dto.PollutionMoyenneZoneDTO;
+import tn.esprit.air_et_sante.web.dto.SyntheseZoneDTO;
 import tn.esprit.air_et_sante.web.dto.TopZonePollueeDTO;
+import tn.esprit.air_et_sante.web.dto.ZoneQualiteDTO;
 import tn.esprit.air_et_sante.web.validator.AirReadingRequestValidator;
 
 @Tag(name = "Relevés", description = "Gestion des relevés de qualité de l'air")
@@ -165,11 +167,26 @@ public class AirReadingController {
         return ResponseEntity.ok(airReadingService.derniersReleves(zoneId));
     }
 
+    @Operation(summary = "Qualité actuelle de chaque zone", description = "Indice du pire polluant de la zone")
+    @ApiResponse(responseCode = "200", description = "Une ligne par zone qui a des relevés")
+    @GetMapping("/qualite-zones")
+    public ResponseEntity<List<ZoneQualiteDTO>> qualiteParZone() {
+        return ResponseEntity.ok(airReadingService.qualiteParZone());
+    }
+
     @Operation(summary = "Concentration moyenne par zone et par polluant")
     @ApiResponse(responseCode = "200", description = "Liste des moyennes")
     @GetMapping("/moyenne-zones")
     public ResponseEntity<List<PollutionMoyenneZoneDTO>> pollutionMoyenneParZone() {
         return ResponseEntity.ok(airReadingService.pollutionMoyenneParZone());
+    }
+
+    @Operation(summary = "Synthèse par zone et par polluant", description = "Moyenne, maximum et indice sur 1 à 30 jours")
+    @ApiResponse(responseCode = "200", description = "Synthèse de la période")
+    @ApiResponse(responseCode = "400", description = INVALID)
+    @GetMapping("/synthese")
+    public ResponseEntity<List<SyntheseZoneDTO>> synthese(@RequestParam(defaultValue = "1") int jours) {
+        return ResponseEntity.ok(airReadingService.synthese(jours));
     }
 
     @Operation(summary = "Top des zones par nombre de dépassements du seuil")

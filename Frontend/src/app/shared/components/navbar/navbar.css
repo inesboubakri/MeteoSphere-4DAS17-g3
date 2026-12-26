@@ -14,5 +14,10 @@ header { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
 .round { display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: var(--radius-small); background: var(--light); color: var(--navy); cursor: pointer; }
 .popup { position: absolute; top: 110%; left: 0; z-index: 1000; min-width: 220px; margin: 0; list-style: none; }
 .popup.right { left: auto; right: 0; }
+.count { position: absolute; top: -4px; right: -4px; min-width: 18px; padding: 0 4px; border-radius: 999px; background: var(--danger); color: var(--white); font-size: 0.7rem; line-height: 18px; }
+.icons .popup { max-height: 60vh; overflow-y: auto; }
+.notification { display: block; width: 100%; margin-top: 0.4rem; padding: 0.5rem; border: 0; border-radius: var(--radius-small); background: none; font: inherit; font-size: 0.85rem; color: inherit; text-align: left; cursor: pointer; }
+.notification .muted { display: block; }
+.notification.new { background: var(--light); font-weight: 600; }
 .burger { display: none; }
 @media (max-width: 800px) { .burger { display: grid; } }

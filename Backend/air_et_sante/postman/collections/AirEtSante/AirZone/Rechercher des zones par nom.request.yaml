@@ -1,5 +1,5 @@
 $kind: http-request
-url: "{{baseUrl}}/api/air-zones/nom?nom=ghannouch"
+url: "{{baseUrl}}/api/air-zones/nom?nom=k%C3%A9libia"
 method: GET
 scripts:
   - type: afterResponse

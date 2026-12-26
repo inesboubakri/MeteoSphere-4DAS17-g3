@@ -1,0 +1,13 @@
+.fields { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: start; }
+.source { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+.source p { margin: 0.2rem 0 0; }
+.removed strong { text-decoration: line-through; opacity: 0.6; }
+.state { font-size: 0.75rem; font-weight: 600; border-radius: 999px; padding: 0.1rem 0.6rem; margin-left: 0.3rem; border: 1px solid var(--border); }
+.state.gardee { border-color: var(--green); }
+.state.proposee { border-color: var(--orange); }
+.state.supprimee { border-color: var(--danger); }
+.places { list-style: none; margin: 0.3rem 0 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-small); overflow: hidden; }
+.places button { width: 100%; text-align: left; border: 0; background: var(--white); color: var(--navy); font: inherit; padding: 0.45rem 0.6rem; cursor: pointer; }
+.places button:hover, .places button:focus-visible { background: var(--light); }
+.ok { margin: 0; font-weight: 600; }
+.actions { justify-content: flex-end; }

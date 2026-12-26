@@ -7,6 +7,7 @@ body:
     {
         "userId": {{userId}},
         "profil": "ASTHMATIQUE",
+        "age": 30,
         "pollutantIds": [
             {{pollutantId}}
         ]

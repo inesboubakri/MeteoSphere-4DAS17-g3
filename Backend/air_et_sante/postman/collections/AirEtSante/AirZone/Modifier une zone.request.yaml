@@ -5,15 +5,15 @@ body:
   type: json
   content: |-
     {
-        "nom": "Gabès Ghannouch",
-        "latitude": 33.91,
-        "longitude": 10.1,
+        "nom": "Kélibia port",
+        "latitude": 36.8476,
+        "longitude": 11.0939,
         "type": "INDUSTRIEL"
     }
 scripts:
   - type: afterResponse
     code: |-
       pm.test("Statut 200", () => pm.response.to.have.status(200));
-      pm.test("Nom modifié", () => { const r = pm.response.json(); pm.expect(r.nom).to.eql("Gabès Ghannouch"); });
+      pm.test("Nom modifié", () => { const r = pm.response.json(); pm.expect(r.nom).to.eql("Kélibia port"); });
     language: text/javascript
 order: 9000

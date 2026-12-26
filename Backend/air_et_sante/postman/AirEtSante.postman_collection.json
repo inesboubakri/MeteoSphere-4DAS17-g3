@@ -53,7 +53,7 @@
             "url": "{{baseUrl}}/api/air-zones",
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"nom\": \"Gabès zone industrielle\",\n    \"latitude\": 33.91,\n    \"longitude\": 10.1,\n    \"type\": \"INDUSTRIEL\"\n}",
+              "raw": "{\n    \"nom\": \"Kélibia\",\n    \"latitude\": 36.8476,\n    \"longitude\": 11.0939,\n    \"type\": \"INDUSTRIEL\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -86,7 +86,7 @@
             "url": "{{baseUrl}}/api/air-zones",
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"nom\": \"Gabès\",\n    \"latitude\": 33.91,\n    \"longitude\": 10.1,\n    \"type\": \"INDUSTRIEL\",\n    \"id\": 5\n}",
+              "raw": "{\n    \"nom\": \"Kélibia\",\n    \"latitude\": 36.8476,\n    \"longitude\": 11.0939,\n    \"type\": \"INDUSTRIEL\",\n    \"id\": 5\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -120,7 +120,7 @@
             "url": "{{baseUrl}}/api/air-zones",
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"nom\": \"\",\n    \"latitude\": 33.91,\n    \"longitude\": 10.1,\n    \"type\": \"INDUSTRIEL\"\n}",
+              "raw": "{\n    \"nom\": \"\",\n    \"latitude\": 36.8476,\n    \"longitude\": 11.0939,\n    \"type\": \"INDUSTRIEL\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -154,7 +154,7 @@
             "url": "{{baseUrl}}/api/air-zones",
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"nom\": \"Gabès\",\n    \"latitude\": 120,\n    \"longitude\": 10.1,\n    \"type\": \"INDUSTRIEL\"\n}",
+              "raw": "{\n    \"nom\": \"Kélibia\",\n    \"latitude\": 120,\n    \"longitude\": 11.0939,\n    \"type\": \"INDUSTRIEL\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -187,7 +187,7 @@
             "url": "{{baseUrl}}/api/air-zones",
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"nom\": \"Gabès\",\n    \"latitude\": 33.91,\n    \"longitude\": 10.1,\n    \"type\": \"MARTIEN\"\n}",
+              "raw": "{\n    \"nom\": \"Kélibia\",\n    \"latitude\": 36.8476,\n    \"longitude\": 11.0939,\n    \"type\": \"MARTIEN\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -205,7 +205,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Bonne zone\", () => { const r = pm.response.json(); pm.expect(r.nom).to.eql(\"Gabès zone industrielle\"); });"
+                  "pm.test(\"Bonne zone\", () => { const r = pm.response.json(); pm.expect(r.nom).to.eql(\"Kélibia\"); });"
                 ]
               }
             }
@@ -244,7 +244,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Nom modifié\", () => { const r = pm.response.json(); pm.expect(r.nom).to.eql(\"Gabès Ghannouch\"); });"
+                  "pm.test(\"Nom modifié\", () => { const r = pm.response.json(); pm.expect(r.nom).to.eql(\"Kélibia port\"); });"
                 ]
               }
             }
@@ -260,7 +260,7 @@
             "url": "{{baseUrl}}/api/air-zones/{{zoneId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"nom\": \"Gabès Ghannouch\",\n    \"latitude\": 33.91,\n    \"longitude\": 10.1,\n    \"type\": \"INDUSTRIEL\"\n}",
+              "raw": "{\n    \"nom\": \"Kélibia port\",\n    \"latitude\": 36.8476,\n    \"longitude\": 11.0939,\n    \"type\": \"INDUSTRIEL\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -293,7 +293,7 @@
             "url": "{{baseUrl}}/api/air-zones/999999",
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"nom\": \"Gabès\",\n    \"latitude\": 33.91,\n    \"longitude\": 10.1,\n    \"type\": \"INDUSTRIEL\"\n}",
+              "raw": "{\n    \"nom\": \"Kélibia\",\n    \"latitude\": 36.8476,\n    \"longitude\": 11.0939,\n    \"type\": \"INDUSTRIEL\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -339,7 +339,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/air-zones/nom?nom=ghannouch"
+            "url": "{{baseUrl}}/api/air-zones/nom?nom=k%C3%A9libia"
           }
         }
       ]
@@ -391,7 +391,7 @@
             "url": "{{baseUrl}}/api/pollutants",
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"nom\": \"Dioxyde d'azote\",\n    \"symbole\": \"TEST-NO2\",\n    \"unite\": \"µg/m³\",\n    \"effetsSante\": \"Irritation des voies respiratoires\",\n    \"seuilAlerte\": 100\n}",
+              "raw": "{\n    \"nom\": \"Polluant de test Postman\",\n    \"symbole\": \"TEST-NO2\",\n    \"unite\": \"µg/m³\",\n    \"effetsSante\": \"Irritation des voies respiratoires\",\n    \"seuilAlerte\": 100\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -424,7 +424,7 @@
             "url": "{{baseUrl}}/api/pollutants",
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"nom\": \"Dioxyde d'azote\",\n    \"symbole\": \"TEST-NO2\",\n    \"unite\": \"µg/m³\",\n    \"effetsSante\": \"Irritation des voies respiratoires\",\n    \"seuilAlerte\": 100,\n    \"id\": 5\n}",
+              "raw": "{\n    \"nom\": \"Polluant de test Postman\",\n    \"symbole\": \"TEST-NO2\",\n    \"unite\": \"µg/m³\",\n    \"effetsSante\": \"Irritation des voies respiratoires\",\n    \"seuilAlerte\": 100,\n    \"id\": 5\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -458,7 +458,7 @@
             "url": "{{baseUrl}}/api/pollutants",
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"nom\": \"Dioxyde d'azote\",\n    \"symbole\": \"TEST-NO2\",\n    \"unite\": \"µg/m³\",\n    \"effetsSante\": \"Irritation des voies respiratoires\",\n    \"seuilAlerte\": -5\n}",
+              "raw": "{\n    \"nom\": \"Polluant de test Postman\",\n    \"symbole\": \"TEST-NO2\",\n    \"unite\": \"µg/m³\",\n    \"effetsSante\": \"Irritation des voies respiratoires\",\n    \"seuilAlerte\": -5\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -530,7 +530,7 @@
             "url": "{{baseUrl}}/api/pollutants/{{pollutantId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"nom\": \"Dioxyde d'azote\",\n    \"symbole\": \"TEST-NO2\",\n    \"unite\": \"µg/m³\",\n    \"effetsSante\": \"Irritation des voies respiratoires\",\n    \"seuilAlerte\": 200\n}",
+              "raw": "{\n    \"nom\": \"Polluant de test Postman\",\n    \"symbole\": \"TEST-NO2\",\n    \"unite\": \"µg/m³\",\n    \"effetsSante\": \"Irritation des voies respiratoires\",\n    \"seuilAlerte\": 200\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -609,7 +609,7 @@
             "url": "{{baseUrl}}/api/pollution-sources",
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"nom\": \"Complexe chimique\",\n    \"type\": \"USINE\",\n    \"latitude\": 33.92,\n    \"longitude\": 10.11,\n    \"typeEmission\": \"NO2\",\n    \"zoneId\": {{zoneId}},\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
+              "raw": "{\n    \"nom\": \"Complexe chimique\",\n    \"type\": \"USINE\",\n    \"latitude\": 36.85,\n    \"longitude\": 11.09,\n    \"typeEmission\": \"NO2\",\n    \"zoneId\": {{zoneId}},\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -643,7 +643,7 @@
             "url": "{{baseUrl}}/api/pollution-sources",
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"nom\": \"Complexe chimique\",\n    \"type\": \"USINE\",\n    \"latitude\": 33.92,\n    \"longitude\": 10.11,\n    \"typeEmission\": \"NO2\",\n    \"zoneId\": null,\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
+              "raw": "{\n    \"nom\": \"Complexe chimique\",\n    \"type\": \"USINE\",\n    \"latitude\": 36.85,\n    \"longitude\": 11.09,\n    \"typeEmission\": \"NO2\",\n    \"zoneId\": null,\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -676,7 +676,7 @@
             "url": "{{baseUrl}}/api/pollution-sources",
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"nom\": \"Complexe chimique\",\n    \"type\": \"USINE\",\n    \"latitude\": 33.92,\n    \"longitude\": 10.11,\n    \"typeEmission\": \"NO2\",\n    \"zoneId\": 999999,\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
+              "raw": "{\n    \"nom\": \"Complexe chimique\",\n    \"type\": \"USINE\",\n    \"latitude\": 36.85,\n    \"longitude\": 11.09,\n    \"typeEmission\": \"NO2\",\n    \"zoneId\": 999999,\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -729,7 +729,7 @@
             "url": "{{baseUrl}}/api/pollution-sources/{{sourceId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"nom\": \"Complexe chimique Nord\",\n    \"type\": \"USINE\",\n    \"latitude\": 33.92,\n    \"longitude\": 10.11,\n    \"typeEmission\": \"NO2\",\n    \"zoneId\": {{zoneId}},\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
+              "raw": "{\n    \"nom\": \"Complexe chimique Nord\",\n    \"type\": \"USINE\",\n    \"latitude\": 36.85,\n    \"longitude\": 11.09,\n    \"typeEmission\": \"NO2\",\n    \"zoneId\": {{zoneId}},\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1201,7 +1201,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Deux relevés\", () => { const r = pm.response.json(); pm.expect(r).to.have.lengthOf(2); });"
+                  "pm.test(\"Au moins deux relevés\", () => { const r = pm.response.json(); pm.expect(r.length).to.be.at.least(2); });"
                 ]
               }
             }
@@ -1221,7 +1221,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Le plus récent\", () => { const r = pm.response.json(); pm.expect(r).to.have.lengthOf(1); pm.expect(r[0].concentration).to.eql(250); });"
+                  "pm.test(\"Le plus récent\", () => { const r = pm.response.json().filter(x => x.pollutantId == pm.environment.get(\"pollutantId\")); pm.expect(r).to.have.lengthOf(1); pm.expect(r[0].concentration).to.eql(250); });"
                 ]
               }
             }
@@ -1580,7 +1580,7 @@
             "url": "{{baseUrl}}/api/sensitivity-caches",
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"userId\": {{userId}},\n    \"profil\": \"ASTHMATIQUE\",\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
+              "raw": "{\n    \"userId\": {{userId}},\n    \"profil\": \"ASTHMATIQUE\",\n    \"age\": 30,\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1613,7 +1613,7 @@
             "url": "{{baseUrl}}/api/sensitivity-caches",
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"userId\": {{userId}},\n    \"profil\": \"ASTHMATIQUE\",\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
+              "raw": "{\n    \"userId\": {{userId}},\n    \"profil\": \"ASTHMATIQUE\",\n    \"age\": 30,\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1647,7 +1647,7 @@
             "url": "{{baseUrl}}/api/sensitivity-caches",
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"userId\": null,\n    \"profil\": \"ASTHMATIQUE\",\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
+              "raw": "{\n    \"userId\": null,\n    \"profil\": \"ASTHMATIQUE\",\n    \"age\": 30,\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1722,7 +1722,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"250 avec le seuil d'un asthmatique (120) = DANGEREUX\", () => { const r = pm.response.json(); pm.expect(r[0].niveau).to.eql(\"DANGEREUX\"); pm.expect(r[0].messages).to.eql([\"Portez un masque filtrant\"]); });"
+                  "pm.test(\"250 avec le seuil d'un asthmatique (120) = DANGEREUX\", () => { const r = pm.response.json().filter(c => c.pollutantId === Number(pm.environment.get(\"pollutantId\"))); pm.expect(r[0].niveau).to.eql(\"DANGEREUX\"); pm.expect(r[0].messages).to.eql([\"Portez un masque filtrant\"]); });"
                 ]
               }
             }
@@ -1758,7 +1758,7 @@
             "url": "{{baseUrl}}/api/sensitivity-caches/{{cacheId}}",
             "body": {
               "mode": "raw",
-              "raw": "{\n    \"userId\": {{userId}},\n    \"profil\": \"SPORTIF\",\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
+              "raw": "{\n    \"userId\": {{userId}},\n    \"profil\": \"SPORTIF\",\n    \"age\": 30,\n    \"pollutantIds\": [\n        {{pollutantId}}\n    ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1866,6 +1866,747 @@
             "method": "POST",
             "header": [],
             "url": "{{baseUrl}}/api/test/scheduler/indices-manquants"
+          }
+        },
+        {
+          "name": "Lister les taches - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Six taches\", () => pm.expect(pm.response.json()).to.have.lengthOf(6));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/scheduled-tasks"
+          }
+        },
+        {
+          "name": "Consulter une tache - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"nom = IMPORT_OPEN_METEO\", () => pm.expect(pm.response.json().nom).to.eql(\"IMPORT_OPEN_METEO\"));",
+                  "const t = pm.response.json();",
+                  "pm.environment.set(\"frequenceDepart\", JSON.stringify({ intervalle: t.intervalle, unite: t.unite, heure: t.heure, active: t.active }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/scheduled-tasks/IMPORT_OPEN_METEO"
+          }
+        },
+        {
+          "name": "Toutes les 10 minutes - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"intervalle = 10\", () => pm.expect(pm.response.json().intervalle).to.eql(10));",
+                  "pm.test(\"unite = MINUTES\", () => pm.expect(pm.response.json().unite).to.eql(\"MINUTES\"));",
+                  "pm.test(\"Prochaine execution dans 10 minutes au plus\", () => pm.expect(new Date(pm.response.json().prochaineExecution) - Date.now()).to.be.below(601000));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/scheduled-tasks/IMPORT_OPEN_METEO",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"intervalle\": 10,\n  \"unite\": \"MINUTES\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Toutes les 10 heures - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"intervalle = 10\", () => pm.expect(pm.response.json().intervalle).to.eql(10));",
+                  "pm.test(\"unite = HEURES\", () => pm.expect(pm.response.json().unite).to.eql(\"HEURES\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/scheduled-tasks/IMPORT_OPEN_METEO",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"intervalle\": 10,\n  \"unite\": \"HEURES\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Tous les 2 jours a 07h00 - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"heure = 07:00\", () => pm.expect(pm.response.json().heure).to.eql(\"07:00\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/scheduled-tasks/IMPORT_OPEN_METEO",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"intervalle\": 2,\n  \"unite\": \"JOURS\",\n  \"heure\": \"07:00\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Mettre en pause - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"prochaineExecution = None\", () => pm.expect(pm.response.json().prochaineExecution).to.eql(null));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/scheduled-tasks/IMPORT_OPEN_METEO",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"intervalle\": 1,\n  \"unite\": \"HEURES\",\n  \"active\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Trop souvent (5 minutes) - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message sur le champ intervalle\", () => pm.expect(pm.response.json()).to.have.property(\"intervalle\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/scheduled-tasks/IMPORT_OPEN_METEO",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"intervalle\": 5,\n  \"unite\": \"MINUTES\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Plus de 30 jours - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message sur le champ intervalle\", () => pm.expect(pm.response.json()).to.have.property(\"intervalle\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/scheduled-tasks/IMPORT_OPEN_METEO",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"intervalle\": 31,\n  \"unite\": \"JOURS\",\n  \"heure\": \"07:00\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Intervalle negatif - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message sur le champ intervalle\", () => pm.expect(pm.response.json()).to.have.property(\"intervalle\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/scheduled-tasks/IMPORT_OPEN_METEO",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"intervalle\": -3,\n  \"unite\": \"HEURES\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Jours sans heure - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message sur le champ heure\", () => pm.expect(pm.response.json()).to.have.property(\"heure\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/scheduled-tasks/IMPORT_OPEN_METEO",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"intervalle\": 1,\n  \"unite\": \"JOURS\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Corps vide - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message sur le champ intervalle\", () => pm.expect(pm.response.json()).to.have.property(\"intervalle\"));",
+                  "pm.test(\"Message sur le champ unite\", () => pm.expect(pm.response.json()).to.have.property(\"unite\"));",
+                  "pm.test(\"Message sur le champ active\", () => pm.expect(pm.response.json()).to.have.property(\"active\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/scheduled-tasks/IMPORT_OPEN_METEO",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Unite inconnue - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message sur le champ message\", () => pm.expect(pm.response.json()).to.have.property(\"message\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/scheduled-tasks/IMPORT_OPEN_METEO",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"intervalle\": 1,\n  \"unite\": \"SIECLES\",\n  \"active\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Tache inconnue - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message sur le champ message\", () => pm.expect(pm.response.json()).to.have.property(\"message\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/scheduled-tasks/CAFE"
+          }
+        },
+        {
+          "name": "Lancer une tache maintenant - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"derniereReussie = True\", () => pm.expect(pm.response.json().derniereReussie).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/scheduled-tasks/DEPASSEMENTS_SEUIL/execution"
+          }
+        },
+        {
+          "name": "Remettre la frequence de depart - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/scheduled-tasks/IMPORT_OPEN_METEO",
+            "body": {
+              "mode": "raw",
+              "raw": "{{frequenceDepart}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ConseilOfficiel",
+      "item": [
+        {
+          "name": "Importer depuis les API (CDC et MyHealthfinder) - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"derniereReussie = True\", () => pm.expect(pm.response.json().derniereReussie).to.eql(true));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/scheduled-tasks/IMPORT_CONSEILS/execution"
+          }
+        },
+        {
+          "name": "Lister les conseils officiels - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Liste non vide\", () => pm.expect(pm.response.json()).to.not.be.empty);",
+                  "const c = pm.response.json()[0];",
+                  "pm.environment.set(\"externeId\", c.id);",
+                  "pm.environment.set(\"externeDepart\", JSON.stringify({ texte: c.texte, statut: c.statut }));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health-advices/externes"
+          }
+        },
+        {
+          "name": "Consulter un conseil officiel - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Texte d'origine et source\", () => { pm.expect(pm.response.json()).to.have.property(\"texteOriginal\"); pm.expect(pm.response.json()).to.have.property(\"source\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health-advices/externes/{{externeId}}"
+          }
+        },
+        {
+          "name": "Corriger et verifier - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"statut = VERIFIE\", () => pm.expect(pm.response.json().statut).to.eql(\"VERIFIE\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/health-advices/externes/{{externeId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texte\": \"Repérez ce qui déclenche vos crises et évitez-le.\",\n  \"statut\": \"VERIFIE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Texte au hasard - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message sur le champ texte\", () => pm.expect(pm.response.json()).to.have.property(\"texte\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/health-advices/externes/{{externeId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"texte\": \"ssssssssssss\",\n  \"statut\": \"VERIFIE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Sans texte ni statut - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message sur le champ texte\", () => pm.expect(pm.response.json()).to.have.property(\"texte\"));",
+                  "pm.test(\"Message sur le champ statut\", () => pm.expect(pm.response.json()).to.have.property(\"statut\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/health-advices/externes/{{externeId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Masquer - 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/health-advices/externes/{{externeId}}"
+          }
+        },
+        {
+          "name": "Le conseil masque est garde en base - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"statut = MASQUE\", () => pm.expect(pm.response.json().statut).to.eql(\"MASQUE\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health-advices/externes/{{externeId}}"
+          }
+        },
+        {
+          "name": "Remettre le conseil de depart - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/health-advices/externes/{{externeId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{{externeDepart}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Conseil inexistant - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health-advices/externes/999999"
+          }
+        },
+        {
+          "name": "Mes conseils officiels - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statut 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/health-advices/externes/pour-moi"
           }
         }
       ]
@@ -2026,6 +2767,44 @@
           }
         }
       ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Token de ahmed (admin), demande a Keycloak et renouvele tout seul",
+          "if (Date.now() > Number(pm.environment.get(\"tokenFin\") || 0)) {",
+          "  pm.sendRequest({",
+          "    url: \"http://localhost:8180/realms/MeteoSphere/protocol/openid-connect/token\",",
+          "    method: \"POST\",",
+          "    header: { \"Content-Type\": \"application/x-www-form-urlencoded\" },",
+          "    body: { mode: \"urlencoded\", urlencoded: [",
+          "      { key: \"grant_type\", value: \"password\" }, { key: \"client_id\", value: \"air-et-sante\" },",
+          "      { key: \"client_secret\", value: \"air-et-sante-secret-dev\" }, { key: \"scope\", value: \"openid\" },",
+          "      { key: \"username\", value: \"ahmed\" }, { key: \"password\", value: \"ahmed\" }] }",
+          "  }, (erreur, reponse) => {",
+          "    if (erreur) { console.error(\"Keycloak ne repond pas\", erreur); return; }",
+          "    const token = reponse.json();",
+          "    pm.environment.set(\"token\", token.access_token);",
+          "    pm.environment.set(\"tokenFin\", Date.now() + (token.expires_in - 30) * 1000);",
+          "    pm.environment.set(\"userId\", JSON.parse(atob(token.access_token.split(\".\")[1].replace(/-/g, \"+\").replace(/_/g, \"/\"))).userId);",
+          "  });",
+          "}"
+        ]
+      }
     }
   ]
 }

@@ -1,5 +1,9 @@
 package tn.esprit.air_et_sante.web.dto;
 
+import tn.esprit.air_et_sante.domain.enums.SituationSante;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import java.util.Set;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -25,6 +29,14 @@ public class SensitivityCacheDTO {
 
     @NotNull(message = "Le profil est obligatoire")
     private ProfilSante profil;
+
+    @NotNull(message = "L'âge est obligatoire")
+    @Min(value = 0, message = "L'âge doit être compris entre 0 et 120")
+    @Max(value = 120, message = "L'âge doit être compris entre 0 et 120")
+    private Integer age;
+
+    // Facultatif
+    private Set<@NotNull(message = "Situation inconnue") SituationSante> situations;
 
     // Remplie par le serveur à chaque création ou modification
     @Schema(accessMode = Schema.AccessMode.READ_ONLY)

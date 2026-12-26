@@ -24,6 +24,7 @@ public class GatewayApplication {
 				.route("AirEtSante", r->r.path("/api/air-zones/**", "/api/air-readings/**",
 								"/api/pollutants/**", "/api/pollution-sources/**",
 								"/api/health-advices/**", "/api/sensitivity-caches/**",
+								"/api/air-alerts/**", "/api/air-assistant/**", "/api/scheduled-tasks/**",
 								"/api/v3/api-docs/**")
 						.uri("lb://AIR-ET-SANTE") )
 				.route("Prevision", r->r.path("/api/forecasts/**", "/api/cities/**",

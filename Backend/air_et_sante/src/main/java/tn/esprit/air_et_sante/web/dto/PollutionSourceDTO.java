@@ -1,5 +1,6 @@
 package tn.esprit.air_et_sante.web.dto;
 
+import tn.esprit.air_et_sante.web.validator.NomValide;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
@@ -23,7 +24,8 @@ public class PollutionSourceDTO {
 
     private Long id;
     @NotBlank(message = "Le nom de la source est obligatoire")
-    @Size(max = 255, message = "255 caractères au maximum")
+    @Size(min = 3, max = 100, message = "Entre 3 et 100 caractères")
+    @NomValide
     private String nom;
 
     @NotNull(message = "Le type de source est obligatoire")
@@ -40,7 +42,8 @@ public class PollutionSourceDTO {
     private Double longitude;
 
     @NotBlank(message = "Le type d'émission est obligatoire")
-    @Size(max = 255, message = "255 caractères au maximum")
+    @Size(min = 2, max = 100, message = "Entre 2 et 100 caractères")
+    @NomValide
     private String typeEmission;
 
     @NotNull(message = "La zone est obligatoire")

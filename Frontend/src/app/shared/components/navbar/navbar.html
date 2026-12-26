@@ -42,7 +42,12 @@
     <div class="icons">
       <button type="button" class="round" aria-label="Calendrier" (click)="toggle('calendar')"><app-icon name="calendar" /></button>
       <button type="button" class="round" aria-label="Messages" (click)="toggle('messages')"><app-icon name="message" /></button>
-      <button type="button" class="round" aria-label="Notifications" (click)="toggle('notifications')"><app-icon name="bell" /></button>
+      <button type="button" class="round" [attr.aria-label]="'Notifications' + (unread() ? ' : ' + unread() + ' nouvelle(s)' : '')" (click)="toggle('notifications')">
+        <app-icon name="bell" />
+        @if (unread()) {
+          <span class="count">{{ unread() }}</span>
+        }
+      </button>
       @if (panel(); as current) {
         <div class="card popup right">
           @switch (current) {
@@ -56,6 +61,13 @@
             }
             @default {
               <strong>Notifications</strong>
+              @for (notification of air.notifications(); track notification.id) {
+                <button type="button" class="notification" [class.new]="!notification.lue"
+                  (click)="toggle('notifications'); go('/app/air/' + notification.zoneId)">
+                  {{ notification.type === 'DEBUT' ? '⚠️ Air ' + toLabel(notification.niveau).toLowerCase() : '✅ Retour à la normale' }} à {{ notification.nomZone }}
+                  <span class="muted">{{ notification.date | date: 'dd/MM HH:mm' }} · {{ notification.polluant }}</span>
+                </button>
+              }
               <p class="muted">Vigilance jaune « vent fort » à Bizerte.</p>
             }
           }

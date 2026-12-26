@@ -2,7 +2,6 @@ package tn.esprit.air_et_sante.scheduler;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import tn.esprit.air_et_sante.config.AirQualityGlobalConfig;
 import tn.esprit.air_et_sante.domain.AirReading;
@@ -19,7 +18,6 @@ public class DepassementSeuilScheduler {
     private final IAirReadingRepository airReadingRepository;
 
     /** Renvoie le nombre de dépassements, affiché dans la page d'administration. */
-    @Scheduled(cron = "0 0 7 * * *")
     public int alerterDepassements() {
         int fenetreHeures =
                 AirQualityGlobalConfig.getInstance()

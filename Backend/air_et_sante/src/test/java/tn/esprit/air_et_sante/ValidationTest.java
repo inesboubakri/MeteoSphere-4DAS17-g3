@@ -45,8 +45,10 @@ class ValidationTest {
                 champsInvalides(new PollutionSourceDTO()));
         assertEquals(Set.of("zoneId", "pollutantId", "concentration", "dateMesure", "source"),
                 champsInvalides(new AirReadingRequestDTO()));
-        assertEquals(Set.of("niveau", "profil", "message", "pollutantId"), champsInvalides(new HealthAdviceDTO()));
-        assertEquals(Set.of("userId", "profil"), champsInvalides(new SensitivityCacheDTO()));
+        assertEquals(Set.of("niveau", "message"), champsInvalides(new HealthAdviceDTO()));
+        assertEquals(Set.of("userId", "profil", "age"), champsInvalides(new SensitivityCacheDTO()));
+        assertEquals(Set.of("intervalle", "unite", "active"), champsInvalides(new TachePlanifieeDTO()));
+        assertEquals(Set.of("texte", "statut"), champsInvalides(new ConseilExterneDTO()));
     }
 
     @Test
@@ -76,6 +78,36 @@ class ValidationTest {
 
         assertTrue(futur.hasFieldErrors("dateMesure"));
         assertFalse(passe.hasErrors());
+    }
+
+    @Test
+    void releve_tropAncien_rejete() {
+        assertTrue(valider(LocalDateTime.now().minusYears(2)).hasFieldErrors("dateMesure"));
+    }
+
+    @Test
+    void noms_texteAuHasardRejete() {
+        for (String nom : new String[]{"ssss", "ab", "123", "@@@@", "Zone <b>", "  "}) {
+            assertEquals(Set.of("nom"), champsInvalides(zoneNommee(nom)), nom);
+        }
+        for (String nom : new String[]{"Gabès zone industrielle", "Cité El Khadra", "Phase III", "L'Ariana", "تونس", "Route RN1"}) {
+            assertTrue(champsInvalides(zoneNommee(nom)).isEmpty(), nom);
+        }
+    }
+
+    private static AirZoneDTO zoneNommee(String nom) {
+        return AirZoneDTO.builder().nom(nom).latitude(33.9).longitude(10.1).type(TypeZone.COTIER).build();
+    }
+
+    @Test
+    void polluantEtConseil_formatsControles() {
+        assertEquals(Set.of("symbole", "unite"), champsInvalides(PollutantDTO.builder().nom("Ozone").symbole("0 3")
+                .unite("litres").seuilAlerte(10.0).build()));
+        HealthAdviceDTO conseil = HealthAdviceDTO.builder().niveau(IndiceQualiteAir.BON).message("aaaaaaaaaaaa").ageMin(-1).build();
+        assertEquals(Set.of("message", "ageMin"), champsInvalides(conseil));
+        conseil.setMessage("Aérez votre logement ce matin.");
+        conseil.setAgeMin(null);
+        assertTrue(champsInvalides(conseil).isEmpty());
     }
 
     private Errors valider(LocalDateTime dateMesure) {

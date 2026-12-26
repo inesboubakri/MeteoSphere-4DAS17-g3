@@ -6,8 +6,8 @@ body:
   content: |-
     {
         "nom": "",
-        "latitude": 33.91,
-        "longitude": 10.1,
+        "latitude": 36.8476,
+        "longitude": 11.0939,
         "type": "INDUSTRIEL"
     }
 scripts:

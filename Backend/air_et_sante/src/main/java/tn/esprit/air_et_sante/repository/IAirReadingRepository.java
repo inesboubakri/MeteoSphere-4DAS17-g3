@@ -6,11 +6,14 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import tn.esprit.air_et_sante.domain.AirReading;
 import tn.esprit.air_et_sante.domain.enums.IndiceQualiteAir;
+import tn.esprit.air_et_sante.domain.enums.SourceReleve;
 import tn.esprit.air_et_sante.web.dto.PollutionMoyenneZoneDTO;
+import tn.esprit.air_et_sante.web.dto.SyntheseZoneDTO;
 import tn.esprit.air_et_sante.web.dto.TopZonePollueeDTO;
 
 public interface IAirReadingRepository extends JpaRepository<AirReading, Long> {
@@ -67,6 +70,20 @@ public interface IAirReadingRepository extends JpaRepository<AirReading, Long> {
             """)
     List<PollutionMoyenneZoneDTO> pollutionMoyenneParZone();
 
+    /** Moyenne, maximum et nombre de relevés par zone et par polluant, depuis une date. */
+    @Query("""
+            SELECT new tn.esprit.air_et_sante.web.dto.SyntheseZoneDTO(
+                       z.idZone, z.nom, p.idPollutant, p.symbole, p.unite, p.seuilAlerte,
+                       AVG(r.concentration), MAX(r.concentration), COUNT(r))
+            FROM AirReading r
+                 JOIN r.airZone z
+                 JOIN r.pollutant p
+            WHERE r.dateMesure >= :depuis
+            GROUP BY z.idZone, z.nom, p.idPollutant, p.symbole, p.unite, p.seuilAlerte
+            ORDER BY z.nom, p.symbole
+            """)
+    List<SyntheseZoneDTO> synthese(@Param("depuis") LocalDateTime depuis);
+
     /*
      * Zones classées par nombre de dépassements du seuil d'alerte (ordre décroissant).
      * Le Pageable limite le résultat (PageRequest.of(0, 5) => top 5).
@@ -83,7 +100,32 @@ public interface IAirReadingRepository extends JpaRepository<AirReading, Long> {
             """)
     List<TopZonePollueeDTO> topZonesPolluees(Pageable pageable);
 
+    /** Dernier relevé de chaque polluant, pour toutes les zones. */
+    @Query("""
+            SELECT r FROM AirReading r JOIN FETCH r.airZone JOIN FETCH r.pollutant
+            WHERE NOT EXISTS (
+                  SELECT r2 FROM AirReading r2
+                  WHERE r2.airZone = r.airZone
+                    AND r2.pollutant = r.pollutant
+                    AND (r2.dateMesure > r.dateMesure
+                         OR (r2.dateMesure = r.dateMesure AND r2.idReading > r.idReading)))
+            """)
+    List<AirReading> derniersRelevesToutesZones();
+
     // ===================== Schedulers =====================
+    List<AirReading> findBySourceAndDateMesureGreaterThanEqual(SourceReleve source, LocalDateTime depuis);
+
+    @Modifying
+    @Query("DELETE FROM AirReading r WHERE r.source = :source AND r.dateMesure < :avant")
+    int supprimerAvant(@Param("source") SourceReleve source, @Param("avant") LocalDateTime avant);
+
+    /**
+     * Verrou PostgreSQL partagé par toutes les instances, rendu à la fin de la transaction.
+     * La deuxième instance attend, puis voit ce que la première a enregistré.
+     */
+    @Query(value = "SELECT CAST(pg_advisory_xact_lock(:cle) AS text)", nativeQuery = true)
+    String attendreVerrou(@Param("cle") long cle);
+
     @Query("SELECT r FROM AirReading r JOIN FETCH r.airZone JOIN FETCH r.pollutant p " +
             "WHERE r.dateMesure >= :depuis AND r.concentration > p.seuilAlerte")
     List<AirReading> trouverDepassementsDepuis(

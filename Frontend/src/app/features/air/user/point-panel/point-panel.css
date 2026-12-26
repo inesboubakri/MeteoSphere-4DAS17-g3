@@ -1,0 +1,4 @@
+.columns { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.columns p { margin: 0.4rem 0; }
+form { margin-top: 1rem; align-items: flex-end; }
+.name { flex: 1 1 220px; max-width: 360px; margin: 0; }

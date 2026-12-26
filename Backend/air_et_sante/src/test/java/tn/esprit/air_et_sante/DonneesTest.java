@@ -14,6 +14,10 @@ import tn.esprit.air_et_sante.domain.enums.TypeZone;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 /** Fabrique d'entités (non enregistrées) partagée par les tests. */
 final class DonneesTest {
@@ -21,6 +25,13 @@ final class DonneesTest {
     static final Long ID_INEXISTANT = 999_999L;
 
     private DonneesTest() {
+    }
+
+    /** Fait comme si cet utilisateur était connecté avec Keycloak. */
+    static void connecter(Long userId, String email, String... roles) {
+        Jwt jwt = Jwt.withTokenValue("test").header("alg", "none").claim("compteId", userId).claim("email", email).build();
+        SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(jwt,
+                AuthorityUtils.createAuthorityList(roles)));
     }
 
     static AirZone zone(String nom, TypeZone type) {
@@ -46,8 +57,8 @@ final class DonneesTest {
         PollutionSource source = new PollutionSource();
         source.setNom("Usine test");
         source.setType(TypeSourcePollution.USINE);
-        source.setLatitude(33.92);
-        source.setLongitude(10.11);
+        source.setLatitude(36.85);
+        source.setLongitude(10.2);
         source.setTypeEmission("SO2");
         source.setAirZone(zone);
         source.getPollutants().addAll(List.of(pollutants));

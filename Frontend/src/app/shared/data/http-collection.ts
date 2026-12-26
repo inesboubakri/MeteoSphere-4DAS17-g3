@@ -1,9 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { signal } from '@angular/core';
+import { Observable, ReplaySubject, tap } from 'rxjs';
 
 /** Mêmes opérations que Collection, mais les données viennent du backend. */
 export class HttpCollection<T extends { id: number }> {
   private readonly data = signal<T[]>([]);
+  /** Vrai après la première lecture réussie. */
+  readonly loaded = signal(false);
 
   constructor(
     private readonly http: HttpClient,
@@ -19,10 +22,11 @@ export class HttpCollection<T extends { id: number }> {
 
   set(list: T[]): void {
     this.data.set(list);
+    this.loaded.set(true);
   }
 
   load(): void {
-    this.http.get<T[]>(this.url).subscribe({ next: (list) => this.data.set(list), error: () => this.data.set([]) });
+    this.http.get<T[]>(this.url).subscribe({ next: (list) => this.set(list), error: () => this.data.set([]) });
   }
 
   find(id: unknown): T | undefined {
@@ -30,16 +34,23 @@ export class HttpCollection<T extends { id: number }> {
     return this.data().find((item) => String(item.id) === String(id));
   }
 
-  add(value: object): void {
-    this.http.post(this.url, value).subscribe({ next: this.changed, error: () => undefined });
+  /** La requête part tout de suite ; le résultat sert à fermer le formulaire ou à montrer les erreurs. */
+  add(value: object): Observable<unknown> {
+    return this.send(this.http.post(this.url, value));
   }
 
   /** Le backend attend l'objet complet (PUT). */
-  update(id: unknown, changes: object): void {
-    this.http.put(`${this.url}/${id}`, { ...this.find(id), ...changes }).subscribe({ next: this.changed, error: () => undefined });
+  update(id: unknown, changes: object): Observable<unknown> {
+    return this.send(this.http.put(`${this.url}/${id}`, { ...this.find(id), ...changes }));
   }
 
-  remove(id: unknown): void {
-    this.http.delete(`${this.url}/${id}`).subscribe({ next: this.changed, error: () => undefined });
+  remove(id: unknown): Observable<unknown> {
+    return this.send(this.http.delete(`${this.url}/${id}`));
+  }
+
+  private send(request: Observable<unknown>): Observable<unknown> {
+    const result = new ReplaySubject<unknown>(1);
+    request.pipe(tap(this.changed)).subscribe(result);
+    return result;
   }
 }

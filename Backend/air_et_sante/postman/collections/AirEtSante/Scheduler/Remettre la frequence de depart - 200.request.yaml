@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/scheduled-tasks/IMPORT_OPEN_METEO"
+method: PUT
+body:
+  type: json
+  content: |-
+    {{frequenceDepart}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Statut 200", () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 17000

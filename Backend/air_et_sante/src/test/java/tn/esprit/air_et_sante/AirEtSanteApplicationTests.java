@@ -1,5 +1,13 @@
 package tn.esprit.air_et_sante;
 
+import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.anyString;
+import tn.esprit.air_et_sante.feignClient.*;
+import tn.esprit.air_et_sante.exception.ChampInvalideException;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.junit.jupiter.api.function.Executable;
+import java.util.Map;
+import java.util.Set;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +34,8 @@ import static tn.esprit.air_et_sante.DonneesTest.*;
 @Transactional
 class AirEtSanteApplicationTests {
 
+    @MockitoBean private NominatimClient nominatimClient; // sans réponse : le contrôle du lieu est ignoré
+    @MockitoBean private GeocodageClient geocodageClient;
     @Autowired private EntityManager em;
     @Autowired private IAirZoneService airZoneService;
     @Autowired private IPollutantService pollutantService;
@@ -46,7 +56,7 @@ class AirEtSanteApplicationTests {
 
     @Test
     void crudZone() {
-        AirZoneDTO dto = AirZoneDTO.builder().nom("Zone CRUD").latitude(36.8).longitude(10.18)
+        AirZoneDTO dto = AirZoneDTO.builder().nom("Zone CRUD").latitude(20.8).longitude(10.18)
                 .type(TypeZone.COTIER).build();
         Long id = airZoneService.creer(dto).getId();
         assertNotNull(id);
@@ -153,7 +163,7 @@ class AirEtSanteApplicationTests {
     void profilSante_unSeulParUtilisateur_etDateRemplieParLeServeur() {
         Long p = pollutantRepository.save(polluant("T1", 100)).getIdPollutant();
         SensitivityCacheDTO dto = SensitivityCacheDTO.builder().userId(888_002L)
-                .profil(ProfilSante.SPORTIF).pollutantIds(List.of(p, p)).build();
+                .age(30).situations(Set.of(SituationSante.TRAVAIL_DEHORS)).profil(ProfilSante.SPORTIF).pollutantIds(List.of(p, p)).build();
 
         SensitivityCacheDTO cree = sensitivityCacheService.creer(dto);
 
@@ -163,9 +173,60 @@ class AirEtSanteApplicationTests {
 
         // Sans pollutantIds, la modification conserve les polluants ; même utilisateur accepté
         SensitivityCacheDTO modif = SensitivityCacheDTO.builder().userId(888_002L)
-                .profil(ProfilSante.ENFANT).build();
+                .age(12).profil(ProfilSante.ENFANT).build();
         SensitivityCacheDTO modifie = sensitivityCacheService.update(cree.getId(), modif);
         assertEquals(ProfilSante.ENFANT, modifie.getProfil());
         assertEquals(List.of(p), modifie.getPollutantIds());
+        assertEquals(12, modifie.getAge());
+        assertTrue(modifie.getSituations().isEmpty());
+
+        modif.setAge(40);
+        assertEquals(Set.of("age"), champs(() -> sensitivityCacheService.update(cree.getId(), modif)));
+    }
+
+    private static Set<String> champs(Executable action) {
+        return assertThrows(ChampInvalideException.class, action).getErreurs().keySet();
+    }
+
+    @Test
+    void doublons_refusesSousLeBonChamp() {
+        AirZone zone = airZoneRepository.save(zone("Kélibia Test", TypeZone.COTIER));
+        zone.setLatitude(20.0);
+        zone.setLongitude(10.0);
+        AirZoneDTO copie = AirZoneDTO.builder().nom("  kelibia TEST ").latitude(20.001).longitude(10.0)
+                .type(TypeZone.COTIER).build();
+        assertEquals(Set.of("nom", "latitude"), champs(() -> airZoneService.creer(copie)));
+        // Une zone peut garder son propre nom et sa position
+        assertDoesNotThrow(() -> airZoneService.update(zone.getIdZone(), AirZoneDTO.builder().nom("Kélibia Test")
+                .latitude(20.0).longitude(10.0).type(TypeZone.INDUSTRIEL).build()));
+
+        PollutantDTO polluant = PollutantDTO.builder().nom("Test d'ozone").symbole("TST").unite("ppm").seuilAlerte(1.0).build();
+        pollutantService.creer(polluant);
+        polluant.setSymbole("tst");
+        assertEquals(Set.of("nom", "symbole"), champs(() -> pollutantService.creer(polluant)));
+
+        PollutionSourceDTO source = PollutionSourceDTO.builder().nom("Usine de test").type(TypeSourcePollution.USINE)
+                .latitude(20.1).longitude(10.1).typeEmission("SO2").zoneId(zone.getIdZone()).build();
+        pollutionSourceService.creer(source);
+        source.setLatitude(25.0);
+        assertEquals(Set.of("nom", "latitude"), champs(() -> pollutionSourceService.creer(source)));
+    }
+
+    @Test
+    void zone_leNomDoitCorrespondreAUnVraiLieu() {
+        when(nominatimClient.trouverNom(20.0, 11.0)).thenReturn(new NominatimResponse("Gabès", Map.of("country", "Tunisie")));
+        when(nominatimClient.trouverNom(20.0, 12.0)).thenReturn(new NominatimResponse(null, null));
+        when(geocodageClient.chercher(anyString())).thenReturn(new GeocodageResponse(null));
+        when(geocodageClient.chercher("Ghannouch")).thenReturn(new GeocodageResponse(
+                List.of(new GeocodageResponse.Lieu("Ghannouch", 20.1, 11.1, "Tunisie", "Gabès", "TN"))));
+
+        assertEquals(Set.of("nom"), airZoneService.verifier(null, "ssss", 20, 11).erreurs().keySet());
+        assertEquals(Set.of("nom"), airZoneService.verifier(null, "asdf Tunisie", 20, 11).erreurs().keySet());
+        assertTrue(airZoneService.verifier(null, "gabes plage nord", 20, 11).erreurs().isEmpty());
+        assertTrue(airZoneService.verifier(null, "Ghannouch", 20, 11).erreurs().isEmpty());
+        assertEquals(Set.of("latitude"), airZoneService.verifier(null, "Gabès au large", 20, 12).erreurs().keySet());
+        // En mer, la carte peut répondre seulement le pays
+        when(nominatimClient.trouverNom(20.0, 13.0)).thenReturn(new NominatimResponse("Italie", Map.of("country", "Italie")));
+        assertEquals(Set.of("latitude"), airZoneService.verifier(null, "Italie du sud", 20, 13).erreurs().keySet());
     }
 }

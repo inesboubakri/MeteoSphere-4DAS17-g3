@@ -1,0 +1,35 @@
+@if (conseil(); as current) {
+  @if (current.niveau) {
+    <p>
+      <app-status-badge [status]="current.niveau" /> pour {{ current.profilDefini ? 'votre profil' : 'un' }} « {{ current.profil | label }} »{{ current.age === null ? '' : ', ' + current.age + ' ans' }} ({{ current.polluant }})
+    </p>
+    @if (generaux().length) {
+      <h4>Pour tout le monde</h4>
+      @for (message of generaux(); track $index) {
+        <p class="advice">{{ message.texte }}</p>
+      }
+    }
+    @if (personnels().length) {
+      <h4>{{ current.profilDefini ? 'Pour vous' : 'Selon la personne' }}</h4>
+      @for (message of personnels(); track $index) {
+        <p class="advice">
+          @for (raison of message.raisons; track raison) { <span class="reason">{{ raison }}</span> }
+          {{ message.texte }}
+        </p>
+      }
+    }
+    @if (!current.messages.length) {
+      <p class="muted">Aucun conseil enregistré pour ce niveau.</p>
+    }
+    @for (source of sources(); track source) {
+      <p class="muted source">{{ source }}</p>
+    }
+    @if (!current.profilDefini) {
+      <p class="muted"><a routerLink="/app/air/profil-sante">Créez votre profil santé</a> pour des conseils selon votre âge et votre santé.</p>
+    } @else if (current.age === null) {
+      <p class="muted"><a routerLink="/app/air/profil-sante">Ajoutez votre âge</a> pour des conseils plus précis.</p>
+    }
+  } @else {
+    <p class="muted">Pas encore de mesure ici.</p>
+  }
+}

@@ -11,7 +11,8 @@ import tn.esprit.air_et_sante.domain.enums.SourceReleve;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "air_readings")
+@Table(name = "air_readings", indexes = @Index(name = "idx_reading_zone_polluant_date",
+        columnList = "air_zone_id_zone, pollutant_id_pollutant, date_mesure"))
 @Getter
 @Setter
 @NoArgsConstructor

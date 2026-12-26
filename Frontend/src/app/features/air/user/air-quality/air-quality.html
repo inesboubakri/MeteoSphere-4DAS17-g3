@@ -1,52 +1,81 @@
-<app-page-header heading="Qualité de l’air" subtitle="Derniers relevés par zone.">
+<app-page-header heading="Qualité de l’air" subtitle="Mise à jour automatique.">
   @if (auth.isLoggedIn()) {
+    <a class="btn btn-primary" routerLink="assistant">Poser une question</a>
     <a class="btn btn-dark" routerLink="analyses">Analyses et recherches</a>
   }
 </app-page-header>
 <div class="stack">
   @if (auth.isLoggedIn()) {
+    <section>
+      <p class="muted hint">Cliquez n’importe où dans le monde pour voir l’air à cet endroit.</p>
+      <app-map [markers]="markers()" [height]="420" [clickable]="true" (pointClicked)="select($event)" />
+      <ul class="legend">
+        @for (item of legend; track item.label) {
+          <li><span class="dot" [style.background]="item.color"></span>{{ item.label }}</li>
+        }
+        <li><span class="dot old"></span>Donnée ancienne ou absente</li>
+      </ul>
+    </section>
+
+    @if (point(); as current) {
+      <app-point-panel [point]="current" (closed)="closePoint()" (sourcesFound)="sources.set($event)" />
+    }
+
     <section class="card">
-      <h2>Mon profil santé</h2>
-      @if (profile(); as current) {
-        <p>{{ current.profil | label }}</p>
-        <div class="row">
+      <div class="row spread">
+        <h2>Conseil du jour</h2>
+        <label class="row zone-choice">Zone
+          <select (change)="choose($any($event.target).value)">
+            @for (zone of service.zones.all(); track zone.id) {
+              <option [value]="zone.id" [selected]="zone.id === adviceZone().id">{{ zone.nom }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <app-daily-advice [conseil]="conseil()" />
+      <app-official-advice />
+      <div class="row">
+        @if (profile(); as current) {
+          <span class="muted">Mon profil santé : {{ current.profil | label }}</span>
           <a class="btn btn-small" routerLink="profil-sante">Modifier</a>
           <button type="button" class="btn btn-small btn-danger" (click)="deleting.set(true)">Supprimer</button>
-        </div>
-        <h3 class="advice-title">Conseils pour vous</h3>
-        @for (advice of advices(); track advice.id) {
-          <p>
-            <app-status-badge [status]="advice.niveau" />
-            {{ service.pollutantName(advice.pollutantId) }} : {{ advice.message }}
-          </p>
-        } @empty {
-          <p class="muted">Aucun conseil pour ce profil.</p>
-        }
-      } @else {
-        <p class="muted">Indiquez votre sensibilité pour recevoir des conseils adaptés.</p>
-        <a class="btn btn-primary" routerLink="profil-sante">Créer mon profil</a>
-      }
-    </section>
-  <app-map [markers]="markers()" />
-  <div class="grid">
-    @for (entry of zones(); track entry.zone.id) {
-      <article class="card">
-        <h2>{{ entry.zone.nom }}</h2>
-        @if (entry.reading; as reading) {
-          <app-status-badge [status]="reading.indice" />
-          <p>{{ service.pollutantName(reading.pollutantId) }} : {{ reading.concentration }}</p>
-          <p class="muted">{{ reading.dateMesure | date: 'dd/MM HH:mm' }}</p>
         } @else {
-          <p class="muted">Aucun relevé.</p>
+          <a class="btn btn-primary" routerLink="profil-sante">Créer mon profil</a>
         }
-        <a class="btn btn-small" [routerLink]="['./', entry.zone.id]">Détails</a>
-      </article>
+      </div>
+    </section>
+
+    @if (!auth.isAdmin()) {
+      <section>
+        <h2>Mes zones ({{ mine().length }}/10)</h2>
+        <div class="grid">
+          @for (entry of mine(); track entry.zone.id) {
+            <ng-container [ngTemplateOutlet]="card" [ngTemplateOutletContext]="{ $implicit: entry, mine: true }" />
+          } @empty {
+            <p class="muted">Aucune zone pour l’instant : cliquez sur la carte, puis « Ajouter à mes zones ».</p>
+          }
+        </div>
+      </section>
     }
-  </div>
+
+    <section>
+      <div class="row spread">
+        <h2>Toutes les zones</h2>
+        <input class="search" type="search" placeholder="Rechercher une zone…" aria-label="Rechercher une zone"
+          [value]="search()" (input)="search.set($any($event.target).value)" />
+      </div>
+      <div class="grid">
+        @for (entry of others(); track entry.zone.id) {
+          <ng-container [ngTemplateOutlet]="card" [ngTemplateOutletContext]="{ $implicit: entry, mine: false }" />
+        } @empty {
+          <p class="muted">Aucune zone ne correspond.</p>
+        }
+      </div>
+    </section>
   } @else {
     <section class="card">
       <h2>Vous êtes visiteur</h2>
-      <p>Les relevés par zone, le vent, les analyses et les conseils santé sont réservés aux utilisateurs connectés.</p>
+      <p>La carte, les relevés par zone, les alertes et les conseils santé sont réservés aux utilisateurs connectés.</p>
       <div class="row">
         <button type="button" class="btn btn-primary" (click)="auth.login()">Se connecter</button>
         <button type="button" class="btn btn-dark" (click)="auth.register()">Créer un compte</button>
@@ -54,6 +83,31 @@
     </section>
   }
 </div>
+
+<ng-template #card let-entry let-mine="mine">
+  <article class="card">
+    <h3>{{ entry.zone.nom }}</h3>
+    @if (entry.qualite; as qualite) {
+      <app-status-badge [status]="qualite.indice" />
+      <p>{{ qualite.polluant }} : {{ qualite.concentration }} {{ qualite.unite }}</p>
+      <p class="muted">{{ qualite.dateMesure | date: 'dd/MM HH:mm' }}{{ qualite.ancienne ? ' · donnée ancienne' : '' }}</p>
+    } @else {
+      <p class="muted">Aucun relevé.</p>
+    }
+    <div class="row">
+      <a class="btn btn-small" [routerLink]="['./', entry.zone.id]">Détails</a>
+      <app-alert-toggle [zoneId]="entry.zone.id" />
+      @if (mine) {
+        <button type="button" class="btn btn-small btn-danger" (click)="removing.set(entry.zone)">Retirer</button>
+      }
+    </div>
+  </article>
+</ng-template>
+
 @if (deleting()) {
   <app-confirm-dialog message="Supprimer votre profil santé ?" (confirmed)="deleteProfile()" (cancelled)="deleting.set(false)" />
+}
+@if (removing(); as zone) {
+  <app-confirm-dialog [message]="'Retirer « ' + zone.nom + ' » de vos zones ? Ses mesures et son alerte seront supprimées.'"
+    (confirmed)="removeZone()" (cancelled)="removing.set(undefined)" />
 }

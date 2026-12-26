@@ -1,4 +1,5 @@
 import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
+import { Submission } from '../../data/submission';
 import { Column, Row, TableConfig } from '../../models/table-config';
 import { CellPipe } from '../../pipes/cell.pipe';
 import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
@@ -36,6 +37,7 @@ export class DataTable {
 
   /** undefined : fermé ; null : ajout ; une ligne : modification. */
   protected readonly editing = signal<Row | null | undefined>(undefined);
+  protected readonly submission = new Submission();
   protected readonly viewing = signal<Row | undefined>(undefined);
   protected readonly deleting = signal<Row | undefined>(undefined);
 
@@ -97,6 +99,7 @@ export class DataTable {
   }
 
   protected add(): void {
+    this.submission.reset();
     if (this.routed()) this.added.emit();
     else this.editing.set(null);
   }
@@ -107,15 +110,15 @@ export class DataTable {
   }
 
   protected edit(row: Row): void {
+    this.submission.reset();
     if (this.routed()) this.edited.emit(row);
     else this.editing.set(row);
   }
 
   protected save(value: Row): void {
     const row = this.editing();
-    if (row) this.config().update?.(row, value);
-    else this.config().create?.(value);
-    this.editing.set(undefined);
+    const result = row ? this.config().update?.(row, value) : this.config().create?.(value);
+    this.submission.send(result, () => this.editing.set(undefined));
   }
 
   protected confirmDelete(): void {

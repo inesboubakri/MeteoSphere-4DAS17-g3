@@ -1,14 +1,33 @@
-<app-page-header heading="Tâches planifiées" subtitle="Elles tournent seules chaque jour ; ici, on les lance tout de suite.">
+<app-page-header heading="Tâches planifiées" subtitle="Elles tournent seules. Vous choisissez quand, sans redémarrer le serveur.">
+  <button type="button" class="btn" (click)="load()">Actualiser</button>
   <a class="btn" routerLink="..">Retour</a>
 </app-page-header>
 <div class="grid">
-  @for (task of tasks; track task.nom) {
+  @for (task of tasks(); track task.nom) {
     <section class="card">
       <h2>{{ task.titre }}</h2>
-      <p class="muted">Tous les jours à {{ task.heure }}</p>
-      <p>{{ task.role }}</p>
-      <button type="button" class="btn btn-primary" (click)="run(task.nom)">Lancer maintenant</button>
-      <p role="status"><strong>{{ results()[task.nom] }}</strong></p>
+      <p class="muted">{{ task.description }}</p>
+      @if (edited() === task.nom) {
+        <app-entity-form [fields]="fields" [value]="task" [errors]="submission.errors()" [saving]="submission.saving()"
+          (saved)="save(task, $event)" (cancelled)="edited.set('')" />
+      } @else {
+        <p><strong>{{ task.active ? frequence(task) : 'En pause' }}</strong></p>
+        <dl>
+          <dt>Prochaine fois</dt>
+          <dd>{{ task.prochaineExecution ? (task.prochaineExecution | date: 'dd/MM à HH:mm') : '—' }}</dd>
+          <dt>Dernière fois</dt>
+          <dd>{{ task.derniereExecution ? (task.derniereExecution | date: 'dd/MM à HH:mm') : 'Pas encore lancée' }}</dd>
+        </dl>
+        <p role="status" [class.error]="task.derniereReussie === false">{{ task.dernierResultat }}</p>
+        <div class="row">
+          <button type="button" class="btn btn-small btn-primary" (click)="edit(task)">Modifier la fréquence</button>
+          <button type="button" class="btn btn-small" [disabled]="running() !== ''" (click)="run(task)">
+            {{ running() === task.nom ? 'En cours…' : 'Lancer maintenant' }}
+          </button>
+        </div>
+      }
     </section>
+  } @empty {
+    <p class="muted">{{ failed() ? 'Les tâches n’ont pas pu être lues.' : 'Chargement…' }}</p>
   }
 </div>

@@ -1,6 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Submission } from '../../data/submission';
 import { Row, TableConfig } from '../../models/table-config';
 import { EntityForm } from '../entity-form/entity-form';
 import { PageHeader } from '../page-header/page-header';
@@ -15,6 +16,7 @@ import { PageHeader } from '../page-header/page-header';
 export class AdminForm {
   readonly tables = input.required<TableConfig[]>();
 
+  protected readonly submission = new Submission();
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly params = toSignal(this.route.paramMap);
@@ -30,9 +32,8 @@ export class AdminForm {
 
   protected save(value: Row): void {
     const row = this.item();
-    if (row) this.table()?.update?.(row, value);
-    else this.table()?.create?.(value);
-    this.back();
+    const result = row ? this.table()?.update?.(row, value) : this.table()?.create?.(value);
+    this.submission.send(result, () => this.back());
   }
 
   protected back(): void {

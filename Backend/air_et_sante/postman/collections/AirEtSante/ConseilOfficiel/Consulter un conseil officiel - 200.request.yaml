@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{baseUrl}}/api/health-advices/externes/{{externeId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Statut 200", () => pm.response.to.have.status(200));
+      pm.test("Texte d'origine et source", () => { pm.expect(pm.response.json()).to.have.property("texteOriginal"); pm.expect(pm.response.json()).to.have.property("source"); });
+    language: text/javascript
+order: 3000

@@ -22,6 +22,11 @@ call %KCADM% create clients/%ANGULAR%/protocol-mappers/models %CFG% -r MeteoSphe
 call %KCADM% create clients/%AIR%/protocol-mappers/models %CFG% -r MeteoSphere -f "%~dp0compteId-mapper.json"
 rem 5. Le client gateway reste celui de l'atelier : aucun droit d'administration (erreur normale s'il n'en avait pas)
 call %KCADM% remove-roles %CFG% -r MeteoSphere --uusername service-account-gateway --cclientid realm-management --rolename manage-users
+rem 6. Regles du nom d'utilisateur et de l'email, lues dans MeteoSphere-realm.json
+set PROFIL=%TEMP%\meteosphere-profil.json
+powershell -NoProfile -Command "$r = Get-Content -Raw -Encoding UTF8 '%~dp0MeteoSphere-realm.json' | ConvertFrom-Json; [IO.File]::WriteAllText($env:PROFIL, $r.components.'org.keycloak.userprofile.UserProfileProvider'[0].config.'kc.user.profile.config'[0])" || goto erreur
+call %KCADM% update users/profile %CFG% -r MeteoSphere -f "%PROFIL%" || goto erreur
+del "%PROFIL%" 2>nul
 del "%TEMP%\kcadm-meteosphere.config" 2>nul
 echo Royaume MeteoSphere mis a jour.
 exit /b 0

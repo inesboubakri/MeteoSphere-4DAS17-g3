@@ -1,2 +1,29 @@
 $kind: collection
 name: AirEtSante
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: "{{token}}"
+scripts:
+  - type: http:beforeRequest
+    code: |-
+      // Token de ahmed (admin), demande a Keycloak et renouvele tout seul
+      if (Date.now() > Number(pm.environment.get("tokenFin") || 0)) {
+        pm.sendRequest({
+          url: "http://localhost:8180/realms/MeteoSphere/protocol/openid-connect/token",
+          method: "POST",
+          header: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: { mode: "urlencoded", urlencoded: [
+            { key: "grant_type", value: "password" }, { key: "client_id", value: "air-et-sante" },
+            { key: "client_secret", value: "air-et-sante-secret-dev" }, { key: "scope", value: "openid" },
+            { key: "username", value: "ahmed" }, { key: "password", value: "ahmed" }] }
+        }, (erreur, reponse) => {
+          if (erreur) { console.error("Keycloak ne repond pas", erreur); return; }
+          const token = reponse.json();
+          pm.environment.set("token", token.access_token);
+          pm.environment.set("tokenFin", Date.now() + (token.expires_in - 30) * 1000);
+          pm.environment.set("userId", JSON.parse(atob(token.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).userId);
+        });
+      }
+    language: text/javascript

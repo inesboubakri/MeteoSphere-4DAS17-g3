@@ -1,0 +1,41 @@
+<section class="card">
+  <div class="row spread">
+    <h2>{{ details()?.nom ?? (point()?.latitude + ', ' + point()?.longitude) }}</h2>
+    <button type="button" class="btn btn-small" (click)="closed.emit()" aria-label="Fermer">✕</button>
+  </div>
+  @if (details(); as current) {
+    <div class="columns">
+      <div>
+        <h3>Air actuel @if (current.indice) { <app-status-badge [status]="current.indice" /> }</h3>
+        @for (mesure of current.mesures; track mesure.polluant) {
+          <p><app-status-badge [status]="mesure.indice" /> {{ mesure.polluant }} : {{ mesure.concentration }} {{ mesure.unite }}</p>
+        } @empty {
+          <p class="muted">Pas de mesure à cet endroit.</p>
+        }
+        @if (current.dateMesure) {
+          <p class="muted">Mesuré le {{ current.dateMesure | date: 'dd/MM à HH:mm' }} (heure de Tunisie)</p>
+        }
+      </div>
+      <div>
+        <h3>Conseil du jour</h3>
+        <app-daily-advice [conseil]="current.conseil" />
+      </div>
+      <div>
+        <h3>Sources de pollution à moins de 10 km</h3>
+        <app-source-list [sources]="sources()" [etat]="etatRecherche()" />
+      </div>
+    </div>
+    <form class="row" (ngSubmit)="ajouter()">
+      <div class="name" [class.invalid]="nomTouche() && erreurNom()" [class.valid]="nomTouche() && !erreurNom()">
+        <label for="p-nom">Nom de la zone</label>
+        <input id="p-nom" name="nom" autocomplete="off" [ngModel]="nom()" (ngModelChange)="nom.set($event)" (focus)="nomTouche.set(true)" />
+        @if (nomTouche() && erreurNom()) { <p class="error" role="alert">{{ erreurNom() }}</p> }
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="ajoutEnCours()">+ Ajouter à mes zones</button>
+    </form>
+  } @else if (erreur()) {
+    <p class="muted">Les mesures ne sont pas disponibles pour le moment. Réessayez dans un instant.</p>
+  } @else {
+    <p class="muted">Lecture des mesures…</p>
+  }
+</section>

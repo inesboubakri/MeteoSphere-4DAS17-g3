@@ -12,6 +12,7 @@
   --danger: #c8372d;
   --green: #2f8f5b;
   --yellow: #f2c230;
+  --purple: #6b2c91;
   --overlay: rgba(27, 38, 64, 0.45);
   --gradient: linear-gradient(135deg, var(--sky), var(--peach));
   --radius: 20px;
@@ -82,5 +83,9 @@ input:not([type='checkbox']), select, textarea {
   background: var(--white);
 }
 label { display: block; font-size: 0.85rem; margin-bottom: 0.3rem; }
+/* Champ contrôlé en direct : rouge s'il est faux, vert s'il est correct. */
+.invalid > label, .invalid legend { color: var(--danger); font-weight: 600; }
+.invalid input:not([type='checkbox']), .invalid select, .invalid textarea { border-color: var(--danger); box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 25%, transparent); outline-color: var(--danger); }
+.valid input:not([type='checkbox']), .valid select, .valid textarea { border-color: var(--green); }
 .error { color: var(--danger); font-size: 0.8rem; margin: 0.25rem 0 0; }
 .empty { text-align: center; color: var(--text-soft); padding: 1.5rem; }

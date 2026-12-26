@@ -1,40 +1,31 @@
 @if (zone(); as current) {
   <app-page-header [heading]="current.nom" [subtitle]="current.type | label">
+    <app-alert-toggle [zoneId]="current.id" />
+    <a class="btn btn-primary" routerLink="../assistant" [queryParams]="{ zone: current.id }">Poser une question</a>
     <a class="btn" routerLink="..">Retour</a>
   </app-page-header>
+  <app-map class="zone-map" [markers]="markers()" [center]="current" [zoom]="11" [height]="280" />
   <div class="grid">
     <section class="card">
+      <h2>Conseil du jour</h2>
+      <app-daily-advice [conseil]="conseilDuJour()" />
+    </section>
+    <section class="card">
       <h2>Qualité actuelle</h2>
+      @if (service.qualite(current.id); as qualite) {
+        <p>
+          Indice de la zone : <app-status-badge [status]="qualite.indice" />
+          <span class="muted">{{ qualite.dateMesure | date: 'dd/MM HH:mm' }}{{ qualite.ancienne ? ' · donnée ancienne' : '' }}</span>
+        </p>
+      }
       @for (reading of latest(); track reading.id) {
         <p>
           <app-status-badge [status]="reading.indice" />
           {{ reading.pollutantSymbole }} : {{ reading.concentration }} {{ reading.pollutantUnite }}
+          @if (surveilles().includes(reading.pollutantId)) { <strong title="Polluant que vous surveillez">★</strong> }
         </p>
       } @empty {
         <p class="muted">Aucun relevé.</p>
-      }
-    </section>
-    <section class="card">
-      <h2>Historique des relevés</h2>
-      @for (reading of readings(); track reading.id) {
-        <p>
-          <app-status-badge [status]="reading.indice" />
-          {{ service.pollutantName(reading.pollutantId) }} : {{ reading.concentration }}
-          <span class="muted">{{ reading.dateMesure | date: 'dd/MM HH:mm' }}</span>
-        </p>
-      } @empty {
-        <p class="muted">Aucun relevé.</p>
-      }
-    </section>
-    <section class="card">
-      <h2>Sources de pollution</h2>
-      @for (source of sources(); track source.id) {
-        <p>{{ source.nom }} <span class="muted">{{ source.type | label }} · {{ source.typeEmission }}</span></p>
-        @if (source.pollutantIds.length) {
-          <p class="muted">Émet : {{ pollutants(source) }}</p>
-        }
-      } @empty {
-        <p class="muted">Aucune source connue.</p>
       }
     </section>
     <section class="card">
@@ -48,19 +39,28 @@
         <p class="muted">Prévision indisponible.</p>
       }
     </section>
-    <section class="card">
-      <h2>Conseils pour vous</h2>
-      @for (conseil of conseils(); track conseil.pollutantId) {
-        <p>
-          <app-status-badge [status]="conseil.niveau" />
-          @if (conseil.polluantSurveille) { <strong title="Polluant surveillé">★</strong> }
-          {{ conseil.pollutantSymbole }} : {{ conseil.messages.join(' ') || 'aucun conseil particulier.' }}
-        </p>
-      } @empty {
-        <p class="muted">Aucun conseil : créez votre profil santé ou attendez un relevé.</p>
-      }
-    </section>
   </div>
+  @if (service.officiels.all().length) {
+    <section class="card near"><app-official-advice /></section>
+  }
+  <section class="card near">
+    <div class="row spread">
+      <h2>Évolution sur 7 jours</h2>
+      <div class="row" role="group" aria-label="Polluant">
+        @for (reading of latest(); track reading.id) {
+          <button type="button" class="btn btn-small" [class.btn-primary]="reading.pollutantId === polluant()?.id"
+            [attr.aria-pressed]="reading.pollutantId === polluant()?.id" (click)="choix.set(reading.pollutantId)">{{ reading.pollutantSymbole }}</button>
+        }
+      </div>
+    </div>
+    <app-line-chart [points]="points()" [unit]="polluant()?.unite ?? ''" [threshold]="polluant()?.seuilAlerte" thresholdLabel="Seuil d’alerte"
+      [label]="(polluant()?.symbole ?? '') + ' à ' + current.nom" />
+  </section>
+  <section class="card near">
+    <h2>Sources de pollution à moins de 10 km</h2>
+    <app-source-list [sources]="sources()" [etat]="etatRecherche()" />
+    <p class="muted">« Confirmée » : vérifiée par l’administrateur. Les autres viennent d’OpenStreetMap, avec les polluants habituels de ce type de site.</p>
+  </section>
 } @else {
   <p class="empty">Zone introuvable.</p>
 }

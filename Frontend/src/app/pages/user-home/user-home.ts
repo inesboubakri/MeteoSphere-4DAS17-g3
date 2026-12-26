@@ -52,9 +52,10 @@ export class UserHome {
       return { latitude: c.latitude, longitude: c.longitude, label: c.nom, text: forecast ? `${forecast.temperature}°` : '' };
     }),
   );
-  /** Qualité de l'air de la première zone. */
+  /** Qualité de l'air à Tunis, sinon de la première zone. */
   protected readonly airQuality = computed(() => {
-    const zone = this.air.zones.all()[0];
-    return zone ? { zone, reading: this.air.latestReading(zone.id) } : undefined;
+    const zones = this.air.zones.all();
+    const zone = zones.find((z) => z.nom === 'Tunis') ?? zones[0];
+    return zone ? { zone, qualite: this.air.qualite(zone.id) } : undefined;
   });
 }

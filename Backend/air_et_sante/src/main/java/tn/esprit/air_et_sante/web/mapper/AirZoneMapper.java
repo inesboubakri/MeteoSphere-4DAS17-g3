@@ -12,6 +12,8 @@ public interface AirZoneMapper {
     AirZoneDTO toDto(AirZone airZone);
 
     @Mapping(target = "idZone", source = "id")
+    @Mapping(target = "origine", ignore = true)
+    @Mapping(target = "proprietaireId", ignore = true)
     @Mapping(target = "pollutionSources", ignore = true)
     @Mapping(target = "airReadings", ignore = true)
     AirZone toEntity(AirZoneDTO dto);

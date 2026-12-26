@@ -1,6 +1,8 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AirService } from '../../../features/air/services/air.service';
+import { toLabel } from '../../models/table-config';
 import { AuthService } from '../../../core/auth/auth.service';
 import { MenuItem } from '../../../core/navigation/menu.config';
 import { Icon } from '../icon/icon';
@@ -20,7 +22,10 @@ export class Navbar {
   readonly menuToggled = output<void>();
 
   protected readonly auth = inject(AuthService);
+  protected readonly air = inject(AirService);
   private readonly router = inject(Router);
+  protected readonly toLabel = toLabel;
+  protected readonly unread = computed(() => this.air.notifications().filter((n) => !n.lue).length);
 
   protected readonly today = new Date();
   protected readonly panel = signal<Panel | null>(null);
@@ -35,7 +40,10 @@ export class Navbar {
   });
 
   protected toggle(panel: Panel): void {
-    this.panel.update((current) => (current === panel ? null : panel));
+    const closing = this.panel();
+    this.panel.set(closing === panel ? null : panel);
+    // Marquées comme lues à la fermeture, pour voir lesquelles sont nouvelles.
+    if (closing === 'notifications' && this.unread()) this.air.marquerNotificationsLues();
   }
 
   protected go(path: string): void {

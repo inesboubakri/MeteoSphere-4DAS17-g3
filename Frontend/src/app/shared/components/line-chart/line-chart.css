@@ -1,0 +1,16 @@
+:host { display: block; min-width: 0; }
+.box { position: relative; }
+svg { display: block; max-width: 100%; border-radius: var(--radius-small); touch-action: pan-y; }
+svg:focus-visible { outline: 2px solid var(--orange); }
+text { fill: var(--text-soft); font-size: 12px; }
+.grid-line { stroke: var(--border); }
+.threshold { stroke: var(--text-soft); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.line { fill: none; stroke: var(--navy); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+circle { fill: var(--navy); stroke: var(--white); stroke-width: 2; }
+.cross { stroke: var(--text-soft); }
+.tip { position: absolute; top: 0; transform: translateX(-50%); padding: 0.4rem 0.7rem; border-radius: var(--radius-small); background: var(--white); box-shadow: var(--shadow); border: 1px solid var(--border); white-space: nowrap; pointer-events: none; font-size: 0.8rem; }
+.tip strong, .tip span { display: block; }
+.tip span { color: var(--text-soft); }
+.tip.left { transform: translateX(-100%); }
+.tip.right { transform: none; }
+p { margin: 0.4rem 0 0; }

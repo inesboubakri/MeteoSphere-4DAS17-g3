@@ -1,3 +1,4 @@
 <app-modal [heading]="request().title" (closed)="closed.emit()">
-  <app-entity-form [fields]="request().fields" [value]="request().value" (saved)="save($event)" (cancelled)="closed.emit()" />
+  <app-entity-form [fields]="request().fields" [value]="request().value" [errors]="submission.errors()" [saving]="submission.saving()"
+    (saved)="save($event)" (cancelled)="closed.emit()" />
 </app-modal>

@@ -1,202 +1,160 @@
-<app-page-header heading="Analyses et recherches" subtitle="Calculées par le microservice Air & Santé.">
+<app-page-header heading="Analyses et recherches" subtitle="Filtrez, puis choisissez ce que vous voulez voir.">
   <a class="btn" routerLink="..">Retour</a>
 </app-page-header>
-<div class="tabs">
-  @for (item of tabs; track item.key) {
-    <button type="button" class="btn" [class.active]="item.key === tab()" (click)="tab.set(item.key)">{{ item.label }}</button>
+
+<section class="card filters">
+  <div class="period" role="group" aria-label="Période">
+    @for (periode of periodes; track periode.jours) {
+      <button type="button" [attr.aria-pressed]="periode.jours === jours()" (click)="jours.set(periode.jours)">{{ periode.label }}</button>
+    }
+  </div>
+  <label>Polluant
+    <select (change)="pollutantId.set(+$any($event.target).value)">
+      <option value="0" [selected]="!pollutantId()">Le pire de chaque zone</option>
+      @for (p of service.pollutants.all(); track p.id) {
+        <option [value]="p.id" [selected]="p.id === pollutantId()">{{ p.symbole }}</option>
+      }
+    </select>
+  </label>
+  <label>Type de zone
+    <select (change)="type.set($any($event.target).value)">
+      <option value="" [selected]="!type()">Tous</option>
+      @for (o of types; track o.value) { <option [value]="o.value" [selected]="o.value === type()">{{ o.label }}</option> }
+    </select>
+  </label>
+  <label>Zone
+    <input type="search" placeholder="Rechercher…" [value]="nom()" (input)="nom.set($any($event.target).value)" />
+  </label>
+  @if (filtre()) {
+    <button type="button" class="btn" (click)="effacer()">Effacer</button>
   }
+</section>
+
+<div class="row spread bar">
+  <div class="row" role="group" aria-label="Filtrer par niveau">
+    @for (n of niveaux(); track n.value) {
+      <button type="button" class="chip" [attr.aria-pressed]="niveau() === n.value" [disabled]="!n.nombre && niveau() !== n.value"
+        (click)="niveau.set(niveau() === n.value ? undefined : n.value)">
+        <span class="dot" [style.background]="couleurs[n.value]"></span>{{ n.label }} <strong>{{ n.nombre }}</strong>
+      </button>
+    }
+  </div>
+  <div class="row" role="group" aria-label="Boîtes affichées">
+    <span class="muted">Afficher :</span>
+    @for (boite of boites; track boite.cle) {
+      <button type="button" class="chip" [attr.aria-pressed]="visibles().includes(boite.cle)" (click)="basculer(boite.cle)">
+        {{ visibles().includes(boite.cle) ? '✓' : '+' }} {{ boite.label }}
+      </button>
+    }
+  </div>
 </div>
 
-@switch (tab()) {
-  @case ('rapports') {
-    <div class="grid wide">
+@if (resultats().length) {
+  <div class="boxes" [class.loading]="chargement()">
+    @if (visibles().includes('carte')) {
       <section class="card">
-        <h2>Concentration moyenne par zone</h2>
-        <table>
-          <thead><tr><th>Zone</th><th>Polluant</th><th>Moyenne</th></tr></thead>
-          <tbody>
-            @for (row of moyennes(); track row.zoneId + '-' + row.pollutantId) {
-              <tr><td>{{ row.nomZone }}</td><td>{{ row.symbole }}</td><td>{{ row.concentrationMoyenne | number: '1.0-2' }}</td></tr>
-            } @empty {
-              <tr><td colspan="3" class="empty">Aucun relevé.</td></tr>
-            }
-          </tbody>
-        </table>
+        <h2>Carte</h2>
+        <p class="muted">Cliquez sur une zone pour voir son évolution.</p>
+        <app-map [markers]="markers()" [height]="380" (markerClicked)="choisir($event.id)" />
       </section>
+    }
+
+    @if (visibles().includes('classement')) {
       <section class="card">
         <h2>Zones les plus polluées</h2>
-        <form class="search" (ngSubmit)="chercherTop()">
-          <label>Nombre de zones <input type="number" min="1" max="50" name="limite" [(ngModel)]="limite" required #n="ngModel" /></label>
-          <button type="submit" class="btn btn-primary" [disabled]="n.invalid">Afficher</button>
-        </form>
-        <table>
-          <thead><tr><th>Zone</th><th>Dépassements du seuil</th></tr></thead>
-          <tbody>
-            @for (row of top(); track row.zoneId) {
-              <tr><td>{{ row.nomZone }}</td><td>{{ row.nombreDepassements }}</td></tr>
-            } @empty {
-              <tr><td colspan="2" class="empty">Aucun dépassement.</td></tr>
-            }
-          </tbody>
-        </table>
-      </section>
-    </div>
-  }
-
-  @case ('periode') {
-    <section class="card">
-      <h2>Relevés d’une zone et d’un polluant entre deux dates</h2>
-      <form class="search" #f="ngForm" (ngSubmit)="chercherPeriode()">
-        <label>Zone
-          <select name="zone" [(ngModel)]="zoneId" required>
-            @for (zone of service.zones.all(); track zone.id) { <option [ngValue]="zone.id">{{ zone.nom }}</option> }
-          </select>
-        </label>
-        <label>Polluant
-          <select name="polluant" [(ngModel)]="pollutantId" required>
-            @for (p of service.pollutants.all(); track p.id) { <option [ngValue]="p.id">{{ p.symbole }}</option> }
-          </select>
-        </label>
-        <label>Du <input type="date" name="debut" [(ngModel)]="debut" required /></label>
-        <label>Au <input type="date" name="fin" [(ngModel)]="fin" [min]="debut" required /></label>
-        <button type="submit" class="btn btn-primary" [disabled]="f.invalid || fin < debut">Rechercher</button>
-      </form>
-      @if (periode(); as rows) {
-        <ng-container [ngTemplateOutlet]="releves" [ngTemplateOutletContext]="{ $implicit: rows }" />
-      }
-    </section>
-  }
-
-  @case ('indice') {
-    <section class="card">
-      <h2>Relevés d’un indice, page par page</h2>
-      <form class="search" (ngSubmit)="chercherIndice()">
-        <label>Indice
-          <select name="indice" [(ngModel)]="indice">
-            @for (o of indices; track o.value) { <option [ngValue]="o.value">{{ o.label }}</option> }
-          </select>
-        </label>
-        <button type="submit" class="btn btn-primary">Rechercher</button>
-      </form>
-      @if (parIndice(); as page) {
-        <ng-container [ngTemplateOutlet]="releves" [ngTemplateOutletContext]="{ $implicit: page.content }" />
-        <div class="row pager">
-          <span class="muted">{{ page.totalElements }} relevé(s) · page {{ page.number + 1 }} / {{ page.totalPages || 1 }}</span>
-          <button type="button" class="btn btn-small" [disabled]="page.number === 0" (click)="chercherIndice(page.number - 1)">Précédent</button>
-          <button type="button" class="btn btn-small" [disabled]="page.number + 1 >= page.totalPages" (click)="chercherIndice(page.number + 1)">Suivant</button>
-        </div>
-      }
-    </section>
-  }
-
-  @case ('zones') {
-    <section class="card">
-      <h2>Rechercher une zone</h2>
-      <div class="searches">
-        <form class="search" (ngSubmit)="chercherZonesParNom()">
-          <label>Nom <input type="search" name="nom" [(ngModel)]="nomZone" required #n="ngModel" /></label>
-          <button type="submit" class="btn btn-primary" [disabled]="n.invalid">Par nom</button>
-        </form>
-        <form class="search" (ngSubmit)="chercherZonesParType()">
-          <label>Type
-            <select name="type" [(ngModel)]="typeZone">
-              @for (o of typesZone; track o.value) { <option [ngValue]="o.value">{{ o.label }}</option> }
-            </select>
-          </label>
-          <button type="submit" class="btn btn-primary">Par type</button>
-        </form>
-      </div>
-      @for (zone of zones(); track zone.id) {
-        <p>{{ zone.nom }} <span class="muted">{{ zone.type | label }} · {{ zone.latitude }}, {{ zone.longitude }}</span></p>
-      } @empty {
-        @if (zones()) { <p class="empty">Aucune zone.</p> }
-      }
-    </section>
-  }
-
-  @case ('sources') {
-    <div class="grid wide">
-      <section class="card">
-        <h2>Rechercher des sources</h2>
-        <div class="searches">
-          <form class="search" (ngSubmit)="chercherSourcesParType()">
-            <label>Type
-              <select name="type" [(ngModel)]="typeSource">
-                @for (o of typesSource; track o.value) { <option [ngValue]="o.value">{{ o.label }}</option> }
-              </select>
-            </label>
-            <button type="submit" class="btn btn-primary">Par type</button>
-          </form>
-          <form class="search" (ngSubmit)="chercherSourcesParPolluant()">
-            <label>Polluant émis
-              <select name="polluant" [(ngModel)]="polluantSource" required #p="ngModel">
-                @for (item of service.pollutants.all(); track item.id) { <option [ngValue]="item.id">{{ item.symbole }}</option> }
-              </select>
-            </label>
-            <button type="submit" class="btn btn-primary" [disabled]="p.invalid">Par polluant</button>
-          </form>
-        </div>
-        @for (source of sources(); track source.id) {
-          <p>{{ source.nom }} <span class="muted">{{ source.type | label }} · {{ service.zoneName(source.zoneId) }}</span></p>
-        } @empty {
-          @if (sources()) { <p class="empty">Aucune source.</p> }
+        <p class="muted">Moyenne sur la période, en % du seuil d’alerte.</p>
+        <ol>
+          @for (ligne of classement(); track ligne.zone.id) {
+            <li>
+              <button type="button" class="line" [attr.aria-pressed]="ligne === selection()" (click)="choisir(ligne.zone.id)"
+                [title]="(ligne.mesure.moyenne | number: '1.0-1') + ' ' + ligne.mesure.unite + ' pour un seuil de ' + ligne.mesure.seuilAlerte">
+                <span class="name">{{ ligne.zone.nom }} <span class="muted">{{ ligne.mesure.symbole }}</span></span>
+                <span class="value">{{ ligne.part | number: '1.0-0' }} %</span>
+                <span class="track"><span [style.width.%]="(100 * ligne.part) / echelle()" [style.background]="ligne.mesure.indice ? couleurs[ligne.mesure.indice] : null"></span></span>
+              </button>
+            </li>
+          }
+        </ol>
+        @if (resultats().length > classement().length || toutVoir()) {
+          <button type="button" class="btn btn-small" (click)="toutVoir.set(!toutVoir())">
+            {{ toutVoir() ? 'Réduire' : 'Voir les ' + resultats().length + ' zones' }}
+          </button>
         }
       </section>
-      <section class="card">
-        <h2>Rechercher un polluant</h2>
-        <form class="search" (ngSubmit)="chercherPolluants()">
-          <label>Symbole <input type="search" name="symbole" placeholder="PM2.5" [(ngModel)]="symbole" required #s="ngModel" /></label>
-          <button type="submit" class="btn btn-primary" [disabled]="s.invalid">Rechercher</button>
-        </form>
-        @for (p of polluants(); track p.id) {
-          <p>{{ p.symbole }} — {{ p.nom }} <span class="muted">seuil {{ p.seuilAlerte }} {{ p.unite }}</span></p>
-        } @empty {
-          @if (polluants()) { <p class="empty">Aucun polluant.</p> }
+    }
+
+    @if (visibles().includes('evolution') && selection(); as ligne) {
+      <section class="card full">
+        <div class="row spread">
+          <h2>{{ ligne.mesure.symbole }} à {{ ligne.zone.nom }}</h2>
+          <a class="btn btn-small" [routerLink]="['/app/air', ligne.zone.id]">Voir la fiche</a>
+        </div>
+        <div class="figures">
+          <div><strong>{{ ligne.mesure.moyenne | number: '1.0-1' }}</strong><span class="muted">Moyenne ({{ ligne.mesure.unite }})</span></div>
+          <div><strong>{{ ligne.mesure.maximum | number: '1.0-1' }}</strong><span class="muted">Maximum ({{ ligne.mesure.unite }})</span></div>
+          <div><strong>{{ ligne.part | number: '1.0-0' }} %</strong><span class="muted">du seuil d’alerte</span></div>
+          <div><app-status-badge [status]="ligne.mesure.indice" /><span class="muted">Niveau moyen</span></div>
+        </div>
+        <app-line-chart [points]="points()" [unit]="ligne.mesure.unite" [threshold]="ligne.mesure.seuilAlerte" thresholdLabel="Seuil d’alerte"
+          [label]="ligne.mesure.symbole + ' à ' + ligne.zone.nom" />
+        @if (serie().length) {
+          <details>
+            <summary>Voir les {{ serie().length }} valeurs</summary>
+            <div class="scroll">
+              <table>
+                <thead><tr><th>Date</th><th>Concentration</th><th>Niveau</th></tr></thead>
+                <tbody>
+                  @for (r of serie(); track r.id) {
+                    <tr><td>{{ r.dateMesure | date: 'dd/MM/yyyy HH:mm' }}</td><td>{{ r.concentration }} {{ r.pollutantUnite }}</td><td><app-status-badge [status]="r.indice" /></td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </details>
         }
       </section>
-    </div>
-  }
+    }
 
-  @case ('conseils') {
-    <section class="card">
-      <h2>Conseils pour un niveau et un profil</h2>
-      <form class="search" (ngSubmit)="chercherConseils()">
-        <label>Niveau
-          <select name="niveau" [(ngModel)]="niveau">
-            @for (o of indices; track o.value) { <option [ngValue]="o.value">{{ o.label }}</option> }
-          </select>
-        </label>
-        <label>Profil
-          <select name="profil" [(ngModel)]="profil">
-            @for (o of profils; track o.value) { <option [ngValue]="o.value">{{ o.label }}</option> }
-          </select>
-        </label>
-        <button type="submit" class="btn btn-primary">Rechercher</button>
-      </form>
-      @for (conseil of conseils(); track conseil.id) {
-        <p><strong>{{ service.pollutantName(conseil.pollutantId) }}</strong> : {{ conseil.message }}</p>
-      } @empty {
-        @if (conseils()) { <p class="empty">Aucun conseil.</p> }
-      }
-    </section>
-  }
+    @if (visibles().includes('sources')) {
+      <section class="card full">
+        <h2>Sources de pollution confirmées</h2>
+        <app-source-list [sources]="sources()" />
+      </section>
+    }
+
+    @if (visibles().includes('tableau')) {
+      <section class="card full">
+        <h2>Tableau</h2>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Zone</th><th>Polluant</th><th>Moyenne</th><th>Maximum</th><th>% du seuil</th><th>Niveau</th><th>Relevés</th></tr></thead>
+            <tbody>
+              @for (l of resultats(); track l.zone.id) {
+                <tr>
+                  <td><button type="button" class="link" (click)="choisir(l.zone.id)">{{ l.zone.nom }}</button></td>
+                  <td>{{ l.mesure.symbole }}</td>
+                  <td>{{ l.mesure.moyenne | number: '1.0-1' }} {{ l.mesure.unite }}</td>
+                  <td>{{ l.mesure.maximum | number: '1.0-1' }} {{ l.mesure.unite }}</td>
+                  <td>{{ l.part | number: '1.0-0' }} %</td>
+                  <td><app-status-badge [status]="l.mesure.indice" /></td>
+                  <td>{{ l.mesure.nombreReleves }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+
+    @if (!visibles().length) {
+      <p class="card full empty">Choisissez au moins une boîte à afficher.</p>
+    }
+  </div>
+} @else if (echec()) {
+  <div class="card empty">
+    <p>Les mesures n’ont pas pu être chargées.</p>
+    <button type="button" class="btn btn-primary" (click)="reessayer()">Réessayer</button>
+  </div>
+} @else {
+  <p class="card empty">{{ chargement() ? 'Chargement…' : 'Aucune zone ne correspond à ces filtres.' }}</p>
 }
-
-<ng-template #releves let-rows>
-  <table>
-    <thead><tr><th>Date</th><th>Zone</th><th>Polluant</th><th>Concentration</th><th>Indice</th></tr></thead>
-    <tbody>
-      @for (r of $any(rows); track r.id) {
-        <tr>
-          <td>{{ r.dateMesure | date: 'dd/MM/yyyy HH:mm' }}</td>
-          <td>{{ r.zoneNom }}</td>
-          <td>{{ r.pollutantSymbole }}</td>
-          <td>{{ r.concentration }} {{ r.pollutantUnite }}</td>
-          <td><app-status-badge [status]="r.indice" /></td>
-        </tr>
-      } @empty {
-        <tr><td colspan="5" class="empty">Aucun relevé.</td></tr>
-      }
-    </tbody>
-  </table>
-</ng-template>

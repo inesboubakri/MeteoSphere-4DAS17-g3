@@ -1,11 +1,17 @@
 <app-page-header heading="Mon profil santé" />
-<div class="card form">
-  <app-entity-form [fields]="fields" [value]="profile()" (saved)="save($event)" (cancelled)="back()" />
-</div>
+<p class="muted">Ces informations servent seulement à choisir vos conseils et à avancer vos alertes. Vous pouvez les modifier quand vous voulez.</p>
+@if (loaded()) {
+  <div class="card form">
+    <app-entity-form [fields]="fields" [value]="profile()" [errors]="submission.errors()" [saving]="submission.saving()"
+      (saved)="save($event)" (cancelled)="back()" />
+  </div>
+} @else {
+  <p class="muted">Chargement…</p>
+}
 @if (watched(); as table) {
   <section class="card watched">
     <h2>{{ table.title }}</h2>
-    <p class="muted">Ces polluants sont signalés dans vos conseils personnalisés.</p>
+    <p class="muted">Ces polluants sont signalés par une étoile ★ dans la fiche de chaque zone.</p>
     <app-data-table [config]="table" />
   </section>
 }

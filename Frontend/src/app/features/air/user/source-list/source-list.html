@@ -1,0 +1,19 @@
+<ul>
+  @for (source of sources(); track source.cle) {
+    <li>
+      <span class="icon" aria-hidden="true">{{ icones[source.type] }}</span>
+      <span class="text">
+        <strong>{{ source.nom }}</strong>
+        <span class="muted">{{ source.type | label }} · {{ source.lieu }}@if (polluants(source); as list) { · {{ list }} }</span>
+      </span>
+      <span class="badge" [class.ok]="source.confirmee">{{ source.confirmee ? '✓ Confirmée' : 'Non confirmée' }}</span>
+    </li>
+  }
+</ul>
+@switch (etat()) {
+  @case ('en cours') { <p class="muted">Recherche sur la carte…</p> }
+  @case ('erreur') { <p class="muted">La recherche sur la carte est indisponible pour le moment.</p> }
+  @default {
+    @if (!sources().length) { <p class="muted">Aucune source connue.</p> }
+  }
+}

@@ -1,5 +1,9 @@
 package tn.esprit.air_et_sante.service.impl;
 
+import tn.esprit.air_et_sante.exception.ChampInvalideException;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import tn.esprit.air_et_sante.config.UtilisateurCourant;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -24,11 +28,13 @@ import tn.esprit.air_et_sante.web.mapper.PollutionSourceMapper;
 public class PollutionSourceServiceImpl implements IPollutionSourceService {
 
     private static final String ENTITE_SOURCE = "PollutionSource";
+    private static final int DISTANCE_MAX_KM = 50;
 
     private final IPollutionSourceRepository pollutionSourceRepository;
     private final IAirZoneRepository airZoneRepository;
     private final IPollutantRepository pollutantRepository;
     private final PollutionSourceMapper pollutionSourceMapper;
+    private final UtilisateurCourant utilisateurCourant;
 
     @Override
     public PollutionSourceDTO creer(PollutionSourceDTO dto) {
@@ -36,8 +42,10 @@ public class PollutionSourceServiceImpl implements IPollutionSourceService {
             throw new IllegalArgumentException(
                     "Une nouvelle source de pollution ne doit pas avoir d'identifiant");
         }
+        AirZone zone = resoudreZone(dto.getZoneId());
+        controler(null, dto.getNom(), dto.getLatitude(), dto.getLongitude(), zone);
         PollutionSource source = pollutionSourceMapper.toEntity(dto);
-        source.setAirZone(resoudreZone(dto.getZoneId()));
+        source.setAirZone(zone);
         if (dto.getPollutantIds() != null) {
             source.setPollutants(resoudrePolluants(dto.getPollutantIds()));
         }
@@ -55,6 +63,7 @@ public class PollutionSourceServiceImpl implements IPollutionSourceService {
     @Transactional(readOnly = true)
     public List<PollutionSourceDTO> findAll() {
         return pollutionSourceRepository.findAll().stream()
+                .filter(s -> utilisateurCourant.peutVoir(s.getAirZone()))
                 .map(pollutionSourceMapper::toDto)
                 .toList();
     }
@@ -62,12 +71,14 @@ public class PollutionSourceServiceImpl implements IPollutionSourceService {
     @Override
     public PollutionSourceDTO update(Long id, PollutionSourceDTO dto) {
         PollutionSource existante = getSource(id);
+        AirZone zone = resoudreZone(dto.getZoneId());
+        controler(id, dto.getNom(), dto.getLatitude(), dto.getLongitude(), zone);
         existante.setNom(dto.getNom());
         existante.setType(dto.getType());
         existante.setLatitude(dto.getLatitude());
         existante.setLongitude(dto.getLongitude());
         existante.setTypeEmission(dto.getTypeEmission());
-        existante.setAirZone(resoudreZone(dto.getZoneId()));
+        existante.setAirZone(zone);
         if (dto.getPollutantIds() != null) {
             existante.setPollutants(resoudrePolluants(dto.getPollutantIds()));
         }
@@ -89,7 +100,9 @@ public class PollutionSourceServiceImpl implements IPollutionSourceService {
         PollutionSource source = getSource(sourceId);
 
         // PollutionSource porte la clé étrangère air_zone_id_zone : c'est le côté propriétaire
-        source.setAirZone(resoudreZone(zoneId));
+        AirZone zone = resoudreZone(zoneId);
+        controler(sourceId, source.getNom(), source.getLatitude(), source.getLongitude(), zone);
+        source.setAirZone(zone);
         pollutionSourceRepository.save(source);
     }
 
@@ -137,6 +150,23 @@ public class PollutionSourceServiceImpl implements IPollutionSourceService {
     private PollutionSource getSource(Long id) {
         return pollutionSourceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(ENTITE_SOURCE, id));
+    }
+
+    /** Pas de doublon dans la zone, et une source ne peut pas être à l'autre bout du pays. */
+    private void controler(Long id, String nom, Double latitude, Double longitude, AirZone zone) {
+        Map<String, String> erreurs = new LinkedHashMap<>();
+        if (pollutionSourceRepository.findByAirZone_IdZone(zone.getIdZone()).stream()
+                .anyMatch(s -> !s.getIdSource().equals(id) && Textes.pareils(s.getNom(), nom))) {
+            erreurs.put("nom", "Cette zone a déjà une source qui porte ce nom");
+        }
+        double distance = LieuServiceImpl.distanceKm(latitude, longitude, zone.getLatitude(), zone.getLongitude());
+        if (distance > DISTANCE_MAX_KM) {
+            erreurs.put("latitude", "La source est à " + Math.round(distance) + " km de " + zone.getNom()
+                    + " : " + DISTANCE_MAX_KM + " km au maximum");
+        }
+        if (!erreurs.isEmpty()) {
+            throw new ChampInvalideException(erreurs);
+        }
     }
 
     private AirZone resoudreZone(Long zoneId) {

@@ -1,0 +1,9 @@
+<section class="card">
+  <h1>Alertes qualité de l’air</h1>
+  @if (done()) {
+    <p>C’est fait : vous ne recevrez plus d’email pour cette zone.</p>
+  } @else {
+    <p>Ne plus recevoir d’alerte pour cette zone ?</p>
+    <button type="button" class="btn btn-primary" [disabled]="!jeton()" (click)="confirm()">Ne plus m’alerter</button>
+  }
+</section>

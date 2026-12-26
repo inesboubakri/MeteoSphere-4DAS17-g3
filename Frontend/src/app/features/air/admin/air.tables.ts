@@ -1,5 +1,6 @@
 import { FieldConfig, Row, TableConfig, enumOptions, toLabel } from '../../../shared/models/table-config';
-import { IndiceQualiteAir, ProfilSante, SourceReleve, TypeSourcePollution, TypeZone } from '../models/air.models';
+import { REGLES_NOM, REGLES_PHRASE, champsSource, erreurDateMesure, existe, simplifier } from '../air.rules';
+import { HealthAdvice, IndiceQualiteAir, ProfilSante, SituationSante, SourceReleve, StatutConseil, raisons } from '../models/air.models';
 import { AirService } from '../services/air.service';
 import { linkedPollutants } from '../linked-pollutants.table';
 
@@ -35,6 +36,12 @@ export function airTables(service: AirService): TableConfig[] {
     remove: () => service.desaffecterZone(source['id']),
   });
 
+  /** zoneFixe : ajout depuis une zone ; sinon la zone est choisie dans le formulaire. */
+  const sourceFields = (zoneFixe?: Row) => champsSource(() => service.pollutants.all(), (form, row) => {
+    const zoneId = zoneFixe?.['id'] ?? form['zoneId'] ?? row?.['zoneId'];
+    return { zone: service.zones.find(zoneId), autres: service.sources.all().filter((s) => s.zoneId === zoneId && s.id !== row?.['id']) };
+  });
+
   const sources = (zone: Row): TableConfig => ({
     key: 'sources',
     title: 'Sources de pollution',
@@ -45,17 +52,13 @@ export function airTables(service: AirService): TableConfig[] {
       { key: 'typeEmission', label: 'Émission' },
     ],
     rows: () => service.sources.all().filter((s) => s.zoneId === zone['id']),
-    fields: [
-      { key: 'nom', label: 'Nom', type: 'text', required: true },
-      { key: 'type', label: 'Type', type: 'select', required: true, options: enumOptions(TypeSourcePollution) },
-      { key: 'typeEmission', label: 'Type d’émission', type: 'text', required: true },
-      { key: 'latitude', label: 'Latitude', type: 'number', required: true, min: -90, max: 90 },
-      { key: 'longitude', label: 'Longitude', type: 'number', required: true, min: -180, max: 180 },
-    ],
+    fields: sourceFields(zone),
     create: (value) => service.sources.add({ ...value, zoneId: zone['id'] }),
     update: (row, value) => service.sources.update(row['id'], value),
     remove: (row) => service.sources.remove(row['id']),
   });
+
+  const concentrationField: FieldConfig = { key: 'concentration', label: 'Concentration', type: 'number', required: true, min: 0, max: 100000 };
 
   const readings = (zone: Row): TableConfig => ({
     key: 'readings',
@@ -69,43 +72,43 @@ export function airTables(service: AirService): TableConfig[] {
       { key: 'source', label: 'Source' },
       { key: 'dateMesure', label: 'Mesuré le', type: 'datetime' },
     ],
-    rows: () => service.readings.all().filter((r) => r.zoneId === zone['id']),
+    rows: () => service.releves(zone['id']),
     createFields: [
       pollutantField,
-      { key: 'concentration', label: 'Concentration', type: 'number', required: true, min: 0 },
-      { key: 'dateMesure', label: 'Mesuré le', type: 'datetime-local', required: true },
+      concentrationField,
+      { key: 'dateMesure', label: 'Mesuré le', type: 'datetime-local', required: true, check: erreurDateMesure },
       { key: 'source', label: 'Source', type: 'select', required: true, options: enumOptions(SourceReleve) },
-      { key: 'indice', label: 'Indice (vide : calculé par le serveur)', type: 'select', options: enumOptions(IndiceQualiteAir) },
+      { key: 'indice', label: 'Indice', type: 'select', options: enumOptions(IndiceQualiteAir), emptyLabel: 'Calculé par le serveur' },
     ],
     create: (value) => service.readings.add({ ...value, zoneId: zone['id'] }),
     updateLabel: 'Corriger',
     fields: [
-      { key: 'concentration', label: 'Concentration', type: 'number', required: true, min: 0 },
+      concentrationField,
       { key: 'indice', label: 'Indice', type: 'select', required: true, options: enumOptions(IndiceQualiteAir) },
     ],
-    update: (row, value) => service.readings.update(row['id'], value),
+    update: (row, value) => service.readings.update(row['id'], { ...row, ...value }),
     remove: (row) => service.readings.remove(row['id']),
   });
 
-  const advices = (pollutant: Row): TableConfig => ({
-    key: 'advices',
-    title: 'Conseils santé',
-    idKey: 'id',
-    columns: [
-      { key: 'niveau', label: 'Niveau', type: 'badge' },
-      { key: 'profil', label: 'Profil', value: (r) => toLabel(r['profil']) },
-      { key: 'message', label: 'Message' },
-    ],
-    rows: () => service.advices.all().filter((a) => a.pollutantId === pollutant['id']),
-    fields: [
-      { key: 'niveau', label: 'Niveau', type: 'select', required: true, options: enumOptions(IndiceQualiteAir) },
-      { key: 'profil', label: 'Profil', type: 'select', required: true, options: enumOptions(ProfilSante) },
-      { key: 'message', label: 'Message', type: 'textarea', required: true },
-    ],
-    create: (value) => service.advices.add({ ...value, pollutantId: pollutant['id'] }),
-    update: (row, value) => service.advices.update(row['id'], value),
-    remove: (row) => service.advices.remove(row['id']),
-  });
+  const AGE: Partial<FieldConfig> = { type: 'number', min: 0, max: 120, integer: true };
+  const adviceFields: FieldConfig[] = [
+    { key: 'niveau', label: 'Niveau de l’air', type: 'select', required: true, options: enumOptions(IndiceQualiteAir) },
+    { key: 'profil', label: 'Profil', type: 'select', options: enumOptions(ProfilSante), emptyLabel: 'Tout le monde' },
+    { key: 'situation', label: 'Situation', type: 'select', options: enumOptions(SituationSante), emptyLabel: 'Toutes' },
+    { key: 'ageMin', label: 'À partir de (ans)', ...AGE } as FieldConfig,
+    {
+      key: 'ageMax', label: 'Jusqu’à (ans)', ...AGE,
+      check: (age, form) => (form['ageMin'] !== null && age < form['ageMin'] ? 'L’âge maximum doit être supérieur à l’âge minimum.' : null),
+    } as FieldConfig,
+    {
+      key: 'message', label: 'Conseil', type: 'textarea', ...REGLES_PHRASE,
+      check: (message, form, row) => (service.advices.all().some((a) => a.id !== row?.['id'] && a.niveau === form['niveau']
+        && a.profil === form['profil'] && a.situation === form['situation'] && a.pollutantId === (form['pollutantId'] ?? null)
+        && simplifier(a.message) === simplifier(message)) ? 'Ce conseil existe déjà pour ce niveau et ces personnes.' : null),
+    },
+    { key: 'source', label: 'Source du conseil', type: 'text', maxLength: 255 },
+  ];
+  const pourQui = (r: Row) => raisons(r as HealthAdvice, r['pollutantId'] && service.pollutantName(r['pollutantId'])).join(' · ') || 'Tout le monde';
 
   return [
     {
@@ -115,16 +118,15 @@ export function airTables(service: AirService): TableConfig[] {
       columns: [
         { key: 'nom', label: 'Nom' },
         { key: 'type', label: 'Type', value: (r) => toLabel(r['type']) },
-        { key: 'latitude', label: 'Latitude' },
-        { key: 'longitude', label: 'Longitude' },
+        { key: 'origine', label: 'Ajoutée par', value: (r) => (r['origine'] === 'GOUVERNORAT' ? 'Gouvernorat' : toLabel(r['origine'])) },
+        { key: 'indice', label: 'Indice', type: 'badge' },
+        { key: 'dateMesure', label: 'Dernière mesure', type: 'datetime' },
       ],
-      rows: () => service.zones.all(),
-      fields: [
-        { key: 'nom', label: 'Nom', type: 'text', required: true },
-        { key: 'type', label: 'Type', type: 'select', required: true, options: enumOptions(TypeZone) },
-        { key: 'latitude', label: 'Latitude', type: 'number', required: true, min: -90, max: 90 },
-        { key: 'longitude', label: 'Longitude', type: 'number', required: true, min: -180, max: 180 },
-      ],
+      rows: () => service.zones.all().map((z) => {
+        const qualite = service.qualite(z.id);
+        return { ...z, indice: qualite?.indice, dateMesure: qualite?.dateMesure };
+      }),
+      // Les boutons ouvrent la page AdminZoneForm, qui contrôle le lieu et les sources.
       create: (value) => service.zones.add(value),
       update: (row, value) => service.zones.update(row['id'], value),
       remove: (row) => service.zones.remove(row['id']),
@@ -142,6 +144,9 @@ export function airTables(service: AirService): TableConfig[] {
         { key: 'pollutantIds', label: 'Polluants émis', value: (r) => r['pollutantIds'].map((id: number) => service.pollutantName(id)).join(', ') },
       ],
       rows: () => service.sources.all(),
+      fields: [zoneField, ...sourceFields()],
+      create: (value) => service.sources.add(value),
+      update: (row, value) => service.sources.update(row['id'], value),
       remove: (row) => service.sources.remove(row['id']),
       children: (source) => [sourceZone(source), linkedPollutants(service, 'pollution-sources', source, 'Polluants émis')],
     },
@@ -157,16 +162,89 @@ export function airTables(service: AirService): TableConfig[] {
       ],
       rows: () => service.pollutants.all(),
       fields: [
-        { key: 'nom', label: 'Nom', type: 'text', required: true },
-        { key: 'symbole', label: 'Symbole', type: 'text', required: true },
-        { key: 'unite', label: 'Unité', type: 'text', required: true },
-        { key: 'seuilAlerte', label: 'Seuil d’alerte', type: 'number', required: true, min: 0 },
-        { key: 'effetsSante', label: 'Effets sur la santé', type: 'textarea' },
+        {
+          key: 'nom', label: 'Nom', type: 'text', ...REGLES_NOM,
+          check: (nom, _, row) => (existe(service.pollutants.all().filter((p) => p.id !== row?.['id']), nom) ? 'Un polluant porte déjà ce nom.' : null),
+        },
+        {
+          key: 'symbole', label: 'Symbole', type: 'text', required: true, hint: 'Exemples : PM2.5, NO2, O3.',
+          pattern: { regex: /^[A-Za-z][A-Za-z0-9.,-]{0,14}$/, message: 'Une lettre, puis lettres, chiffres, point ou tiret : PM2.5, O3…' },
+          check: (symbole: string, _, row) => (service.pollutants.all()
+            .some((p) => p.id !== row?.['id'] && p.symbole.toLowerCase() === symbole.toLowerCase()) ? `Le polluant ${symbole} existe déjà.` : null),
+        },
+        {
+          key: 'unite', label: 'Unité', type: 'text', required: true, hint: 'µg/m3, mg/m3, ppm ou ppb.',
+          pattern: { regex: /^([µμ]g\/m[3³]|mg\/m[3³]|ppm|ppb)$/, message: 'Unité acceptée : µg/m3, mg/m3, ppm ou ppb.' },
+        },
+        {
+          key: 'seuilAlerte', label: 'Seuil d’alerte', type: 'number', required: true, max: 100000,
+          check: (seuil) => (seuil > 0 ? null : 'Le seuil doit être supérieur à 0.'),
+        },
+        { key: 'effetsSante', label: 'Effets sur la santé', type: 'textarea', ...REGLES_PHRASE, required: false },
       ],
       create: (value) => service.pollutants.add(value),
       update: (row, value) => service.pollutants.update(row['id'], value),
       remove: (row) => service.pollutants.remove(row['id']),
-      children: (pollutant) => [advices(pollutant)],
+    },
+    {
+      key: 'conseils',
+      title: 'Conseils',
+      idKey: 'id',
+      columns: [
+        { key: 'niveau', label: 'Niveau', type: 'badge' },
+        { key: 'pourQui', label: 'Pour qui', value: pourQui },
+        { key: 'message', label: 'Conseil' },
+        { key: 'source', label: 'Source' },
+      ],
+      rows: () => service.advices.all(),
+      fields: [...adviceFields.slice(0, 5), { ...pollutantField, required: false, emptyLabel: 'Tous',
+        get options() {
+          return service.pollutants.all().map((p) => ({ value: p.id, label: p.symbole }));
+        } }, ...adviceFields.slice(5)],
+      create: (value) => service.advices.add(value),
+      update: (row, value) => service.advices.update(row['id'], value),
+      remove: (row) => service.advices.remove(row['id']),
+    },
+    {
+      key: 'conseils-officiels',
+      title: 'Conseils officiels (API)',
+      idKey: 'id',
+      columns: [
+        { key: 'pourQui', label: 'Pour qui', value: (r) => toLabel(r['profil'] ?? r['situation']) },
+        { key: 'texte', label: 'Conseil traduit' },
+        { key: 'texteOriginal', label: 'Texte d’origine' },
+        { key: 'source', label: 'API' },
+        { key: 'statut', label: 'Statut', type: 'badge' },
+      ],
+      rows: () => service.officiels.all(),
+      fields: [
+        { key: 'texte', label: 'Conseil traduit', type: 'textarea', ...REGLES_PHRASE, maxLength: 400 },
+        { key: 'statut', label: 'Statut', type: 'select', required: true, options: enumOptions(StatutConseil), hint: 'Un conseil masqué n’est plus montré.' },
+      ],
+      update: (row, value) => service.officiels.update(row['id'], value),
+      actions: [
+        { label: 'Vérifié', show: (r) => r['statut'] === StatutConseil.A_VERIFIER, run: (r) => service.officiels.update(r['id'], { statut: StatutConseil.VERIFIE }) },
+        { label: 'Rétablir', show: (r) => r['statut'] === StatutConseil.MASQUE, run: (r) => service.officiels.update(r['id'], { statut: StatutConseil.A_VERIFIER }) },
+      ],
+      removeLabel: 'Masquer',
+      removeShow: (r) => r['statut'] !== StatutConseil.MASQUE,
+      remove: (row) => service.officiels.remove(row['id']),
+    },
+    {
+      key: 'alertes',
+      title: 'Emails d’alerte',
+      idKey: 'id',
+      columns: [
+        { key: 'dateCreation', label: 'Date', type: 'datetime' },
+        { key: 'nomZone', label: 'Zone' },
+        { key: 'type', label: 'Message', value: (r) => (r['type'] === 'DEBUT' ? 'Air devenu mauvais' : 'Retour à la normale') },
+        { key: 'email', label: 'Destinataire' },
+        { key: 'statut', label: 'Statut', type: 'badge' },
+        { key: 'tentatives', label: 'Essais' },
+        { key: 'erreur', label: 'Erreur' },
+      ],
+      rows: () => service.alertes(),
+      actions: [{ label: 'Renvoyer', show: (r) => r['statut'] === 'ECHEC', run: (r) => service.renvoyerAlerte(r['id']) }],
     },
     {
       key: 'profiles',

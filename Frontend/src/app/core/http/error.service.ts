@@ -10,6 +10,13 @@ export class ErrorService {
     this.message.set(this.toText(error));
   }
 
+  /** Erreurs de validation (un message par champ), sinon un message général sous la clé ''. */
+  fieldErrors(error: HttpErrorResponse): Record<string, string> {
+    const body = error.error;
+    const parChamp = error.status === 400 && body && typeof body === 'object' && !body.message && !body.path;
+    return parChamp ? body : { '': this.toText(error) };
+  }
+
   clear(): void {
     this.message.set('');
   }

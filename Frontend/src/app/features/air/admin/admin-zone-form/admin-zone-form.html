@@ -1,0 +1,87 @@
+<form class="card stack" (ngSubmit)="save()">
+  <p class="muted">Écrivez le nom d’un vrai lieu ou cliquez sur la carte. Le lieu est vérifié pendant la saisie.</p>
+  <app-map [markers]="markers()" [center]="center()" [zoom]="zone() ? 11 : 6" [height]="340" [clickable]="true" (pointClicked)="placer($event)" />
+  <div class="fields">
+    <div class="name" [class.invalid]="visibles().nom" [class.valid]="touched().has('nom') && !visibles().nom">
+      <label for="z-nom">Nom *</label>
+      <input id="z-nom" name="nom" autocomplete="off" [ngModel]="nom()" (ngModelChange)="renommer($event)" (focus)="toucher('nom')" />
+      @if (suggestions().length) {
+        <ul class="places" aria-label="Lieux proposés">
+          @for (lieu of suggestions(); track $index) {
+            <li><button type="button" (click)="choisir(lieu)">📍 {{ lieu.nom }} <span class="muted">{{ lieu.region }}{{ lieu.region && lieu.pays ? ', ' : '' }}{{ lieu.pays }}</span></button></li>
+          }
+        </ul>
+      }
+      @if (visibles().nom; as message) { <p class="error" role="alert">{{ message }}</p> }
+    </div>
+    <div class="valid">
+      <label for="z-type">Type *</label>
+      <select id="z-type" name="type" [ngModel]="type()" (ngModelChange)="type.set($event)">
+        @for (option of types; track option.value) { <option [ngValue]="option.value">{{ option.label }}</option> }
+      </select>
+    </div>
+    <div [class.invalid]="visibles().latitude" [class.valid]="touched().has('latitude') && !visibles().latitude">
+      <label for="z-lat">Latitude *</label>
+      <input id="z-lat" name="latitude" type="number" step="any" [ngModel]="latitude()" (ngModelChange)="latitude.set($event)" (focus)="toucher('latitude')" />
+      @if (visibles().latitude; as message) { <p class="error" role="alert">{{ message }}</p> }
+    </div>
+    <div [class.invalid]="visibles().longitude" [class.valid]="touched().has('longitude') && !visibles().longitude">
+      <label for="z-lon">Longitude *</label>
+      <input id="z-lon" name="longitude" type="number" step="any" [ngModel]="longitude()" (ngModelChange)="longitude.set($event)" (focus)="toucher('longitude')" />
+      @if (visibles().longitude; as message) { <p class="error" role="alert">{{ message }}</p> }
+    </div>
+  </div>
+  @switch (etatVerification()) {
+    @case ('en cours') { <p class="muted">Vérification du lieu…</p> }
+    @case ('indisponible') { <p class="muted">Le lieu n’a pas pu être vérifié (service de cartes indisponible).</p> }
+    @case ('faite') {
+      @if (lieu() && !visibles().nom && !visibles().latitude) { <p class="ok">✓ Lieu reconnu : {{ lieu() }}</p> }
+    }
+  }
+
+  <div class="row spread">
+    <h2>Sources de pollution de la zone</h2>
+    <div class="row">
+      <button type="button" class="btn btn-small" [disabled]="!positionValide()" (click)="chercherSources()">Chercher à nouveau</button>
+      <button type="button" class="btn btn-small" [disabled]="!positionValide()" (click)="ajouterSource()">+ Ajouter une source</button>
+    </div>
+  </div>
+  @switch (recherche()) {
+    @case ('non') { <p class="muted">Choisissez une position : les sources à moins de 10 km seront cherchées dans OpenStreetMap.</p> }
+    @case ('en cours') { <p class="muted">Recherche en cours…</p> }
+    @case ('erreur') { <p class="muted">Recherche indisponible. Vous pouvez ajouter une source à la main.</p> }
+    @default { <p class="muted">Trouvées dans OpenStreetMap à moins de 10 km. Les polluants sont ceux habituels de ce type de site : vérifiez-les avant de confirmer.</p> }
+  }
+  @for (source of lignes(); track source.cle) {
+    <div class="source" [class.removed]="source.etat === 'supprimee'">
+      <div>
+        <strong>{{ icones[source.type] }} {{ source.nom }}</strong> <span class="state {{ source.etat }}">{{ statut(source) }}</span>
+        <p class="muted">{{ source.type | label }} · {{ distance(source) }} · {{ polluants(source) }}</p>
+      </div>
+      <div class="row">
+        @if (source.etat === 'supprimee') {
+          <button type="button" class="btn btn-small" (click)="retablir(source)">Rétablir</button>
+        } @else {
+          @if (source.etat === 'proposee') {
+            <button type="button" class="btn btn-small btn-primary" (click)="confirmer(source)">Confirmer</button>
+          }
+          <button type="button" class="btn btn-small" (click)="modifier(source)">Modifier</button>
+          <button type="button" class="btn btn-small btn-danger" (click)="supprimer(source)">Supprimer</button>
+        }
+      </div>
+    </div>
+  } @empty {
+    @if (recherche() === 'faite') { <p class="muted">Aucune source trouvée ici.</p> }
+  }
+  @if (lignes().length) {
+    <p class="muted">Rien n’est changé avant « Enregistrer ». Une source « À confirmer » reste une simple proposition.</p>
+  }
+  @if (erreurEnvoi(); as message) { <p class="error" role="alert">{{ message }}</p> }
+  <div class="row actions">
+    <button type="button" class="btn" (click)="finished.emit()">Annuler</button>
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ saving() ? 'Enregistrement…' : 'Enregistrer' }}</button>
+  </div>
+</form>
+@if (formulaire(); as request) {
+  <app-form-modal [request]="request" (closed)="formulaire.set(undefined)" />
+}

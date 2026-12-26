@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/health-advices/externes/{{externeId}}"
+method: PUT
+body:
+  type: json
+  content: |-
+    {{externeDepart}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Statut 200", () => pm.response.to.have.status(200));
+    language: text/javascript
+order: 9000

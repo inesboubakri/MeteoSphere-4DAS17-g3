@@ -1,0 +1,40 @@
+<app-page-header heading="Assistant qualité de l’air" subtitle="Il répond avec les mesures actuelles de la zone choisie.">
+  <a class="btn" routerLink="..">Retour</a>
+</app-page-header>
+<section class="card stack">
+  <label class="zone">Zone
+    <select (change)="choose($any($event.target).value)">
+      @for (zone of service.zones.all(); track zone.id) {
+        <option [value]="zone.id" [selected]="zone.id === current().id">{{ zone.nom }}</option>
+      }
+    </select>
+  </label>
+  <div class="talk" aria-live="polite">
+    @for (message of messages(); track $index) {
+      <div class="bubble" [class.me]="!message.parAssistant">
+        {{ message.texte }}
+        @if (message.parAssistant) {
+          <span class="muted">{{ message.parIa ? 'Texte généré par IA à partir des mesures : il peut contenir des erreurs.' : 'Réponse automatique, sans IA.' }}</span>
+        }
+      </div>
+    } @empty {
+      <div class="row">
+        @for (suggestion of suggestions; track suggestion) {
+          <button type="button" class="btn" (click)="ask(suggestion)">{{ suggestion }}</button>
+        }
+      </div>
+    }
+    @if (waiting()) {
+      <div class="bubble muted">Réponse en cours…</div>
+    }
+  </div>
+  <form class="row" [class.invalid]="erreur()" (ngSubmit)="ask()">
+    <input class="question" name="question" placeholder="Votre question…" aria-label="Votre question" autocomplete="off" [attr.aria-invalid]="erreur() ? true : null" [ngModel]="question()" (ngModelChange)="question.set($event)" />
+    <button type="submit" class="btn btn-primary" [disabled]="waiting()">Envoyer</button>
+  </form>
+  @if (erreur(); as message) { <p class="error" role="alert">{{ message }}</p> }
+  <p class="muted note">
+    Votre question et les conseils liés à votre profil (sans votre nom ni votre email) sont envoyés à Google Gemini : n’écrivez pas d’informations personnelles.
+    L’assistant ne remplace pas un médecin. En cas de difficulté à respirer, appelez le 190.
+  </p>
+</section>

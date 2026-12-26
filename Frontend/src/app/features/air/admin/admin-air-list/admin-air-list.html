@@ -2,4 +2,26 @@
   <a class="btn btn-dark" routerLink="analyses">Analyses et recherches</a>
   <a class="btn btn-dark" routerLink="taches">Tâches planifiées</a>
 </div>
+<div class="grid summary">
+  <section class="card">
+    <h3>Zones les plus polluées</h3>
+    @for (zone of watched(); track zone.zoneId) {
+      <p><app-status-badge [status]="zone.indice" /> {{ zone.nomZone }} <span class="muted">{{ zone.polluant }}</span></p>
+    } @empty {
+      <p class="muted">{{ lastUpdate() ? 'Toutes les zones à jour sont au niveau « Bon ».' : 'Aucune mesure disponible.' }}</p>
+    }
+  </section>
+  <section class="card">
+    <h3>Dernière mesure</h3>
+    <p>{{ lastUpdate() ? (lastUpdate() | date: 'dd/MM à HH:mm') : '—' }}</p>
+    @if (lastUpdate()) {
+      <p class="muted">{{ stale() ? stale() + ' zone(s) avec une donnée ancienne' : 'Toutes les zones mesurées sont à jour.' }}</p>
+    }
+  </section>
+  <section class="card">
+    <h3>Emails d’alerte</h3>
+    <p>{{ sent() }} envoyé(s) · {{ pending() }} en attente · {{ failed() }} en échec</p>
+    <a class="btn btn-small" routerLink="." [queryParams]="{ tab: 'alertes' }">Voir l’historique</a>
+  </section>
+</div>
 <app-admin-list heading="Air & santé" [tables]="tables" />

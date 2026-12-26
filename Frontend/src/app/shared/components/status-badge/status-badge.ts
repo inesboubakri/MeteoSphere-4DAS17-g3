@@ -1,8 +1,8 @@
 import { Component, computed, input } from '@angular/core';
 import { LabelPipe } from '../../pipes/label.pipe';
 
-const GOOD = ['BON', 'VERT', 'SUCCES', 'VALIDE', 'RESOLU', 'RESOLUE', 'TERMINE', 'TERMINEE', 'EN_LIGNE', 'ACCEPTEE'];
-const WARNING = ['MOYEN', 'JAUNE', 'EN_COURS', 'EN_ATTENTE', 'PROPOSEE', 'MOYENNE', 'MODEREE', 'EN_MAINTENANCE'];
+const GOOD = ['BON', 'VERT', 'SUCCES', 'VALIDE', 'RESOLU', 'RESOLUE', 'TERMINE', 'TERMINEE', 'EN_LIGNE', 'ACCEPTEE', 'ENVOYE', 'VERIFIE'];
+const WARNING = ['MOYEN', 'JAUNE', 'EN_COURS', 'EN_ATTENTE', 'PROPOSEE', 'MOYENNE', 'MODEREE', 'EN_MAINTENANCE', 'A_VERIFIER'];
 const BAD = ['MAUVAIS', 'TRES_MAUVAIS', 'DANGEREUX', 'ORANGE', 'ROUGE', 'ECHEC', 'REJETE', 'ANNULE', 'ANNULEE', 'HORS_LIGNE', 'CRITIQUE', 'FORTE'];
 
 @Component({

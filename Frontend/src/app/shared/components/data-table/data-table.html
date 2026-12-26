@@ -53,7 +53,7 @@
                 <button type="button" class="btn btn-small btn-dark" (click)="action.run(row)">{{ action.label }}</button>
               }
             }
-            @if (config().remove) {
+            @if (config().remove && (config().removeShow?.(row) ?? true)) {
               <button type="button" class="btn btn-small btn-danger" (click)="deleting.set(row)">{{ config().removeLabel ?? 'Supprimer' }}</button>
             }
           </td>
@@ -85,7 +85,8 @@
 
 @if (editing() !== undefined) {
   <app-modal [heading]="(editing() ? (config().updateLabel ?? 'Modifier') : (config().createLabel ?? 'Ajouter')) + ' — ' + config().title" (closed)="editing.set(undefined)">
-    <app-entity-form [fields]="formFields()" [value]="editing() ?? undefined" (saved)="save($event)" (cancelled)="editing.set(undefined)" />
+    <app-entity-form [fields]="formFields()" [value]="editing() ?? undefined" [errors]="submission.errors()" [saving]="submission.saving()"
+      (saved)="save($event)" (cancelled)="editing.set(undefined)" />
   </app-modal>
 }
 @if (viewing(); as row) {

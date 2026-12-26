@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/health-advices/externes/{{externeId}}"
+method: PUT
+body:
+  type: json
+  content: |-
+    {}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Statut 400", () => pm.response.to.have.status(400));
+      pm.test("Message sur le champ texte", () => pm.expect(pm.response.json()).to.have.property("texte"));
+      pm.test("Message sur le champ statut", () => pm.expect(pm.response.json()).to.have.property("statut"));
+    language: text/javascript
+order: 6000

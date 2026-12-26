@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/scheduled-tasks/IMPORT_OPEN_METEO"
+method: PUT
+body:
+  type: json
+  content: |-
+    {
+      "intervalle": 1,
+      "unite": "SIECLES",
+      "active": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Statut 400", () => pm.response.to.have.status(400));
+      pm.test("Message sur le champ message", () => pm.expect(pm.response.json()).to.have.property("message"));
+    language: text/javascript
+order: 14000

@@ -56,6 +56,7 @@ export const routes: Routes = [
       { path: 'vigilance', loadChildren: () => import('./features/reports/reports.public.routes').then((m) => m.REPORTS_PUBLIC_ROUTES) },
       { path: 'qualite-air', loadChildren: () => import('./features/air/air.public.routes').then((m) => m.AIR_PUBLIC_ROUTES) },
       { path: 'destinations', loadChildren: () => import('./features/trips/trips.public.routes').then((m) => m.TRIPS_PUBLIC_ROUTES) },
+      { path: 'desabonnement', loadComponent: () => import('./pages/unsubscribe/unsubscribe').then((m) => m.Unsubscribe) },
       { path: '**', component: NotFound },
     ],
   },

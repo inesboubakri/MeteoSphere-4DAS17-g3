@@ -1,5 +1,6 @@
 package tn.esprit.air_et_sante.web.controller;
 
+import tn.esprit.air_et_sante.web.dto.ConseilDuJourDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -95,6 +96,12 @@ public class HealthAdviceController {
             @RequestParam IndiceQualiteAir niveau,
             @RequestParam ProfilSante profil) {
         return ResponseEntity.ok(healthAdviceService.findByNiveauAndProfil(niveau, profil));
+    }
+
+    @Operation(summary = "Conseils du jour dans une zone", description = "Pour le niveau actuel et le profil de l'utilisateur connecté")
+    @GetMapping("/du-jour")
+    public ResponseEntity<ConseilDuJourDTO> conseilDuJour(@RequestParam Long zoneId) {
+        return ResponseEntity.ok(healthAdviceService.conseilDuJour(zoneId));
     }
 
     @Operation(summary = "Conseils adaptés au profil santé d'un utilisateur dans une zone")

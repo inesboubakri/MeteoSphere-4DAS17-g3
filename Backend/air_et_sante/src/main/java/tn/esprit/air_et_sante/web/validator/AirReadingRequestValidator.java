@@ -28,5 +28,8 @@ public class AirReadingRequestValidator implements Validator {
                     "airReading.dateMesure.future",
                     "La date de mesure ne peut pas être dans le futur");
         }
+        if (dto.getDateMesure().isBefore(LocalDateTime.now(ZoneId.systemDefault()).minusYears(1))) {
+            errors.rejectValue("dateMesure", "airReading.dateMesure.ancienne", "La mesure date de plus d'un an");
+        }
     }
 }

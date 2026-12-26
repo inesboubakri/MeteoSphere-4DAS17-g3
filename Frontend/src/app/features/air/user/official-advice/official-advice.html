@@ -1,0 +1,16 @@
+@if (groupes().length) {
+  <h3>Recommandations officielles pour vous</h3>
+  <p class="muted source">Prévention de tous les jours. Si l’air est mauvais, suivez d’abord le conseil du jour.</p>
+  @for (groupe of groupes(); track groupe.raison) {
+    <h4>{{ groupe.raison }}</h4>
+    <ul>
+      @for (conseil of ouvert() ? groupe.conseils : groupe.conseils.slice(0, 3); track conseil.id) {
+        <li>{{ conseil.texte }}</li>
+      }
+    </ul>
+    <p class="muted source">Source : <a [href]="groupe.url" target="_blank" rel="noopener">{{ groupe.source }}, page d’origine en anglais</a>{{ groupe.nonVerifie ? ' · traduction automatique' : '' }}</p>
+  }
+  @if (reste()) {
+    <button type="button" class="btn btn-small" [attr.aria-expanded]="ouvert()" (click)="ouvert.set(!ouvert())">{{ ouvert() ? 'Voir moins' : 'Voir plus' }}</button>
+  }
+}

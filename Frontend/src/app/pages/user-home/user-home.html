@@ -32,9 +32,9 @@
       <a class="card air" routerLink="air">
         <h3>Qualité de l’air</h3>
         <p>{{ quality.zone.nom }}</p>
-        @if (quality.reading; as reading) {
-          <app-status-badge [status]="reading.indice" />
-          <p>{{ air.pollutantName(reading.pollutantId) }} : {{ reading.concentration }}</p>
+        @if (quality.qualite; as qualite) {
+          <app-status-badge [status]="qualite.indice" />
+          <p>{{ qualite.polluant }} : {{ qualite.concentration }} {{ qualite.unite }}</p>
         }
       </a>
     }

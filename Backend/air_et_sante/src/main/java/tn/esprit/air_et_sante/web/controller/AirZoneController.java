@@ -1,5 +1,9 @@
 package tn.esprit.air_et_sante.web.controller;
 
+import feign.FeignException;
+import lombok.extern.slf4j.Slf4j;
+import tn.esprit.air_et_sante.service.IAirReadingService;
+import tn.esprit.air_et_sante.web.dto.MaZoneDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -20,6 +24,7 @@ import tn.esprit.air_et_sante.web.dto.ZoneVentDTO;
 @RestController
 @RequestMapping("/air-zones")
 @RequiredArgsConstructor
+@Slf4j
 public class AirZoneController {
 
     private static final String ID_DESC = "Identifiant de la zone";
@@ -27,6 +32,7 @@ public class AirZoneController {
     private static final String INVALID = "Données invalides";
 
     private final IAirZoneService airZoneService;
+    private final IAirReadingService airReadingService;
 
     @Operation(summary = "Lister les zones")
     @ApiResponse(responseCode = "200", description = "Liste des zones")
@@ -49,8 +55,34 @@ public class AirZoneController {
     @PreAuthorize("hasRole('admin')")
     @PostMapping
     public ResponseEntity<AirZoneDTO> creer(@Valid @RequestBody AirZoneDTO dto) {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(airZoneService.creer(dto));
+        AirZoneDTO zone = airZoneService.creer(dto);
+        premieresMesures(zone);
+        return ResponseEntity.status(HttpStatus.CREATED).body(zone);
+    }
+
+    @Operation(summary = "Ajouter un endroit à mes zones", description = "Dix zones personnelles au maximum")
+    @ApiResponse(responseCode = "201", description = "Zone ajoutée, visible seulement par son propriétaire")
+    @PostMapping("/mes-zones")
+    public ResponseEntity<AirZoneDTO> ajouterAMesZones(@Valid @RequestBody MaZoneDTO dto) {
+        AirZoneDTO zone = airZoneService.ajouterAMesZones(dto);
+        premieresMesures(zone);
+        return ResponseEntity.status(HttpStatus.CREATED).body(zone);
+    }
+
+    @Operation(summary = "Retirer une de mes zones")
+    @DeleteMapping("/mes-zones/{id}")
+    public ResponseEntity<Void> retirerDeMesZones(@PathVariable Long id) {
+        airZoneService.retirerDeMesZones(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    /** La zone a des mesures tout de suite ; si Open-Meteo ne répond pas, la mise à jour horaire s'en chargera. */
+    private void premieresMesures(AirZoneDTO zone) {
+        try {
+            airReadingService.importerOpenMeteo(zone.getId());
+        } catch (FeignException e) {
+            log.warn("Premieres mesures indisponibles pour la zone {} : {}", zone.getId(), e.getMessage());
+        }
     }
 
     @Operation(summary = "Modifier une zone")

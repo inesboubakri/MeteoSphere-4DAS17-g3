@@ -1,1 +1,12 @@
-<app-admin-form [tables]="tables" />
+@if (isZone()) {
+  <app-page-header [heading]="id() ? 'Modifier — Zones' : 'Ajouter — Zones'" />
+  @if (!id() || (zone() && ready())) {
+    <app-admin-zone-form [zone]="zone()" (finished)="back()" />
+  } @else if (!ready()) {
+    <p class="empty">Chargement…</p>
+  } @else {
+    <p class="empty">Zone introuvable.</p>
+  }
+} @else {
+  <app-admin-form [tables]="tables" />
+}

@@ -5,6 +5,6 @@ scripts:
   - type: afterResponse
     code: |-
       pm.test("Statut 200", () => pm.response.to.have.status(200));
-      pm.test("Deux relevés", () => { const r = pm.response.json(); pm.expect(r).to.have.lengthOf(2); });
+      pm.test("Au moins deux relevés", () => { const r = pm.response.json(); pm.expect(r.length).to.be.at.least(2); });
     language: text/javascript
 order: 10000

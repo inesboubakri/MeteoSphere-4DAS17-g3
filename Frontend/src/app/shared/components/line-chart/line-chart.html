@@ -1,0 +1,40 @@
+<div #box class="box">
+  @if (points().length) {
+    <svg [attr.width]="width()" [attr.height]="height" tabindex="0" role="img" [attr.aria-label]="label() + ', flèches gauche et droite pour lire les valeurs'"
+      (pointermove)="follow($event)" (pointerdown)="follow($event)" (pointerleave)="active.set(undefined)" (blur)="active.set(undefined)"
+      (focus)="active.set(points().length - 1)" (keydown.arrowleft)="move($event, -1)" (keydown.arrowright)="move($event, 1)">
+      @for (tick of ticks(); track tick) {
+        <line class="grid-line" [attr.x1]="margin.left" [attr.x2]="width() - margin.right" [attr.y1]="y(tick)" [attr.y2]="y(tick)" />
+        <text [attr.x]="margin.left - 8" [attr.y]="y(tick) + 4" text-anchor="end">{{ tick | number: '1.0-2' }}</text>
+      }
+      @for (point of dates(); track $index; let first = $first, last = $last) {
+        <text [attr.x]="point.x" [attr.y]="height - 8" [attr.text-anchor]="coords().length === 1 ? 'middle' : first ? 'start' : last ? 'end' : 'middle'">{{ point.date | date: 'dd/MM HH:mm' }}</text>
+      }
+      @if (showThreshold()) {
+        <line class="threshold" [attr.x1]="margin.left" [attr.x2]="width() - margin.right" [attr.y1]="y(threshold()!)" [attr.y2]="y(threshold()!)" />
+        <text [attr.x]="width() - margin.right" [attr.y]="y(threshold()!) - 6" text-anchor="end">{{ thresholdLabel() }} : {{ threshold() }}</text>
+      }
+      <path class="line" [attr.d]="path()" />
+      @for (point of coords(); track $index) {
+        @if (coords().length <= 40 || $last) {
+          <circle [attr.cx]="point.x" [attr.cy]="point.y" r="4" />
+        }
+      }
+      @if (current(); as point) {
+        <line class="cross" [attr.x1]="point.x" [attr.x2]="point.x" [attr.y1]="margin.top" [attr.y2]="height - margin.bottom" />
+        <circle class="big" [attr.cx]="point.x" [attr.cy]="point.y" r="6" />
+      }
+    </svg>
+    @if (current(); as point) {
+      <div class="tip" [style.left.px]="point.x" [class.left]="point.x > width() - 130" [class.right]="point.x < 130">
+        <strong>{{ point.value | number: '1.0-2' }} {{ unit() }}</strong>
+        <span>{{ point.date | date: 'dd/MM à HH:mm' }}</span>
+      </div>
+    }
+    @if (threshold() && !showThreshold()) {
+      <p class="muted">{{ thresholdLabel() }} : {{ threshold() | number: '1.0-2' }} {{ unit() }}, bien au-dessus de ces valeurs.</p>
+    }
+  } @else {
+    <p class="empty">Aucune mesure sur cette période.</p>
+  }
+</div>

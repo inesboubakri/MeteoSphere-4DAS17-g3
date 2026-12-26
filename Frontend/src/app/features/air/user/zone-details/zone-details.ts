@@ -1,18 +1,24 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, filter, of, switchMap } from 'rxjs';
+import { catchError, filter, of, startWith, switchMap } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { LineChart } from '../../../../shared/components/line-chart/line-chart';
+import { MapMarker, MapView } from '../../../../shared/components/map/map';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
 import { LabelPipe } from '../../../../shared/pipes/label.pipe';
-import { PollutionSource } from '../../models/air.models';
+import { AirReading, COULEURS_INDICE, sourceMarker } from '../../models/air.models';
 import { AirService } from '../../services/air.service';
+import { AlertToggle } from '../alert-toggle/alert-toggle';
+import { SourceList } from '../source-list/source-list';
+import { DailyAdvice } from '../daily-advice/daily-advice';
+import { OfficialAdvice } from '../official-advice/official-advice';
 
 @Component({
   selector: 'app-zone-details',
-  imports: [DatePipe, LabelPipe, PageHeader, RouterLink, StatusBadge],
+  imports: [AlertToggle, DailyAdvice, DatePipe, LabelPipe, LineChart, MapView, OfficialAdvice, PageHeader, RouterLink, SourceList, StatusBadge],
   templateUrl: './zone-details.html',
   styleUrl: './zone-details.css',
 })
@@ -23,20 +29,56 @@ export class ZoneDetails {
   private readonly zoneId = toObservable(this.id).pipe(filter((id) => id !== undefined));
   protected readonly vent = toSignal(this.zoneId.pipe(switchMap((id) => this.service.vent(id).pipe(catchError(() => of(undefined))))));
   protected readonly latest = toSignal(this.zoneId.pipe(switchMap((id) => this.service.derniersReleves(id).pipe(catchError(() => of([]))))));
-  /** Un visiteur n'a pas de profil santé : pas de conseils personnalisés. */
-  protected readonly conseils = toSignal(
-    this.zoneId.pipe(switchMap((id) => (this.auth.isLoggedIn() ? this.service.conseils(id).pipe(catchError(() => of([]))) : of([])))),
-  );
   protected readonly zone = computed(() => this.service.zones.find(this.id()));
-  /** Du plus récent au plus ancien. */
-  protected readonly readings = computed(() =>
-    this.service.readings.all()
-      .filter((r) => r.zoneId === this.zone()?.id)
-      .sort((a, b) => b.dateMesure.localeCompare(a.dateMesure)),
+  /** Polluant de la courbe : celui choisi, sinon le plus proche de son seuil. */
+  protected readonly choix = signal<number | undefined>(undefined);
+  protected readonly polluant = computed(() => {
+    const part = (r: AirReading) => r.concentration / (this.service.pollutants.find(r.pollutantId)?.seuilAlerte ?? Infinity);
+    const pire = [...(this.latest() ?? [])].sort((a, b) => part(b) - part(a))[0];
+    return this.service.pollutants.find(this.choix() ?? pire?.pollutantId);
+  });
+  protected readonly points = computed(() => {
+    const zone = this.zone();
+    const depuis = Date.now() - 7 * 86_400_000;
+    return zone
+      ? this.service.releves(zone.id)
+        .filter((r) => r.pollutantId === this.polluant()?.id && new Date(r.dateMesure).getTime() >= depuis)
+        .map((r) => ({ date: r.dateMesure, value: r.concentration }))
+        .reverse()
+      : [];
+  });
+  /** Polluants que l'utilisateur a choisi de surveiller dans son profil. */
+  protected readonly surveilles = computed(
+    () => this.service.profiles.all().find((p) => p.userId === this.auth.userId())?.pollutantIds ?? [],
   );
-  protected readonly sources = computed(() => this.service.sources.all().filter((s) => s.zoneId === this.zone()?.id));
 
-  protected pollutants(source: PollutionSource): string {
-    return source.pollutantIds.map((id) => this.service.pollutantName(id)).join(', ');
-  }
+  protected readonly conseilDuJour = toSignal(
+    this.zoneId.pipe(switchMap((id) => this.service.conseilDuJour(Number(id)).pipe(catchError(() => of(undefined))))),
+  );
+  /** null pendant la recherche, undefined si elle a échoué. */
+  private readonly trouvees = toSignal(
+    toObservable(this.zone).pipe(
+      switchMap((zone) => zone
+        ? this.service.sourcesProches(zone.latitude, zone.longitude).pipe(catchError(() => of(undefined)), startWith(null))
+        : of(null)),
+    ),
+    { initialValue: null },
+  );
+  protected readonly etatRecherche = computed(() => {
+    const trouvees = this.trouvees();
+    return trouvees ? 'faite' : trouvees === null ? 'en cours' : 'erreur';
+  });
+  protected readonly sources = computed(() => {
+    const zone = this.zone();
+    return zone ? this.service.sourcesAutour(zone.latitude, zone.longitude, this.trouvees() ?? [], zone.id) : [];
+  });
+  protected readonly markers = computed<MapMarker[]>(() => {
+    const zone = this.zone();
+    if (!zone) return [];
+    const indice = this.service.qualite(zone.id)?.indice;
+    return [
+      ...this.sources().map(sourceMarker),
+      { latitude: zone.latitude, longitude: zone.longitude, label: zone.nom, color: indice ? COULEURS_INDICE[indice] : 'var(--text-soft)' },
+    ];
+  });
 }

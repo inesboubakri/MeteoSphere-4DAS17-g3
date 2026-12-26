@@ -1,46 +1,64 @@
 <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
   @for (field of fields(); track field.key) {
-    <div class="field">
+    <div class="field" [class.invalid]="errorFor(field)" [class.valid]="isValid(field)" (focusin)="touch(field.key)">
       @if (field.type === 'checkbox') {
         <label class="check"><input type="checkbox" [formControlName]="field.key" /> {{ field.label }}</label>
+      } @else if (field.type === 'checklist') {
+        <fieldset>
+          <legend>{{ field.label }}</legend>
+          @for (option of field.options; track option.value) {
+            <label class="check">
+              <input type="checkbox" [checked]="form.get(field.key)!.value.includes(option.value)" (change)="toggle(field.key, option.value, $any($event.target).checked)" />
+              {{ option.label }}
+            </label>
+          }
+        </fieldset>
       } @else {
         <label [for]="'f-' + field.key">{{ field.label }}@if (field.required) { * }</label>
         @switch (field.type) {
           @case ('select') {
-            <select [id]="'f-' + field.key" [formControlName]="field.key">
-              <option [ngValue]="null">— Choisir —</option>
+            <select [id]="'f-' + field.key" [attr.aria-invalid]="errorFor(field) ? true : null" [attr.aria-describedby]="errorFor(field) ? 'e-' + field.key : null" [formControlName]="field.key">
+              <option [ngValue]="null">{{ field.emptyLabel ?? '— Choisir —' }}</option>
               @for (option of field.options; track option.value) {
                 <option [ngValue]="option.value">{{ option.label }}</option>
               }
             </select>
           }
           @case ('textarea') {
-            <textarea [id]="'f-' + field.key" [formControlName]="field.key" rows="3"></textarea>
+            <textarea [id]="'f-' + field.key" [attr.aria-invalid]="errorFor(field) ? true : null" [attr.aria-describedby]="errorFor(field) ? 'e-' + field.key : null" [formControlName]="field.key" rows="3"></textarea>
           }
           @case ('number') {
-            <input [id]="'f-' + field.key" type="number" step="any" [formControlName]="field.key" />
+            <input [id]="'f-' + field.key" [attr.aria-invalid]="errorFor(field) ? true : null" [attr.aria-describedby]="errorFor(field) ? 'e-' + field.key : null" type="number" step="any" [formControlName]="field.key" />
           }
           @case ('date') {
-            <input [id]="'f-' + field.key" type="date" [formControlName]="field.key" />
+            <input [id]="'f-' + field.key" [attr.aria-invalid]="errorFor(field) ? true : null" [attr.aria-describedby]="errorFor(field) ? 'e-' + field.key : null" type="date" [formControlName]="field.key" />
           }
           @case ('datetime-local') {
-            <input [id]="'f-' + field.key" type="datetime-local" [formControlName]="field.key" />
+            <input [id]="'f-' + field.key" [attr.aria-invalid]="errorFor(field) ? true : null" [attr.aria-describedby]="errorFor(field) ? 'e-' + field.key : null" type="datetime-local" [formControlName]="field.key" />
           }
           @case ('time') {
-            <input [id]="'f-' + field.key" type="time" [formControlName]="field.key" />
+            <input [id]="'f-' + field.key" [attr.aria-invalid]="errorFor(field) ? true : null" [attr.aria-describedby]="errorFor(field) ? 'e-' + field.key : null" type="time" [formControlName]="field.key" />
           }
           @default {
-            <input [id]="'f-' + field.key" type="text" [formControlName]="field.key" />
+            <input [id]="'f-' + field.key" [attr.aria-invalid]="errorFor(field) ? true : null" [attr.aria-describedby]="errorFor(field) ? 'e-' + field.key : null" type="text" [formControlName]="field.key" />
           }
         }
       }
       @if (errorFor(field); as message) {
-        <p class="error">{{ message }}</p>
+        <p class="error" [id]="'e-' + field.key" role="alert">{{ message }}</p>
+      } @else if (field.hint) {
+        <p class="muted hint">{{ field.hint }}</p>
+      }
+      @if (field.type === 'textarea' && field.maxLength) {
+        <p class="muted hint">{{ form.get(field.key)?.value?.length ?? 0 }} / {{ field.maxLength }}</p>
       }
     </div>
   }
+  @if (otherErrors(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
   <div class="row actions">
     <button type="button" class="btn" (click)="cancelled.emit()">Annuler</button>
-    <button type="submit" class="btn btn-primary">Enregistrer</button>
+    <button type="submit" class="btn btn-primary" [disabled]="saving()">{{ saving() ? 'Enregistrement…' : 'Enregistrer' }}</button>
   </div>
 </form>

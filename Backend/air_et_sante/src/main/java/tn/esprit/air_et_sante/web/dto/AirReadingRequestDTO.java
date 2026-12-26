@@ -1,5 +1,6 @@
 package tn.esprit.air_et_sante.web.dto;
 
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AllArgsConstructor;
@@ -27,6 +28,7 @@ public class AirReadingRequestDTO {
 
     @NotNull(message = "La concentration est obligatoire")
     @PositiveOrZero(message = "La concentration doit être positive ou nulle")
+    @DecimalMax(value = "100000", message = "100 000 au maximum")
     private Double concentration;
 
     @NotNull(message = "La date de mesure est obligatoire")
