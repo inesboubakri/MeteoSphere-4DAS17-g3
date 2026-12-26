@@ -1,0 +1,55 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: meteosphere_signalements
+    ports: ["3306:3306"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-proot"]
+      interval: 10s
+      retries: 15
+  rabbitmq:
+    image: rabbitmq:4-management
+    ports: ["5672:5672", "15672:15672"]
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.1
+    command: start-dev --http-port=8180
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HOSTNAME_STRICT: "false"
+    ports: ["8180:8180"]
+  eureka:
+    build: ./Backend/eureka
+    image: sindaaouay/eureka:1.0
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx256m
+    ports: ["8761:8761"]
+  signalements:
+    build: ./Backend/Signalements_vigilance
+    image: sindaaouay/signalements:1.0
+    restart: on-failure
+    depends_on:
+      mysql: {condition: service_healthy}
+      rabbitmq: {condition: service_started}
+      eureka: {condition: service_started}
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx256m
+      DB_URL: jdbc:mysql://mysql:3306/meteosphere_signalements?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_PASSWORD: root
+      EUREKA_URL: http://eureka:8761/eureka
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/MeteoSphere
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8180/realms/MeteoSphere/protocol/openid-connect/certs
+    ports: ["8085:8085"]
+  gateway:
+    build: ./Backend/Gateway
+    image: sindaaouay/gateway:1.0
+    depends_on: [eureka]
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx256m
+      EUREKA_URL: http://eureka:8761/eureka/
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: http://localhost:8180/realms/MeteoSphere
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8180/realms/MeteoSphere/protocol/openid-connect/certs
+    ports: ["8090:8090"]
