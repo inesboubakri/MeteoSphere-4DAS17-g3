@@ -47,7 +47,6 @@ export interface Volunteer {
   competences: string;
   vehicule: boolean;
   disponible: boolean;
-  /** TODO : absent du diagramme, nécessaire pour « valider un volontaire ». */
   valide: boolean;
 }
 
@@ -58,4 +57,6 @@ export interface Mission {
   statut: StatutMission;
   dateAffectation: string;
   dateFin: string | null;
+  /** Ce que le volontaire doit savoir pour aider, sans l’identité du demandeur. */
+  demande: Pick<HelpRequest, 'typeAide' | 'urgence' | 'zoneId' | 'latitude' | 'longitude'>;
 }

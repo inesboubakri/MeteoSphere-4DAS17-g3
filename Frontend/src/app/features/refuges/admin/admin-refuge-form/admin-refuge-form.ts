@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { AdminForm } from '../../../../shared/components/admin-form/admin-form';
 import { RefugesService } from '../../services/refuges.service';
 import { refugesTables } from '../refuges.tables';
@@ -10,5 +10,7 @@ import { refugesTables } from '../refuges.tables';
   styleUrl: './admin-refuge-form.css',
 })
 export class AdminRefugeForm {
-  protected readonly tables = refugesTables(inject(RefugesService));
+  private readonly service = inject(RefugesService);
+  // Recalculé quand les données arrivent, sinon les listes déroulantes restent vides après un rafraîchissement.
+  protected readonly tables = computed(() => refugesTables(this.service));
 }

@@ -1,5 +1,6 @@
 import { Row, TableConfig, enumOptions, toLabel } from '../../../shared/models/table-config';
 import { CategorieStock, StatutAide, StatutMission } from '../models/refuge.models';
+import { ZONE_FIELD } from '../refuges.fields';
 import { RefugesService } from '../services/refuges.service';
 
 export function refugesTables(service: RefugesService): TableConfig[] {
@@ -51,7 +52,7 @@ export function refugesTables(service: RefugesService): TableConfig[] {
               .map((r) => ({ value: r.idRequest, label: service.requestLabel(r.idRequest) })) },
     ],
     create: (value) =>
-      service.addMission(value['idRequest'] ?? parent['idRequest'], value['idVolunteer'] ?? parent['idVolunteer']),
+      service.missions.add({ idRequest: parent['idRequest'], idVolunteer: parent['idVolunteer'], ...value }),
     actions: [
       {
         label: 'Annuler',
@@ -77,7 +78,7 @@ export function refugesTables(service: RefugesService): TableConfig[] {
       rows: () => service.shelters.all(),
       fields: [
         { key: 'nom', label: 'Nom', type: 'text', required: true },
-        { key: 'zoneId', label: 'Zone', type: 'text', required: true },
+        ZONE_FIELD,
         { key: 'latitude', label: 'Latitude', type: 'number', required: true, min: -90, max: 90 },
         { key: 'longitude', label: 'Longitude', type: 'number', required: true, min: -180, max: 180 },
         { key: 'capacite', label: 'Capacité', type: 'number', required: true, min: 0 },
@@ -86,7 +87,7 @@ export function refugesTables(service: RefugesService): TableConfig[] {
       ],
       create: (value) => service.shelters.add(value),
       update: (row, value) => service.shelters.update(row['idShelter'], value),
-      remove: (row) => service.removeShelter(row['idShelter']),
+      remove: (row) => service.shelters.remove(row['idShelter']),
       children: (shelter) => [supplies(shelter)],
     },
     {
@@ -106,7 +107,7 @@ export function refugesTables(service: RefugesService): TableConfig[] {
       updateLabel: 'Affecter un abri',
       fields: [
         { key: 'idShelter', label: 'Abri ouvert', type: 'select', required: true,
-          options: service.shelters.all().filter((s) => s.ouvert).map((s) => ({ value: s.idShelter, label: s.nom })) },
+          options: service.shelters.all().filter((s) => s.ouvert && s.placesLibres > 0).map((s) => ({ value: s.idShelter, label: s.nom })) },
       ],
       update: (row, value) => service.requests.update(row['idRequest'], { ...value, statut: StatutAide.AFFECTEE }),
       actions: [
@@ -116,7 +117,7 @@ export function refugesTables(service: RefugesService): TableConfig[] {
           run: (r) => service.requests.update(r['idRequest'], { statut: StatutAide.RESOLUE }),
         },
       ],
-      remove: (row) => service.removeRequest(row['idRequest']),
+      remove: (row) => service.requests.remove(row['idRequest']),
       children: (request) => [missions(request, 'request')],
     },
     {
@@ -133,7 +134,7 @@ export function refugesTables(service: RefugesService): TableConfig[] {
       ],
       rows: () => service.volunteers.all(),
       fields: [
-        { key: 'zoneId', label: 'Zone', type: 'text', required: true },
+        ZONE_FIELD,
         { key: 'competences', label: 'Compétences', type: 'text', required: true },
         { key: 'vehicule', label: 'Possède un véhicule', type: 'checkbox' },
         { key: 'disponible', label: 'Disponible', type: 'checkbox' },
@@ -142,7 +143,7 @@ export function refugesTables(service: RefugesService): TableConfig[] {
       actions: [
         { label: 'Valider', show: (r) => !r['valide'], run: (r) => service.volunteers.update(r['idVolunteer'], { valide: true }) },
       ],
-      remove: (row) => service.removeVolunteer(row['idVolunteer']),
+      remove: (row) => service.volunteers.remove(row['idVolunteer']),
       children: (volunteer) => [missions(volunteer, 'volunteer')],
     },
   ];

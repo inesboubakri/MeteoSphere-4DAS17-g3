@@ -9,6 +9,7 @@ import { StatusBadge } from '../../../../shared/components/status-badge/status-b
 import { FormRequest } from '../../../../shared/models/table-config';
 import { LabelPipe } from '../../../../shared/pipes/label.pipe';
 import { StatutAide, StatutMission } from '../../models/refuge.models';
+import { ZONE_FIELD } from '../../refuges.fields';
 import { RefugesService } from '../../services/refuges.service';
 
 /** Mes demandes, mon inscription de volontaire et mes missions. */
@@ -43,7 +44,7 @@ export class RequestList {
     this.form.set({
       title: me ? 'Mon profil volontaire' : 'Devenir volontaire',
       fields: [
-        { key: 'zoneId', label: 'Zone', type: 'text', required: true },
+        ZONE_FIELD,
         { key: 'competences', label: 'Compétences', type: 'text', required: true },
         { key: 'vehicule', label: 'J’ai un véhicule', type: 'checkbox' },
         { key: 'disponible', label: 'Je suis disponible', type: 'checkbox' },
@@ -52,13 +53,13 @@ export class RequestList {
       save: (value) =>
         me
           ? this.service.volunteers.update(me.idVolunteer, value)
-          : this.service.volunteers.add({ ...value, userId: this.auth.userId(), valide: false }),
+          : this.service.volunteers.add(value),
     });
   }
 
   protected withdraw(): void {
     const me = this.volunteer();
-    if (me) this.service.removeVolunteer(me.idVolunteer);
+    if (me) this.service.volunteers.remove(me.idVolunteer);
     this.withdrawing.set(false);
   }
 
@@ -67,6 +68,6 @@ export class RequestList {
   }
 
   protected finish(idMission: number): void {
-    this.service.missions.update(idMission, { statut: StatutMission.TERMINEE, dateFin: new Date().toISOString().slice(0, 16) });
+    this.service.missions.update(idMission, { statut: StatutMission.TERMINEE });
   }
 }

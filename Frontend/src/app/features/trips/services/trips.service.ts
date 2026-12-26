@@ -4,6 +4,7 @@ import { Observable, concat, forkJoin, map, of, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { API_URL } from '../../../core/http/api';
 import { ApiCollection } from '../../../shared/data/api-collection';
+import { Shelter } from '../../refuges/models/refuge.models';
 import {
   Activity, Destination, DestinationClimate, PackingItem, Trip, TripActivity, TripEvaluation, TripStop,
 } from '../models/trip.models';
@@ -102,6 +103,11 @@ export class TripsService {
   /** Compare le voyage aux prévisions (appel synchrone Voyages → Prévisions côté backend). */
   evaluate(idTrip: string): Observable<TripEvaluation> {
     return this.http.post<TripEvaluation>(`${API_URL}/trips/${idTrip}/evaluate-weather`, null).pipe(tap(this.changed));
+  }
+
+  /** Abris ouverts près des étapes (appel synchrone Voyages → Refuges côté backend). */
+  nearbyShelters(idTrip: string): Observable<Shelter[]> {
+    return this.http.get<Shelter[]>(`${API_URL}/trips/${idTrip}/nearby-shelters`);
   }
 
   /** Ajoute à la valise les objets utiles selon la météo et la destination. */

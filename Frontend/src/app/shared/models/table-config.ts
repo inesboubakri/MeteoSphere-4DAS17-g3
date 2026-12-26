@@ -86,6 +86,8 @@ const ACCENTS: Record<string, string> = {
   envoye: 'envoyé', echec: 'échec', annule: 'annulé', verifier: 'vérifier', verifie: 'vérifié', masque: 'masqué', a: 'à',
   planifie: 'planifié', planifiee: 'planifiée', confirmee: 'confirmée', annulee: 'annulée', remplacee: 'remplacée',
   termine: 'terminé', interieur: 'intérieur', exterieur: 'extérieur', vetements: 'vêtements', sante: 'santé', desert: 'désert',
+  affectee: 'affectée', resolue: 'résolue', terminee: 'terminée', hebergement: 'hébergement',
+  evacuation: 'évacuation', proposee: 'proposée', acceptee: 'acceptée', medicament: 'médicament',
 };
 
 /** EN_ATTENTE devient « En attente ». */

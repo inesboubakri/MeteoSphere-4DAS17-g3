@@ -4,7 +4,6 @@ import { AuthService } from '../../../../core/auth/auth.service';
 import { EntityForm } from '../../../../shared/components/entity-form/entity-form';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { Row } from '../../../../shared/models/table-config';
-import { StatutAide } from '../../models/refuge.models';
 import { REQUEST_FIELDS } from '../../refuges.fields';
 import { RefugesService } from '../../services/refuges.service';
 
@@ -31,10 +30,7 @@ export class RequestForm {
     if (current) {
       this.service.requests.update(current.idRequest, value);
     } else {
-      this.service.requests.add({
-        ...value, userId: this.auth.userId(), idShelter: null, statut: StatutAide.EN_ATTENTE,
-        dateCreation: new Date().toISOString().slice(0, 16),
-      });
+      this.service.requests.add(value);
     }
     this.back();
   }

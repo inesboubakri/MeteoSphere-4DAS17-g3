@@ -6,6 +6,7 @@ import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/conf
 import { FormModal } from '../../../../shared/components/form-modal/form-modal';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { FieldConfig, FormRequest, enumOptions } from '../../../../shared/models/table-config';
+import { Shelter } from '../../../refuges/models/refuge.models';
 import { CategorieObjet, PackingItem, StatutActivite, TripActivity, TripEvaluation, TripStop } from '../../models/trip.models';
 import { LabelPipe } from '../../../../shared/pipes/label.pipe';
 import { TripsService } from '../../services/trips.service';
@@ -27,6 +28,7 @@ export class TripDetails {
   protected readonly pendingDelete = signal<(() => void) | null>(null);
 
   protected readonly evaluation = signal<TripEvaluation | null>(null);
+  protected readonly shelters = signal<Shelter[] | null>(null);
 
   protected readonly trip = computed(() => {
     const trip = this.service.trips.find(this.id());
@@ -43,6 +45,11 @@ export class TripDetails {
   protected evaluate(): void {
     this.service.evaluate(this.trip()!.idTrip)
       .subscribe({ next: (result) => this.evaluation.set(result), error: () => this.evaluation.set(null) });
+  }
+
+  protected findShelters(): void {
+    this.service.nearbyShelters(this.trip()!.idTrip)
+      .subscribe({ next: (list) => this.shelters.set(list), error: () => this.shelters.set(null) });
   }
 
   protected editStop(stop?: TripStop): void {

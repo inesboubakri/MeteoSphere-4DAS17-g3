@@ -121,6 +121,30 @@ services:
       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8180/realms/MeteoSphere
       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8180/realms/MeteoSphere/protocol/openid-connect/certs
 
+  # Django : pas de .jar à construire. Sa base SQLite est un fichier, gardé dans le volume refuges_data.
+  refuges:
+    build: ./Refuges_entraide
+    image: ${DOCKER_USER:-meteosphere-integration}/refuges:1.0
+    ports:
+      - "8081:8081"
+    depends_on:
+      eureka-server:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    volumes:
+      - refuges_data:/data
+    environment:
+      - TZ=Africa/Tunis
+      - HOST=0.0.0.0
+      - DB_PATH=/data/db.sqlite3
+      - EUREKA_URL=http://eureka-server:8761/eureka/
+      - RABBITMQ_HOST=rabbitmq
+      - KEYCLOAK_ISSUER=http://localhost:8180/realms/MeteoSphere
+      - KEYCLOAK_JWKS=http://keycloak:8180/realms/MeteoSphere/protocol/openid-connect/certs
+
   # Base de Voyages (graphe). Interface : http://localhost:7474 (neo4j / neo4j123)
   # Avec IntelliJ, lancer seulement elle : docker compose up -d neo4j
   # Données d'exemple : docker compose exec neo4j cypher-shell -u neo4j -p neo4j123 -f /seed.cypher
@@ -192,4 +216,5 @@ volumes:
   prevision_data:
   air_data:
   neo4j_data:
+  refuges_data:
   rabbitmq_data:

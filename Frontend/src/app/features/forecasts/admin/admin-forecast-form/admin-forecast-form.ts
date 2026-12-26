@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { AdminForm } from '../../../../shared/components/admin-form/admin-form';
 import { ForecastsService } from '../../services/forecasts.service';
 import { forecastsTables } from '../forecasts.tables';
@@ -10,5 +10,7 @@ import { forecastsTables } from '../forecasts.tables';
   styleUrl: './admin-forecast-form.css',
 })
 export class AdminForecastForm {
-  protected readonly tables = forecastsTables(inject(ForecastsService));
+  private readonly service = inject(ForecastsService);
+  // Recalculé quand les données arrivent, sinon les listes déroulantes restent vides après un rafraîchissement.
+  protected readonly tables = computed(() => forecastsTables(this.service));
 }

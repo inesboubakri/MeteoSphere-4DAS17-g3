@@ -47,10 +47,13 @@
       @for (mission of missions(); track mission.idMission) {
         <article class="card">
           <div class="row spread">
-            <h3>{{ service.requestLabel(mission.idRequest) }}</h3>
+            <h3>{{ mission.demande.typeAide | label }} · zone {{ mission.demande.zoneId }}</h3>
             <app-status-badge [status]="mission.statut" />
           </div>
-          <p class="muted">Affectée le {{ mission.dateAffectation | date: 'dd/MM HH:mm' }}</p>
+          <p class="muted">
+            Urgence {{ mission.demande.urgence | label }} · position {{ mission.demande.latitude }}, {{ mission.demande.longitude }}
+            · affectée le {{ mission.dateAffectation | date: 'dd/MM HH:mm' }}
+          </p>
           @if (mission.statut === Etat.PROPOSEE) {
             <button type="button" class="btn btn-small btn-primary" (click)="accept(mission.idMission)">Accepter</button>
           }
