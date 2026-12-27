@@ -51,7 +51,8 @@ export class AdminHome {
       ...this.refuges.requests.all().map((r) => ({ date: r.dateCreation, text: `Demande d’aide : ${toLabel(r.typeAide)} (${r.zoneId})` })),
       ...this.ingestion.jobs.all().map((j) => ({ date: j.dateDebut, text: `Collecte : ${toLabel(j.statut)}` })),
     ]
-      .sort((a, b) => b.date.localeCompare(a.date))
+      // Ingestion envoie des dates UTC (…Z), les autres services des dates locales
+      .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
       .slice(0, 6),
   );
 

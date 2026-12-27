@@ -283,6 +283,57 @@
       ]
     },
     {
+      "clientId": "ingestion",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "ingestion-secret-dev",
+      "redirectUris": [
+        "http://localhost:8082/*"
+      ],
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "roles ingestion",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "ingestion",
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        },
+        {
+          "name": "userId",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "userId",
+            "claim.name": "userId",
+            "jsonType.label": "long",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        },
+        {
+          "name": "compteId",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-property-mapper",
+          "config": {
+            "user.attribute": "createdTimestamp",
+            "claim.name": "compteId",
+            "jsonType.label": "long",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
       "clientId": "angular",
       "enabled": true,
       "publicClient": true,
@@ -366,6 +417,19 @@
           }
         },
         {
+          "name": "roles ingestion",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "ingestion",
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        },
+        {
           "name": "userId",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-usermodel-attribute-mapper",
@@ -418,6 +482,9 @@
             ],
             "signalements-vigilance": [
               "user"
+            ],
+            "ingestion": [
+              "user"
             ]
           }
         }
@@ -457,6 +524,14 @@
         }
       ],
       "signalements-vigilance": [
+        {
+          "name": "user"
+        },
+        {
+          "name": "admin"
+        }
+      ],
+      "ingestion": [
         {
           "name": "user"
         },
@@ -504,6 +579,9 @@
         ],
         "signalements-vigilance": [
           "admin"
+        ],
+        "ingestion": [
+          "admin"
         ]
       }
     },
@@ -543,6 +621,9 @@
           "user"
         ],
         "signalements-vigilance": [
+          "user"
+        ],
+        "ingestion": [
           "user"
         ]
       }

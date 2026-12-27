@@ -18,7 +18,7 @@ public class SecurityConfig {
         return serverHttpSecurity.csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(exchange -> exchange
                         .pathMatchers("/eureka/**", "/swagger-ui.html", "/swagger-ui/**", "/webjars/**", "/v3/api-docs/**",
-                                "/api/api-docs/**", "/api/v3/api-docs/**", "/api/voyages-docs", "/api/refuges-docs", "/api/signalements-docs").permitAll()
+                                "/api/api-docs/**", "/api/v3/api-docs/**", "/api/voyages-docs", "/api/refuges-docs", "/api/signalements-docs", "/api/ingestion-docs").permitAll()
                         // Lien « Ne plus m'alerter » d'un email : le jeton remplace la connexion
                         .pathMatchers(HttpMethod.POST, "/api/air-alerts/desabonnement").permitAll()
                         // Données publiques, lisibles sans compte

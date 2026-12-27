@@ -11,6 +11,7 @@
         <option value="$PROJECT_DIR$/Backend/air_et_sante/pom.xml" />
         <option value="$PROJECT_DIR$/Backend/Planificateur de voyage/pom.xml" />
         <option value="$PROJECT_DIR$/Backend/Signalements_vigilance/pom.xml" />
+        <option value="$PROJECT_DIR$/Backend/ingestion/pom.xml" />
       </list>
     </option>
   </component>

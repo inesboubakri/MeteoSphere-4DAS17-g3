@@ -101,9 +101,8 @@ public class ForecastAccuracyServiceImpl implements IForecastAccuracyService {
         List<Forecast> previsions = forecastRepository
                 .findByCity_IdCityAndForecastModel_IdModelAndTypePrevision(cityId, modelId, TypePrevision.HORAIRE);
 
-        // ponytail: Ingestion n'a pas de filtre, on lit tout ; passer à ?zoneId=&depuis= quand il existera
-        List<Double> ecarts = ingestionClient.findAll().stream()
-                .filter(o -> city.couvre(o.zoneId()) && o.temperature() != null && o.dateObservation() != null)
+        List<Double> ecarts = ingestionClient.findByZone(city.getZoneId()).stream()
+                .filter(o -> o.temperature() != null && o.dateReception() != null)
                 .map(o -> ecart(o, previsions))
                 .flatMap(Optional::stream)
                 .toList();
@@ -128,7 +127,7 @@ public class ForecastAccuracyServiceImpl implements IForecastAccuracyService {
 
     /** Mesuré moins prévu, pour la prévision la plus proche de l'observation. */
     private Optional<Double> ecart(RawObservation observation, List<Forecast> previsions) {
-        LocalDateTime moment = LocalDateTime.ofInstant(observation.dateObservation(), ZoneId.systemDefault());
+        LocalDateTime moment = LocalDateTime.ofInstant(observation.dateReception(), ZoneId.systemDefault());
         return previsions.stream()
                 .min(Comparator.comparing(f -> Duration.between(moment, f.getDateCible()).abs()))
                 .filter(f -> Duration.between(moment, f.getDateCible()).abs()

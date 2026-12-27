@@ -1,72 +1,59 @@
-import { Injectable } from '@angular/core';
-import { Collection } from '../../../shared/data/collection';
-import { IngestionError, IngestionJob, MonitoredZone, Provider, RawObservation, StatutJob } from '../models/ingestion.models';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { AuthService } from '../../../core/auth/auth.service';
+import { API_URL } from '../../../core/http/api';
+import { ApiCollection } from '../../../shared/data/api-collection';
+import { zoneName } from '../../../shared/data/zones';
+import { IngestionError, IngestionJob, MonitoredZone, Provider, RawObservation } from '../models/ingestion.models';
 
-/**
- * Données fictives en mémoire.
- * Futur gateway : http://localhost:8080/api/observations/** et http://localhost:8080/api/providers/**
- */
+/** Données du microservice Ingestion, lues à travers le Gateway. */
 @Injectable({ providedIn: 'root' })
 export class IngestionService {
-  readonly providers = new Collection<Provider>('idProvider', [
-    { idProvider: 'p1', nom: 'Open-Meteo', urlBase: 'https://api.open-meteo.com', frequenceSecondes: 60, actif: true },
-    { idProvider: 'p2', nom: 'OpenWeatherMap', urlBase: 'https://api.openweathermap.org', frequenceSecondes: 300, actif: false },
-  ]);
+  private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
 
-  readonly zones = new Collection<MonitoredZone>('idZone', [
-    { idZone: 'TUN', nom: 'Tunis', latitude: 36.8, longitude: 10.18, actif: true },
-    { idZone: 'SFX', nom: 'Sfax', latitude: 34.74, longitude: 10.76, actif: true },
-    { idZone: 'BIZ', nom: 'Bizerte', latitude: 37.27, longitude: 9.87, actif: true },
-    { idZone: 'SOU', nom: 'Sousse', latitude: 35.83, longitude: 10.64, actif: true },
-    { idZone: 'GAB', nom: 'Gabès', latitude: 33.88, longitude: 10.1, actif: true },
-    { idZone: 'JEN', nom: 'Jendouba', latitude: 36.5, longitude: 8.78, actif: true },
-  ]);
+  readonly providers = this.collection<Provider>('providers', 'idProvider');
+  readonly zones = this.collection<MonitoredZone>('monitored-zones', 'idZone');
+  readonly jobs = this.collection<IngestionJob>('ingestion-jobs', 'idJob');
+  readonly observations = this.collection<RawObservation>('raw-observations', 'idObservation', ({ payload }) => ({ payload }));
+  readonly errors = this.collection<IngestionError>('ingestion-errors', 'idError');
 
-  readonly jobs = new Collection<IngestionJob>('idJob', [
-    { idJob: 'j1', idProvider: 'p1', dateDebut: '2026-12-22T08:00', dateFin: '2026-12-22T08:01', statut: StatutJob.SUCCES, nbObservations: 3 },
-    { idJob: 'j2', idProvider: 'p2', dateDebut: '2026-12-22T07:00', dateFin: '2026-12-22T07:00', statut: StatutJob.ECHEC, nbObservations: 0 },
-  ]);
+  constructor() {
+    this.load();
+  }
 
-  readonly observations = new Collection<RawObservation>('idObservation', [
-    { idObservation: 'o1', idJob: 'j1', zoneId: 'TUN', payload: '{"temperature":17,"humidite":68}', dateReception: '2026-12-22T08:01' },
-    { idObservation: 'o2', idJob: 'j1', zoneId: 'SFX', payload: '{"temperature":19,"humidite":60}', dateReception: '2026-12-22T08:01' },
-    { idObservation: 'o3', idJob: 'j1', zoneId: 'BIZ', payload: '{"temperature":15,"humidite":80}', dateReception: '2026-12-22T08:01' },
-    { idObservation: 'o4', idJob: 'j1', zoneId: 'SOU', payload: '{"temperature":18,"humidite":65}', dateReception: '2026-12-22T08:01' },
-    { idObservation: 'o5', idJob: 'j1', zoneId: 'GAB', payload: '{"temperature":20,"humidite":57}', dateReception: '2026-12-22T08:01' },
-    { idObservation: 'o6', idJob: 'j1', zoneId: 'JEN', payload: '{"temperature":11,"humidite":91}', dateReception: '2026-12-22T08:01' },
-  ]);
+  load(): void {
+    if (!this.auth.isLoggedIn()) return;
+    this.zones.load();
+    this.loadObservations();
+    if (this.auth.isAdmin()) [this.providers, this.jobs, this.errors].forEach((c) => c.load());
+  }
 
-  readonly errors = new Collection<IngestionError>('idError', [
-    { idError: 'e1', idJob: 'j2', message: 'Clé API refusée', codeHttp: 401, dateErreur: '2026-12-22T07:00', traite: false },
-  ]);
+  /** L'admin lit les 500 dernières observations, un utilisateur les 100 dernières. */
+  loadObservations(): void {
+    this.observations.list({}, `${API_URL}/raw-observations${this.auth.isAdmin() ? '' : '/latest'}`)
+      .subscribe({ next: (list) => this.observations.set(list), error: () => undefined });
+  }
 
   zoneName(id: string): string {
-    return this.zones.find(id)?.nom ?? id;
+    return this.zones.find(id)?.nom ?? zoneName(id);
   }
 
-  /** Simule une collecte : une observation par zone active. */
+  /** Lance une vraie collecte : une observation par zone active. */
   launchJob(idProvider: string): void {
-    const now = new Date().toISOString().slice(0, 16);
-    const active = this.zones.all().filter((z) => z.actif);
-    const job = this.jobs.add({ idProvider, dateDebut: now, dateFin: now, statut: StatutJob.SUCCES, nbObservations: active.length });
-    active.forEach((zone) =>
-      this.observations.add({ idJob: job.idJob, zoneId: zone.idZone, payload: '{"temperature":18}', dateReception: now }),
-    );
+    this.send(this.http.post(`${API_URL}/ingestion-jobs/launch/${idProvider}`, null));
   }
 
-  removeJob(idJob: string): void {
-    this.observations.removeWhere((o) => o.idJob === idJob);
-    this.errors.removeWhere((e) => e.idJob === idJob);
-    this.jobs.remove(idJob);
+  markErrorProcessed(idError: string): void {
+    this.send(this.http.patch(`${API_URL}/ingestion-errors/${idError}/processed`, null));
   }
 
-  removeProvider(idProvider: string): void {
-    this.jobs.all().filter((j) => j.idProvider === idProvider).forEach((j) => this.removeJob(j.idJob));
-    this.providers.remove(idProvider);
+  private send(request: Observable<unknown>): void {
+    request.subscribe({ next: () => this.load(), error: () => undefined });
   }
 
-  removeZone(idZone: string): void {
-    this.observations.removeWhere((o) => o.zoneId === idZone);
-    this.zones.remove(idZone);
+  private collection<T extends object>(path: string, idKey: keyof T & string, toApi?: (item: T) => object): ApiCollection<T> {
+    return new ApiCollection<T>(this.http, { url: `${API_URL}/${path}`, idKey, changed: () => this.load(), toApi });
   }
 }

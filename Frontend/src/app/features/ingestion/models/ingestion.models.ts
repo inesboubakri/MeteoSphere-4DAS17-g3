@@ -1,15 +1,18 @@
 // Modèles du diagramme de classes « Ingestion ».
+export enum TypeApi { OPEN_METEO = 'OPEN_METEO', OPEN_WEATHER = 'OPEN_WEATHER' }
 export enum StatutJob { EN_COURS = 'EN_COURS', SUCCES = 'SUCCES', ECHEC = 'ECHEC' }
 
 export interface Provider {
   idProvider: string;
   nom: string;
   urlBase: string;
+  typeApi: TypeApi;
   frequenceSecondes: number;
   actif: boolean;
 }
 
 export interface MonitoredZone {
+  /** Code commun à tous les microservices : TUN, SFX… */
   idZone: string;
   nom: string;
   latitude: number;
@@ -40,6 +43,5 @@ export interface IngestionError {
   message: string;
   codeHttp: number;
   dateErreur: string;
-  /** TODO : absent du diagramme, nécessaire pour « marquer traité ». */
   traite: boolean;
 }

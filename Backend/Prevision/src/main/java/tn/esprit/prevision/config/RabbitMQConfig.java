@@ -17,6 +17,8 @@ public class RabbitMQConfig {
     public static final String EXCHANGE = "meteosphere.events";
     public static final String MEASUREMENT_RECEIVED = "measurement.received";
     public static final String FORECAST_UPDATED = "forecast.updated";
+    /** Demande de mesures fraîches, lue par Ingestion. */
+    public static final String COLLECTION_REQUEST = "collection.request";
 
     /** Queue propre à Prévisions. */
     public static final String MEASUREMENT_QUEUE = "prevision.measurement.queue";

@@ -1,20 +1,33 @@
-import { Row, TableConfig } from '../../../shared/models/table-config';
+import { ZONE_FIELD, zoneName, zonePosition } from '../../../shared/data/zones';
+import { FieldConfig, Row, TableConfig, enumOptions } from '../../../shared/models/table-config';
+import { TypeApi } from '../models/ingestion.models';
 import { IngestionService } from '../services/ingestion.service';
+import { correctPayload, weatherOf } from '../weather';
+
+const ACTIVE_FIELD: FieldConfig = { key: 'actif', label: 'Active', type: 'checkbox' };
 
 export function ingestionTables(service: IngestionService): TableConfig[] {
   const observations = (rows: () => Row[]): TableConfig => ({
     key: 'observations',
-    title: 'Observations brutes',
+    title: 'Observations météo',
     idKey: 'idObservation',
     columns: [
       { key: 'zoneId', label: 'Zone', value: (r) => service.zoneName(r['zoneId']) },
-      { key: 'payload', label: 'Données' },
+      { key: 'temperature', label: 'Température (°C)' },
+      { key: 'humidity', label: 'Humidité (%)' },
+      { key: 'windSpeed', label: 'Vent (km/h)', value: (r) => r['windSpeed']?.toFixed(1) },
+      { key: 'precipitation', label: 'Précipitations (mm)' },
       { key: 'dateReception', label: 'Reçue le', type: 'datetime' },
     ],
-    rows,
+    rows: () => rows().map((r) => ({ ...r, ...weatherOf(r['payload']) })),
     updateLabel: 'Corriger',
-    fields: [{ key: 'payload', label: 'Données (JSON)', type: 'textarea', required: true }],
-    update: (row, value) => service.observations.update(row['idObservation'], value),
+    fields: [
+      { key: 'temperature', label: 'Température (°C)', type: 'number', min: -100, max: 100 },
+      { key: 'humidity', label: 'Humidité (%)', type: 'number', min: 0, max: 100 },
+      { key: 'windSpeed', label: 'Vent (km/h)', type: 'number', min: 0 },
+      { key: 'precipitation', label: 'Précipitations (mm)', type: 'number', min: 0 },
+    ],
+    update: (row, value) => service.observations.update(row['idObservation'], { payload: correctPayload(row['payload'], value) }),
     remove: (row) => service.observations.remove(row['idObservation']),
   });
 
@@ -30,7 +43,7 @@ export function ingestionTables(service: IngestionService): TableConfig[] {
     ],
     rows: () => service.errors.all().filter((e) => e.idJob === job['idJob']),
     actions: [
-      { label: 'Marquer traitée', show: (r) => !r['traite'], run: (r) => service.errors.update(r['idError'], { traite: true }) },
+      { label: 'Marquer traitée', show: (r) => !r['traite'], run: (r) => service.markErrorProcessed(r['idError']) },
     ],
     remove: (row) => service.errors.remove(row['idError']),
   });
@@ -46,7 +59,7 @@ export function ingestionTables(service: IngestionService): TableConfig[] {
       { key: 'nbObservations', label: 'Observations' },
     ],
     rows: () => service.jobs.all().filter((j) => j.idProvider === provider['idProvider']),
-    remove: (row) => service.removeJob(row['idJob']),
+    remove: (row) => service.jobs.remove(row['idJob']),
     children: (job) => [observations(() => service.observations.all().filter((o) => o.idJob === job['idJob'])), errors(job)],
   });
 
@@ -65,12 +78,14 @@ export function ingestionTables(service: IngestionService): TableConfig[] {
       fields: [
         { key: 'nom', label: 'Nom', type: 'text', required: true },
         { key: 'urlBase', label: 'URL de base', type: 'text', required: true },
-        { key: 'frequenceSecondes', label: 'Fréquence en secondes', type: 'number', required: true, min: 10 },
-        { key: 'actif', label: 'Active', type: 'checkbox' },
+        { key: 'typeApi', label: 'Type d’API', type: 'select', required: true, options: enumOptions(TypeApi) },
+        { key: 'frequenceSecondes', label: 'Fréquence en secondes', type: 'number', required: true, min: 300, integer: true,
+          hint: '1800 = toutes les 30 minutes. Open-Meteo limite le nombre d’appels par jour.' },
+        ACTIVE_FIELD,
       ],
       create: (value) => service.providers.add(value),
       update: (row, value) => service.providers.update(row['idProvider'], value),
-      remove: (row) => service.removeProvider(row['idProvider']),
+      remove: (row) => service.providers.remove(row['idProvider']),
       actions: [
         { label: 'Suspendre', show: (r) => r['actif'], run: (r) => service.providers.update(r['idProvider'], { actif: false }) },
         { label: 'Activer', show: (r) => !r['actif'], run: (r) => service.providers.update(r['idProvider'], { actif: true }) },
@@ -93,11 +108,12 @@ export function ingestionTables(service: IngestionService): TableConfig[] {
         { key: 'nom', label: 'Nom', type: 'text', required: true },
         { key: 'latitude', label: 'Latitude', type: 'number', required: true, min: -90, max: 90 },
         { key: 'longitude', label: 'Longitude', type: 'number', required: true, min: -180, max: 180 },
-        { key: 'actif', label: 'Active', type: 'checkbox' },
+        ACTIVE_FIELD,
       ],
-      create: (value) => service.zones.add(value),
+      createFields: [{ ...ZONE_FIELD, key: 'idZone' }, ACTIVE_FIELD],
+      create: (value) => service.zones.add({ ...value, nom: zoneName(value['idZone']), ...zonePosition(value['idZone']) }),
       update: (row, value) => service.zones.update(row['idZone'], value),
-      remove: (row) => service.removeZone(row['idZone']),
+      remove: (row) => service.zones.remove(row['idZone']),
       children: (zone) => [observations(() => service.observations.all().filter((o) => o.zoneId === zone['idZone']))],
     },
   ];

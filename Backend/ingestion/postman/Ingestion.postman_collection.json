@@ -1,0 +1,344 @@
+{
+  "info": {
+    "name": "MeteoSphere - Ingestion",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8082/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "providerId",
+      "value": ""
+    },
+    {
+      "key": "zoneId",
+      "value": ""
+    },
+    {
+      "key": "jobId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Providers",
+      "item": [
+        {
+          "name": "Lister fournisseurs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/providers"
+          }
+        },
+        {
+          "name": "Créer Open-Meteo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/providers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Open-Meteo\",\n  \"urlBase\": \"https://api.open-meteo.com\",\n  \"typeApi\": \"OPEN_METEO\",\n  \"frequenceSecondes\": 1800,\n  \"actif\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Modifier fournisseur",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/providers/{{providerId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Open-Meteo\",\n  \"urlBase\": \"https://api.open-meteo.com\",\n  \"typeApi\": \"OPEN_METEO\",\n  \"frequenceSecondes\": 1800,\n  \"actif\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Supprimer fournisseur",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/providers/{{providerId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Zones surveillées",
+      "item": [
+        {
+          "name": "Lister zones",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/monitored-zones"
+          }
+        },
+        {
+          "name": "Créer zone Tunis",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/monitored-zones",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idZone\": \"TUN\",\n  \"nom\": \"Tunis\",\n  \"latitude\": 36.8065,\n  \"longitude\": 10.1815,\n  \"actif\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Modifier zone",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/monitored-zones/{{zoneId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Tunis\",\n  \"latitude\": 36.8065,\n  \"longitude\": 10.1815,\n  \"actif\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Supprimer zone",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/monitored-zones/{{zoneId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Collectes",
+      "item": [
+        {
+          "name": "Lancer une collecte réelle",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/ingestion-jobs/launch/{{providerId}}"
+          }
+        },
+        {
+          "name": "Lister collectes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/ingestion-jobs"
+          }
+        },
+        {
+          "name": "Consulter collecte",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/ingestion-jobs/{{jobId}}"
+          }
+        },
+        {
+          "name": "Supprimer collecte",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/ingestion-jobs/{{jobId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Observations",
+      "item": [
+        {
+          "name": "100 dernières observations USER ou ADMIN",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/raw-observations/latest"
+          }
+        },
+        {
+          "name": "Lister observations ADMIN",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/raw-observations"
+          }
+        },
+        {
+          "name": "Filtrer par zone",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/raw-observations?zoneId={{zoneId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Erreurs",
+      "item": [
+        {
+          "name": "Lister toutes les erreurs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/ingestion-errors"
+          }
+        },
+        {
+          "name": "Lister erreurs non traitées",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/ingestion-errors?traite=false"
+          }
+        },
+        {
+          "name": "Marquer erreur traitée",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/ingestion-errors/{{errorId}}/processed?value=true"
+          }
+        },
+        {
+          "name": "Supprimer erreur",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": "{{baseUrl}}/ingestion-errors/{{errorId}}"
+          }
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
+}

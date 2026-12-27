@@ -4,6 +4,7 @@
     <toRun name="ConfigServer" type="SpringBootApplicationConfigurationType" />
     <toRun name="Eureka" type="SpringBootApplicationConfigurationType" />
     <toRun name="Gateway" type="SpringBootApplicationConfigurationType" />
+    <toRun name="Ingestion" type="SpringBootApplicationConfigurationType" />
     <toRun name="Prevision" type="SpringBootApplicationConfigurationType" />
     <toRun name="Refuges" type="ShConfigurationType" />
     <toRun name="Signalements" type="SpringBootApplicationConfigurationType" />

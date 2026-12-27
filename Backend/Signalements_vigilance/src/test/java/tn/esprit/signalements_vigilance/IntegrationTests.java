@@ -193,6 +193,9 @@ class IntegrationTests {
         consumer.recevoir("{\"zoneId\":\"TOZ-01\",\"type\":\"temperature\",\"value\":46,\"timestamp\":\"" + Instant.now() + "\"}",
                 "measurement.received");
         assertThat(niveau("TOZ", RiskType.CANICULE)).isEqualTo(VigilanceLevel.ROUGE);
+        consumer.recevoir("{\"zoneId\":\"TOZ\",\"type\":\"wind_speed\",\"value\":65,\"timestamp\":\"" + Instant.now() + "\"}",
+                "measurement.received");
+        assertThat(niveau("TOZ", RiskType.VENT_FORT)).isEqualTo(VigilanceLevel.ORANGE);
 
         notifications.clear();
         String aide = "{\"idRequest\":1,\"userId\":%d,\"zoneId\":\"TOZ\",\"typeAide\":\"HEBERGEMENT\",\"urgence\":\"%s\"}";

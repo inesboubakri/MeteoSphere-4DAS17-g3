@@ -1,6 +1,6 @@
 # MeteoSphere : tous les conteneurs avec une seule commande, depuis le dossier Backend :
 #   docker compose up -d --build
-# Les .jar doivent exister (mvnw clean package dans config-server, eureka, Gateway, Prevision, air_et_sante, Planificateur de voyage et Signalements_vigilance).
+# Les .jar doivent exister (mvnw clean package dans config-server, eureka, Gateway, Prevision, air_et_sante, Planificateur de voyage, Signalements_vigilance et ingestion).
 #
 # Dans Docker, « localhost » désigne le conteneur lui-même : les adresses d'application.properties
 # sont donc remplacées ici par le nom des services (postgres, redis, eureka-server...).
@@ -198,7 +198,7 @@ services:
       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8180/realms/MeteoSphere/protocol/openid-connect/certs
 
   # Base de Signalements & Vigilance (root / root). Port 3307 sur le PC : le 3306 est souvent pris par XAMPP.
-  # Avec IntelliJ, lancer seulement les bases : docker compose up -d neo4j mysql
+  # Avec IntelliJ, lancer seulement les bases : docker compose up -d neo4j mysql mongo
   mysql:
     image: mysql:8.4
     ports:
@@ -213,6 +213,47 @@ services:
       # 127.0.0.1 : le serveur temporaire du premier demarrage n'ecoute pas le reseau
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
       interval: 5s
+      timeout: 10s
+      retries: 30
+
+  ingestion:
+    build: ./ingestion
+    image: ${DOCKER_USER:-meteosphere-integration}/ingestion:1.0
+    ports:
+      - "8082:8082"
+    depends_on:
+      config-server:
+        condition: service_started
+      mongo:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    environment:
+      - CONFIG_SERVER_URL=http://config-server:8888
+      - TZ=Africa/Tunis
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
+      - SPRING_MONGODB_URI=mongodb://mongo:27017/ingestion_db
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - OPENWEATHER_API_KEY=${OPENWEATHER_API_KEY:-}
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8180/realms/MeteoSphere
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8180/realms/MeteoSphere/protocol/openid-connect/certs
+
+  # Base d'Ingestion, sans mot de passe : accessible seulement depuis ce PC
+  mongo:
+    image: mongo:8
+    # memoire limitee, sinon MongoDB prend la moitie de celle de Docker
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
       timeout: 10s
       retries: 30
 
@@ -299,4 +340,5 @@ volumes:
   neo4j_data:
   refuges_data:
   mysql_data:
+  mongo_data:
   rabbitmq_data:

@@ -68,10 +68,16 @@ public class DangerService {
 
     public void mesure(EvenementRecu.Mesure m) {
         String zone = Zones.code(m.zoneId());
-        if (zone != null && "temperature".equalsIgnoreCase(m.type()) && m.timestamp() != null
-                && Duration.between(m.timestamp(), Instant.now()).abs().toHours() < 3) {
-            annoncer(zone, RiskType.CANICULE, m.value(), CHALEUR_ORANGE, CHALEUR_ROUGE, LocalDateTime.now().plusHours(3),
-                    "%.0f °C mesurés par une station.");
+        if (zone == null || m.type() == null || m.timestamp() == null
+                || Duration.between(m.timestamp(), Instant.now()).abs().toHours() >= 3) {
+            return;
+        }
+        LocalDateTime fin = LocalDateTime.now().plusHours(3);
+        switch (m.type().toLowerCase()) {
+            case "temperature" -> annoncer(zone, RiskType.CANICULE, m.value(), CHALEUR_ORANGE, CHALEUR_ROUGE, fin, "%.0f °C mesurés.");
+            case "wind_speed" -> annoncer(zone, RiskType.VENT_FORT, m.value(), VENT_ORANGE, VENT_ROUGE, fin, "Vent de %.0f km/h mesuré.");
+            case "precipitation" -> annoncer(zone, RiskType.INONDATION, m.value(), PLUIE_ORANGE, PLUIE_ROUGE, fin, "Pluie de %.0f mm mesurée.");
+            default -> { } // humidité, polluants... : pas de risque associé
         }
     }
 

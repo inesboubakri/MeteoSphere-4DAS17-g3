@@ -27,12 +27,21 @@ public class ForecastProducer {
                 city == null ? null : city.getIdCity(), city == null ? null : city.getNom(),
                 city == null ? null : city.getZoneId(), f.getTypePrevision(), f.getDateCible(),
                 f.getTemperatureCorrigee(), f.getVitesseVent(), f.getPrecipitation(), Instant.now()));
+        envoyer(RabbitMQConfig.FORECAST_UPDATED, message);
+    }
+
+    /** Demande à Ingestion de mesurer la météo maintenant : ses mesures reviennent par measurement.received et corrigent l'import. */
+    public void demanderMesures() {
+        envoyer(RabbitMQConfig.COLLECTION_REQUEST, "{\"action\":\"START_COLLECTION\",\"demandeur\":\"prevision\"}");
+    }
+
+    private void envoyer(String cle, String message) {
         try {
-            rabbitTemplate.convertAndSend(RabbitMQConfig.EXCHANGE, RabbitMQConfig.FORECAST_UPDATED, message);
-            log.info("Notification envoyée à RabbitMQ : {}", message);
+            rabbitTemplate.convertAndSend(RabbitMQConfig.EXCHANGE, cle, message);
+            log.info("Notification envoyée à RabbitMQ [{}] : {}", cle, message);
         } catch (AmqpException e) {
             // La prévision est déjà enregistrée : une panne de RabbitMQ ne doit pas faire échouer la requête REST.
-            log.error("forecast.updated non publié (RabbitMQ indisponible) : {}", message, e);
+            log.error("{} non publié (RabbitMQ indisponible) : {}", cle, message, e);
         }
     }
 }

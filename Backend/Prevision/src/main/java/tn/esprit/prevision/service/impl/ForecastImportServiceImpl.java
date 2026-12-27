@@ -67,6 +67,9 @@ public class ForecastImportServiceImpl implements IForecastImportService {
         if (total == 0 && panne != null) {
             throw panne; // Open-Meteo est injoignable : l'appelant reçoit 503
         }
+        if (total > 0) {
+            forecastProducer.demanderMesures();
+        }
         return total;
     }
 

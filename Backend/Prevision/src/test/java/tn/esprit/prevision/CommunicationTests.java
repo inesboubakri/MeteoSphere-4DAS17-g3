@@ -1,5 +1,6 @@
 package tn.esprit.prevision;
 
+import tools.jackson.databind.json.JsonMapper;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -97,8 +98,8 @@ class CommunicationTests {
                 """.formatted(zone, type, valeur, instant(date));
     }
 
-    private RawObservation observation(String zone, Object temperature, LocalDateTime date) {
-        return new RawObservation("o", zone, instant(date), Map.of("temperature", temperature));
+    private RawObservation observation(Double temperature, LocalDateTime date) {
+        return new RawObservation("TUN", temperature, instant(date));
     }
 
     private String recalcul() {
@@ -156,10 +157,9 @@ class CommunicationTests {
 
     @Test
     void leRecalculCompareAvecIngestion() throws Exception {
-        when(ingestionClient.findAll()).thenReturn(List.of(
-                observation("TUN", 21, MIDI), observation("TUN", 25.0, MIDI.plusMinutes(30)),
-                observation("TUN", "illisible", MIDI), observation("SFX", 40, MIDI),
-                observation("TUN", 40, MIDI.plusDays(1))));
+        when(ingestionClient.findByZone("TUN")).thenReturn(List.of(
+                observation(21.0, MIDI), observation(25.0, MIDI.plusMinutes(30)),
+                observation(null, MIDI), observation(40.0, MIDI.plusDays(1))));
 
         mockMvc.perform(post(recalcul())).andExpect(status().isOk())
                 .andExpect(jsonPath("$.erreurMoyenne").value(3.0))
@@ -170,20 +170,29 @@ class CommunicationTests {
         assertEquals(3.0, correctionRepository.findByCityId(tunis.getIdCity()).orElseThrow().getEcartTemperature());
     }
 
+    /** Copie d'une vraie réponse d'Ingestion : si un nom de champ change, ce test échoue. */
+    @Test
+    void uneObservationDIngestionEstBienLue() {
+        RawObservation lue = new JsonMapper().readValue("""
+                {"idObservation":"6770","idJob":"6771","zoneId":"TUN","payload":"{}","temperature":12.4,
+                 "dateReception":"2026-12-27T20:00:00Z"}""", RawObservation.class);
+        assertEquals(new RawObservation("TUN", 12.4, Instant.parse("2026-12-27T20:00:00Z")), lue);
+    }
+
     @Test
     void leRecalculTraduitLesErreurs() throws Exception {
-        when(ingestionClient.findAll()).thenReturn(List.of());
+        when(ingestionClient.findByZone("TUN")).thenReturn(List.of());
         mockMvc.perform(post(recalcul())).andExpect(status().isConflict());
         mockMvc.perform(post("/forecast-accuracies/recalculate?cityId=999999&modelId=1")).andExpect(status().isNotFound());
 
         Request requete = Request.create(Request.HttpMethod.GET, "http://INGESTION", Map.of(), null, StandardCharsets.UTF_8, null);
-        when(ingestionClient.findAll()).thenThrow(new FeignException.ServiceUnavailable("arrêté", requete, null, null));
+        when(ingestionClient.findByZone("TUN")).thenThrow(new FeignException.ServiceUnavailable("arrêté", requete, null, null));
         mockMvc.perform(post(recalcul())).andExpect(status().isServiceUnavailable());
         reset(ingestionClient);
-        when(ingestionClient.findAll()).thenThrow(new DecodeException(200, "illisible", requete));
+        when(ingestionClient.findByZone("TUN")).thenThrow(new DecodeException(200, "illisible", requete));
         mockMvc.perform(post(recalcul())).andExpect(status().isBadGateway());
         reset(ingestionClient);
-        when(ingestionClient.findAll()).thenThrow(new FeignException.NotFound("absent", requete, null, null));
+        when(ingestionClient.findByZone("TUN")).thenThrow(new FeignException.NotFound("absent", requete, null, null));
         mockMvc.perform(post(recalcul())).andExpect(status().isNotFound());
     }
 

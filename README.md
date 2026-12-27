@@ -21,8 +21,9 @@ Les diagrammes sont dans [Documentation/Diagrams](Documentation/Diagrams).
 | Air & Santé | `Backend/air_et_sante` | Spring Boot | PostgreSQL | 8086 |
 | Planificateur de voyages | `Backend/Planificateur de voyage` | Spring Boot | Neo4j | 8087 |
 | Signalements & Vigilance | `Backend/Signalements_vigilance` | Spring Boot | MySQL | 8084 |
+| Ingestion | `Backend/ingestion` | Spring Boot | MongoDB | 8082 |
 
-Ingestion et Stations & IoT sont développés dans leurs propres branches. Leurs pages existent déjà dans le front, avec des données fictives.
+Stations & IoT est développé dans sa propre branche. Ses pages existent déjà dans le front, avec des données fictives.
 
 | Infrastructure | Rôle | Adresse |
 |---|---|---|
@@ -38,15 +39,15 @@ Ingestion et Stations & IoT sont développés dans leurs propres branches. Leurs
 
 Il faut Java 21, Python 3.12 ou plus, Node.js, PostgreSQL (bases `prevision_db` et `air_et_sante_db`), RabbitMQ et Docker. Redis est facultatif.
 
-1. Neo4j et MySQL (port 3307) : `docker compose up -d neo4j mysql` dans `Backend`.
-2. Keycloak : `Backend/keycloak/start-keycloak.bat`.
+1. Neo4j, MySQL (port 3307) et MongoDB : `docker compose up -d neo4j mysql mongo` dans `Backend`.
+2. Keycloak : `Backend/keycloak/start-keycloak.bat`. Si le realm `MeteoSphere` existait déjà, lancer aussi `update-realm.bat` une fois, pour ajouter les nouveaux services.
 3. Tous les services : bouton **MeteoSphere** d'IntelliJ. L'ordre n'a pas d'importance, chaque service attend le Config Server.
 4. Le site : `npm install`, puis `npm start` dans `Frontend` ; ouvrir http://localhost:4200.
 
 ### Avec Docker
 
 ```bash
-# dans chaque dossier Java de Backend : config-server, eureka, Gateway, Prevision, air_et_sante, Planificateur de voyage, Signalements_vigilance
+# dans chaque dossier Java de Backend : config-server, eureka, Gateway, Prevision, air_et_sante, Planificateur de voyage, Signalements_vigilance, ingestion
 ./mvnw clean package -DskipTests
 # puis dans Backend : tout le projet, front compris
 docker compose up -d --build
@@ -81,6 +82,7 @@ gemini.api.key=...
 | Prévisions | Open-Meteo | Prévisions réelles des modèles ECMWF, GFS et ICON | Prévisions déjà enregistrées |
 | Refuges | Signalements & Vigilance | Danger d'une zone | La demande d'aide est enregistrée sans le danger |
 | Signalements & Vigilance | Prévisions | Vérifier un signalement | Erreur 503 : pas de vérification |
+| Ingestion | Air & Santé | Polluants et seuils d'alerte | Erreur 503 : un seuil ne s'invente pas |
 
 Dans les services Spring, un disjoncteur (Resilience4j) arrête d'appeler un service en panne pendant 30 secondes. Son état est visible dans `/api/actuator/health`.
 
@@ -95,6 +97,7 @@ Dans les services Spring, un disjoncteur (Resilience4j) arrête d'appeler un ser
 | `measurement.received` | Ingestion, Stations & IoT | Prévisions, Air & Santé, Signalements & Vigilance |
 | `vigilance.level.changed` | Signalements & Vigilance | Voyages, Refuges |
 | `report.created` | Signalements & Vigilance | (abonnés à venir) |
+| `collection.request` | Prévisions, après chaque import | Ingestion |
 
 Chaque service qui lit un événement a sa propre queue. `zoneId` est le code de la ville (`TUN`), suivi si besoin d'un numéro (`TUN-01`). Exemple `measurement.received` :
 
@@ -109,6 +112,28 @@ Chaque service qui lit un événement a sa propre queue. `zoneId` est le code de
   "timestamp": "2026-12-26T10:00:00Z"
 }
 ```
+
+### Ajouter Stations & IoT
+
+Ce que le service doit respecter pour fonctionner avec les autres :
+
+| Sujet | Règle |
+|---|---|
+| Port | 8088 (8084 est pris par Signalements & Vigilance) |
+| Nom Eureka et client Keycloak | `stations-iot` |
+| Base | MongoDB déjà lancé par Docker (port 27017), base `stations_db` |
+| Adresses | `/api/stations`, `/api/sensors`, `/api/measurements`, `/api/maintenance-interventions` |
+| Droits | `user` lit stations, capteurs et mesures ; `admin` gère tout |
+| Synchrone | Vérifier la zone d'une station : `GET /api/monitored-zones/{code}` d'Ingestion, avec le token reçu (404 si la zone n'existe pas) |
+| Asynchrone | Publier chaque mesure dans `measurement.received`, au format ci-dessus : une mesure par message, `timestamp` en UTC |
+
+| `type` | `unit` | Effet |
+|---|---|---|
+| `temperature` | `C` | Prévisions corrige ses températures ; Signalements surveille la canicule |
+| `wind_speed` | `km/h` | Signalements : vent fort dès 60, rouge dès 80 |
+| `precipitation` | `mm` | Signalements : inondation dès 20, rouge dès 50 |
+| `pm25`, `pm10`, `no2`, `so2`, `co`, `o3` | `µg/m3` | Air & Santé ajoute un relevé |
+| `humidity`, `pressure` | `%`, `hPa` | Aucun pour l'instant |
 
 ## Tests
 
