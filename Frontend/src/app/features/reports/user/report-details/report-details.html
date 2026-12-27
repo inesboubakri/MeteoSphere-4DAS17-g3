@@ -1,7 +1,7 @@
 @if (report(); as current) {
-  <app-page-header [heading]="current.type | label" [subtitle]="current.zoneId + ' · ' + (current.dateCreation | date: 'dd/MM/yyyy HH:mm')">
+  <app-page-header [heading]="current.type | label" [subtitle]="zoneName(current.zoneId) + ' · ' + (current.dateCreation | date: 'dd/MM/yyyy HH:mm')">
     <a class="btn" routerLink="..">Retour</a>
-    @if (isMine()) {
+    @if (isMine() && current.statut === 'EN_ATTENTE') {
       <a class="btn btn-primary" routerLink="modifier">Modifier</a>
     }
   </app-page-header>
@@ -12,11 +12,17 @@
         <app-status-badge [status]="current.gravite" />
       </div>
       <p>{{ current.description }}</p>
+      <p class="muted">Fiabilité : {{ current.scoreFiabilite }}/100
+        @switch (verification()) {
+          @case ('CONFIRME') { · ✅ Les prévisions confirment ce phénomène. }
+          @case ('NON_CONFIRME') { · Les prévisions n’annoncent pas ce phénomène. }
+        }
+      </p>
       <div class="row">
-        <button type="button" class="btn" [class.btn-dark]="myVote() === Vote.CONFIRME" (click)="vote(Vote.CONFIRME)">
+        <button type="button" class="btn" [disabled]="isMine() || current.statut === 'REJETE'" [class.btn-dark]="myVote() === Vote.CONFIRME" (click)="vote(Vote.CONFIRME)">
           👍 Je confirme ({{ service.votesOf(current.idReport, Vote.CONFIRME) }})
         </button>
-        <button type="button" class="btn" [class.btn-dark]="myVote() === Vote.CONTESTE" (click)="vote(Vote.CONTESTE)">
+        <button type="button" class="btn" [disabled]="isMine() || current.statut === 'REJETE'" [class.btn-dark]="myVote() === Vote.CONTESTE" (click)="vote(Vote.CONTESTE)">
           👎 Je conteste ({{ service.votesOf(current.idReport, Vote.CONTESTE) }})
         </button>
       </div>

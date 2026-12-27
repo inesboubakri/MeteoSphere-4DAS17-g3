@@ -5,12 +5,12 @@
     @for (zone of service.vigilance.all(); track zone.idVigilance) {
       <article class="card">
         <div class="row spread">
-          <h2>{{ zone.zoneId }} · {{ zone.typeRisque | label }}</h2>
+          <h2>{{ zoneName(zone.zoneId) }} · {{ zone.typeRisque | label }}</h2>
           <app-status-badge [status]="zone.niveau" />
         </div>
         <p>{{ zone.cause }} <span class="muted">(indice {{ zone.indice }}/100)</span></p>
-        @for (bulletin of bulletinsOf(zone.idVigilance); track bulletin.idBulletin) {
-          <p><strong>{{ bulletin.titre }}</strong><br />{{ bulletin.message }}</p>
+        @for (bulletin of bulletinsOf(zone); track bulletin.idBulletin) {
+          <p>📢 {{ bulletin.message }}</p>
         }
       </article>
     } @empty {

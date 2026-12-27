@@ -33,7 +33,7 @@ set IMPORT=%TEMP%\meteosphere-clients.json
 powershell -NoProfile -Command "$r = Get-Content -Raw -Encoding UTF8 '%~dp0MeteoSphere-realm.json' | ConvertFrom-Json; $i = @{ ifResourceExists = 'SKIP'; clients = $r.clients; roles = @{ client = $r.roles.client } }; [IO.File]::WriteAllText($env:IMPORT, (ConvertTo-Json $i -Depth 20))" || goto erreur
 call %KCADM% create partialImport %CFG% -r MeteoSphere -f "%IMPORT%" || goto erreur
 rem 8. Roles de ces clients : ahmed admin, amine user, et leur lecture par Angular (erreur normale s'ils existent deja)
-for %%c in (prevision planificateur-voyages refuges) do (
+for %%c in (prevision planificateur-voyages refuges signalements-vigilance) do (
   call %KCADM% add-roles %CFG% -r MeteoSphere --rname default-roles-meteosphere --cclientid %%c --rolename user
   call %KCADM% add-roles %CFG% -r MeteoSphere --uusername ahmed --cclientid %%c --rolename admin
   call %KCADM% add-roles %CFG% -r MeteoSphere --uusername amine --cclientid %%c --rolename user

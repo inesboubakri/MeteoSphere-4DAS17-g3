@@ -1,11 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { FormModal } from '../../../../shared/components/form-modal/form-modal';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
+import { zoneName } from '../../../../shared/data/zones';
 import { FormRequest } from '../../../../shared/models/table-config';
 import { LabelPipe } from '../../../../shared/pipes/label.pipe';
 import { Comment, TypeVote } from '../../models/report.models';
@@ -23,6 +24,9 @@ export class ReportDetails {
   readonly id = input<string>();
 
   protected readonly Vote = TypeVote;
+  protected readonly zoneName = zoneName;
+  /** Avis de Prévisions sur ce signalement. */
+  protected readonly verification = signal('');
   protected readonly form = signal<FormRequest | null>(null);
   protected readonly pendingDelete = signal<(() => void) | null>(null);
 
@@ -34,16 +38,25 @@ export class ReportDetails {
     () => this.service.votes.all().find((v) => v.idReport === this.report()?.idReport && v.userId === this.auth.userId())?.valeur,
   );
 
+  constructor() {
+    effect((onCleanup) => {
+      const id = Number(this.id());
+      if (!id) return;
+      this.service.open(id);
+      const reading = this.service.verify(id).subscribe({ next: (v) => this.verification.set(v.resultat), error: () => undefined });
+      onCleanup(() => reading.unsubscribe());
+    });
+  }
+
   protected vote(valeur: TypeVote): void {
-    this.service.vote(this.report()!.idReport, this.auth.userId(), valeur);
+    this.service.vote(this.report()!.idReport, valeur);
   }
 
   protected addPhoto(): void {
     this.form.set({
       title: 'Ajouter une photo',
       fields: [{ key: 'url', label: 'Nom ou adresse de la photo', type: 'text', required: true }],
-      save: (value) =>
-        this.service.photos.add({ ...value, idReport: this.report()!.idReport, dateUpload: new Date().toISOString().slice(0, 16) }),
+      save: (value) => this.service.addPhoto(this.report()!.idReport, value['url']),
     });
   }
 
@@ -55,10 +68,7 @@ export class ReportDetails {
       save: (value) =>
         comment
           ? this.service.comments.update(comment.idComment, value)
-          : this.service.comments.add({
-              ...value, idReport: this.report()!.idReport, userId: this.auth.userId(), idCommentParent: null,
-              dateCreation: new Date().toISOString().slice(0, 16),
-            }),
+          : this.service.addComment(this.report()!.idReport, value['contenu']),
     });
   }
 

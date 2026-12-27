@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AirService } from '../../../features/air/services/air.service';
+import { VigilanceNotificationsService } from '../../../features/reports/services/vigilance-notifications.service';
 import { TripAlertsService } from '../../../features/trips/services/trip-alerts.service';
 import { toLabel } from '../../models/table-config';
 import { AuthService } from '../../../core/auth/auth.service';
@@ -25,9 +26,11 @@ export class Navbar {
   protected readonly auth = inject(AuthService);
   protected readonly air = inject(AirService);
   protected readonly trips = inject(TripAlertsService);
+  protected readonly vigilance = inject(VigilanceNotificationsService);
   private readonly router = inject(Router);
   protected readonly toLabel = toLabel;
-  protected readonly unread = computed(() => this.air.notifications().filter((n) => !n.lue).length + this.trips.alerts().filter((a) => !a.lue).length);
+  protected readonly unread = computed(() =>
+    [...this.air.notifications(), ...this.trips.alerts(), ...this.vigilance.notifications()].filter((n) => !n.lue).length);
 
   protected readonly today = new Date();
   protected readonly panel = signal<Panel | null>(null);
@@ -48,6 +51,7 @@ export class Navbar {
     if (closing !== 'notifications') return;
     if (this.air.notifications().some((n) => !n.lue)) this.air.marquerNotificationsLues();
     if (this.trips.alerts().some((a) => !a.lue)) this.trips.markRead();
+    if (this.vigilance.notifications().some((n) => !n.lue)) this.vigilance.markRead();
   }
 
   protected go(path: string): void {

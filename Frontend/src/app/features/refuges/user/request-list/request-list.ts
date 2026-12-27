@@ -9,7 +9,7 @@ import { StatusBadge } from '../../../../shared/components/status-badge/status-b
 import { FormRequest } from '../../../../shared/models/table-config';
 import { LabelPipe } from '../../../../shared/pipes/label.pipe';
 import { StatutAide, StatutMission } from '../../models/refuge.models';
-import { ZONE_FIELD } from '../../refuges.fields';
+import { ZONE_FIELD } from '../../../../shared/data/zones';
 import { RefugesService } from '../../services/refuges.service';
 
 /** Mes demandes, mon inscription de volontaire et mes missions. */

@@ -4,7 +4,6 @@ import { AuthService } from '../../../../core/auth/auth.service';
 import { EntityForm } from '../../../../shared/components/entity-form/entity-form';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { Row } from '../../../../shared/models/table-config';
-import { StatutSignalement } from '../../models/report.models';
 import { REPORT_FIELDS } from '../../reports.fields';
 import { ReportsService } from '../../services/reports.service';
 
@@ -31,10 +30,7 @@ export class ReportForm {
     if (current) {
       this.service.reports.update(current.idReport, value);
     } else {
-      this.service.reports.add({
-        ...value, userId: this.auth.userId(), statut: StatutSignalement.EN_ATTENTE, scoreFiabilite: 50,
-        dateCreation: new Date().toISOString().slice(0, 16),
-      });
+      this.service.reports.add(value);
     }
     this.back();
   }

@@ -7,6 +7,8 @@ export interface ApiCollectionOptions<T> {
   idKey: keyof T & string;
   /** Appelé après chaque création, modification ou suppression réussie. */
   changed: () => void;
+  /** Paramètres ajoutés à chaque lecture. */
+  params?: Record<string, string>;
   /** Conversion entre le JSON du backend et le modèle du front. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   fromApi?: (json: any) => T;
@@ -38,9 +40,13 @@ export class ApiCollection<T extends object> {
   }
 
   /** Lit les lignes sans les garder, par exemple celles d'un seul voyage. */
-  list(params: Record<string, string> = {}): Observable<T[]> {
-    const { url, fromApi } = this.options;
-    return this.http.get<T[]>(url, { params }).pipe(map((list) => (fromApi ? list.map(fromApi) : list)));
+  list(params: Record<string, string> = {}, url = this.options.url): Observable<T[]> {
+    const { fromApi } = this.options;
+    return this.http.get<T[] | { content: T[] }>(url, { params: { ...this.options.params, ...params } }).pipe(
+      // Signalements répond page par page : les lignes sont alors dans « content »
+      map((json) => (Array.isArray(json) ? json : json.content)),
+      map((list) => (fromApi ? list.map(fromApi) : list)),
+    );
   }
 
   set(list: T[]): void {

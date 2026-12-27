@@ -232,6 +232,57 @@
       ]
     },
     {
+      "clientId": "signalements-vigilance",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "signalements-vigilance-secret-dev",
+      "redirectUris": [
+        "http://localhost:8084/*"
+      ],
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "roles signalements-vigilance",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "signalements-vigilance",
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        },
+        {
+          "name": "userId",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "userId",
+            "claim.name": "userId",
+            "jsonType.label": "long",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        },
+        {
+          "name": "compteId",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-property-mapper",
+          "config": {
+            "user.attribute": "createdTimestamp",
+            "claim.name": "compteId",
+            "jsonType.label": "long",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
       "clientId": "angular",
       "enabled": true,
       "publicClient": true,
@@ -302,6 +353,19 @@
           }
         },
         {
+          "name": "roles signalements-vigilance",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "signalements-vigilance",
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        },
+        {
           "name": "userId",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-usermodel-attribute-mapper",
@@ -351,6 +415,9 @@
             ],
             "refuges": [
               "user"
+            ],
+            "signalements-vigilance": [
+              "user"
             ]
           }
         }
@@ -382,6 +449,14 @@
         }
       ],
       "refuges": [
+        {
+          "name": "user"
+        },
+        {
+          "name": "admin"
+        }
+      ],
+      "signalements-vigilance": [
         {
           "name": "user"
         },
@@ -426,6 +501,9 @@
         ],
         "refuges": [
           "admin"
+        ],
+        "signalements-vigilance": [
+          "admin"
         ]
       }
     },
@@ -462,6 +540,9 @@
           "user"
         ],
         "refuges": [
+          "user"
+        ],
+        "signalements-vigilance": [
           "user"
         ]
       }

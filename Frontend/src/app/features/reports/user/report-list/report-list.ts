@@ -6,6 +6,7 @@ import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/conf
 import { FormModal } from '../../../../shared/components/form-modal/form-modal';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
+import { zoneName } from '../../../../shared/data/zones';
 import { FormRequest } from '../../../../shared/models/table-config';
 import { LabelPipe } from '../../../../shared/pipes/label.pipe';
 import { NotificationSubscription } from '../../models/report.models';
@@ -21,6 +22,7 @@ import { ReportsService } from '../../services/reports.service';
 })
 export class ReportList {
   protected readonly service = inject(ReportsService);
+  protected readonly zoneName = zoneName;
   private readonly auth = inject(AuthService);
 
   protected readonly form = signal<FormRequest | null>(null);
@@ -41,12 +43,12 @@ export class ReportList {
       save: (value) =>
         subscription
           ? this.service.subscriptions.update(subscription.idSubscription, value)
-          : this.service.subscriptions.add({ ...value, userId: this.auth.userId() }),
+          : this.service.subscriptions.add(value),
     });
   }
 
   protected deleteReport(idReport: number): void {
-    this.pendingDelete.set(() => this.service.removeReport(idReport));
+    this.pendingDelete.set(() => this.service.reports.remove(idReport));
   }
 
   protected deleteSubscription(id: number): void {

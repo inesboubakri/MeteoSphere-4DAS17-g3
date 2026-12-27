@@ -46,7 +46,7 @@ def inscrire_eureka():
 def niveau_danger(zone: str) -> str | None:
     """Niveau de vigilance le plus haut de la zone, ou None : l'aide ne doit jamais attendre un service arrêté."""
     try:
-        page = eureka.do_service('SIGNALEMENTS-VIGILANCE', '/vigilance/zones?size=200', return_type='json',
+        page = eureka.do_service('SIGNALEMENTS-VIGILANCE', '/api/vigilance/zones?size=100', return_type='json',
                                  prefer_ip=True, timeout=3)
         niveaux = [v['niveau'] for v in page['content'] if code_zone(v['zone']) == zone and v['niveau'] in NIVEAUX]
         return max(niveaux, key=NIVEAUX.index, default=None)

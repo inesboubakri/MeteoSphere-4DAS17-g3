@@ -68,6 +68,13 @@
                   <span class="muted">{{ alert.date | date: 'dd/MM HH:mm' }} · {{ alert.message }}</span>
                 </button>
               }
+              @for (notification of vigilance.notifications(); track notification.id) {
+                <button type="button" class="notification" [class.new]="!notification.lue"
+                  (click)="toggle('notifications'); go('/app/signalements/vigilance')">
+                  📢 {{ notification.titre }}
+                  <span class="muted">{{ notification.envoyeLe | date: 'dd/MM HH:mm' }} · {{ notification.message }}</span>
+                </button>
+              }
               @for (notification of air.notifications(); track notification.id) {
                 <button type="button" class="notification" [class.new]="!notification.lue"
                   (click)="toggle('notifications'); go('/app/air/' + notification.zoneId)">
@@ -75,7 +82,7 @@
                   <span class="muted">{{ notification.date | date: 'dd/MM HH:mm' }} · {{ notification.polluant }}</span>
                 </button>
               }
-              @if (!air.notifications().length && !trips.alerts().length) {
+              @if (!air.notifications().length && !trips.alerts().length && !vigilance.notifications().length) {
                 <p class="muted">Aucune notification.</p>
               }
             }

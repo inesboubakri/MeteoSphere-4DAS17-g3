@@ -6,6 +6,7 @@
     <toRun name="Gateway" type="SpringBootApplicationConfigurationType" />
     <toRun name="Prevision" type="SpringBootApplicationConfigurationType" />
     <toRun name="Refuges" type="ShConfigurationType" />
+    <toRun name="Signalements" type="SpringBootApplicationConfigurationType" />
     <toRun name="Voyages" type="SpringBootApplicationConfigurationType" />
     <method v="2" />
   </configuration>

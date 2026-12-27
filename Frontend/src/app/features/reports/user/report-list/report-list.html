@@ -11,10 +11,12 @@
           <app-status-badge [status]="report.statut" />
         </div>
         <p>{{ report.description }}</p>
-        <p class="muted">{{ report.dateCreation | date: 'dd/MM HH:mm' }} · {{ report.zoneId }}</p>
+        <p class="muted">{{ report.dateCreation | date: 'dd/MM HH:mm' }} · {{ zoneName(report.zoneId) }}</p>
         <div class="row">
           <a class="btn btn-small btn-dark" [routerLink]="[report.idReport]">Voir</a>
-          <a class="btn btn-small" [routerLink]="[report.idReport, 'modifier']">Modifier</a>
+          @if (report.statut === 'EN_ATTENTE') {
+            <a class="btn btn-small" [routerLink]="[report.idReport, 'modifier']">Modifier</a>
+          }
           <button type="button" class="btn btn-small btn-danger" (click)="deleteReport(report.idReport)">Supprimer</button>
         </div>
       </article>
@@ -26,7 +28,7 @@
   <section class="card">
     <h2>Mes badges</h2>
     @for (badge of badges(); track badge.idBadge) {
-      <p>🏅 <strong>{{ badge.nom }}</strong> <span class="muted">{{ badge.description }} · {{ badge.dateObtention | date: 'dd/MM/yyyy' }}</span></p>
+      <p>🏅 <strong>{{ badge.type | label }}</strong>&nbsp;<span class="muted">· {{ badge.dateObtention | date: 'dd/MM/yyyy' }}</span></p>
     } @empty {
       <p class="muted">Pas encore de badge.</p>
     }
@@ -39,14 +41,14 @@
     </div>
     @for (subscription of subscriptions(); track subscription.idSubscription) {
       <div class="row spread line">
-        <span>{{ subscription.typeRisque | label }} · {{ subscription.zoneId }} <span class="muted">({{ subscription.canal | label }})</span></span>
+        <span>{{ subscription.typeRisque ?? 'TOUS_LES_RISQUES' | label }} · {{ zoneName(subscription.zoneId) }}</span>
         <span class="row">
           <button type="button" class="btn btn-small" (click)="editSubscription(subscription)">Modifier</button>
           <button type="button" class="btn btn-small btn-danger" (click)="deleteSubscription(subscription.idSubscription)">Supprimer</button>
         </span>
       </div>
     } @empty {
-      <p class="muted">Aucun abonnement.</p>
+      <p class="muted">Aucun abonnement. Suivez une zone pour être prévenu dans la cloche.</p>
     }
   </section>
 
@@ -55,7 +57,8 @@
     <div class="grid">
       @for (report of others(); track report.idReport) {
         <article class="card card-soft">
-          <h3>{{ report.type | label }} · {{ report.zoneId }}</h3>
+          <h3>{{ report.type | label }} · {{ zoneName(report.zoneId) }}</h3>
+          <app-status-badge [status]="report.statut" />
           <p>{{ report.description }}</p>
           <a class="btn btn-small" [routerLink]="[report.idReport]">Voter ou commenter</a>
         </article>

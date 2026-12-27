@@ -1,13 +1,14 @@
-// Modèles du diagramme de classes « Signalements & Vigilance ».
+// Modèles du microservice Signalements & Vigilance.
 export enum TypePhenomene {
-  INONDATION = 'INONDATION', ORAGE_VIOLENT = 'ORAGE_VIOLENT', GRELE = 'GRELE', CANICULE = 'CANICULE', INCENDIE = 'INCENDIE',
-  BROUILLARD_DENSE = 'BROUILLARD_DENSE', POLLUTION_VISIBLE = 'POLLUTION_VISIBLE', VENT_FORT = 'VENT_FORT',
+  INONDATION = 'INONDATION', ORAGE = 'ORAGE', GRELE = 'GRELE', CANICULE = 'CANICULE', INCENDIE = 'INCENDIE',
+  BROUILLARD = 'BROUILLARD', POLLUTION = 'POLLUTION', VENT_FORT = 'VENT_FORT',
 }
-export enum Gravite { FAIBLE = 'FAIBLE', MODEREE = 'MODEREE', FORTE = 'FORTE', CRITIQUE = 'CRITIQUE' }
-export enum StatutSignalement { EN_ATTENTE = 'EN_ATTENTE', VALIDE = 'VALIDE', REJETE = 'REJETE', RESOLU = 'RESOLU' }
+/** Dans cet ordre, le backend les note de 1 à 5. */
+export enum Gravite { TRES_FAIBLE = 'TRES_FAIBLE', FAIBLE = 'FAIBLE', MODEREE = 'MODEREE', FORTE = 'FORTE', CRITIQUE = 'CRITIQUE' }
+export enum StatutSignalement { EN_ATTENTE = 'EN_ATTENTE', VALIDE = 'VALIDE', REJETE = 'REJETE' }
 export enum TypeVote { CONFIRME = 'CONFIRME', CONTESTE = 'CONTESTE' }
 export enum NiveauVigilance { VERT = 'VERT', JAUNE = 'JAUNE', ORANGE = 'ORANGE', ROUGE = 'ROUGE' }
-export enum CanalNotification { EMAIL = 'EMAIL', IN_APP = 'IN_APP' }
+export enum TypeBadge { PREMIER_SIGNALEMENT = 'PREMIER_SIGNALEMENT', CONTRIBUTEUR_FIABLE = 'CONTRIBUTEUR_FIABLE', SENTINELLE = 'SENTINELLE' }
 
 export interface Report {
   idReport: number;
@@ -15,8 +16,8 @@ export interface Report {
   type: TypePhenomene;
   gravite: Gravite;
   description: string;
-  latitude: number;
-  longitude: number;
+  latitude: number | null;
+  longitude: number | null;
   zoneId: string;
   dateCreation: string;
   statut: StatutSignalement;
@@ -27,14 +28,12 @@ export interface ReportPhoto {
   idPhoto: number;
   idReport: number;
   url: string;
-  dateUpload: string;
 }
 
 export interface Comment {
   idComment: number;
   idReport: number;
   userId: number;
-  idCommentParent: number | null;
   contenu: string;
   dateCreation: string;
 }
@@ -44,14 +43,12 @@ export interface Vote {
   idReport: number;
   userId: number;
   valeur: TypeVote;
-  dateVote: string;
 }
 
 export interface Badge {
   idBadge: number;
   userId: number;
-  nom: string;
-  description: string;
+  type: TypeBadge;
   dateObtention: string;
 }
 
@@ -67,19 +64,29 @@ export interface VigilanceZone {
 
 export interface OfficialBulletin {
   idBulletin: number;
-  idVigilance: number;
+  /** 0 : bulletin automatique, écrit après une alerte de Prévisions, Air & Santé ou d'une station. */
   meteorologueId: number;
-  titre: string;
+  zoneId: string;
+  typeRisque: TypePhenomene;
   message: string;
   niveau: NiveauVigilance;
   dateDebut: string;
   dateFin: string;
 }
 
+/** typeRisque vide : tous les risques de la zone. */
 export interface NotificationSubscription {
   idSubscription: number;
   userId: number;
   zoneId: string;
-  typeRisque: TypePhenomene;
-  canal: CanalNotification;
+  typeRisque: TypePhenomene | null;
+}
+
+export interface VigilanceNotification {
+  id: number;
+  envoyeLe: string;
+  zone: string;
+  titre: string;
+  message: string;
+  lue: boolean;
 }

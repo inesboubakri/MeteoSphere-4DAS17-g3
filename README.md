@@ -20,8 +20,9 @@ Les diagrammes sont dans [Documentation/Diagrams](Documentation/Diagrams).
 | Prévisions | `Backend/Prevision` | Spring Boot | PostgreSQL + cache Redis | 8083 |
 | Air & Santé | `Backend/air_et_sante` | Spring Boot | PostgreSQL | 8086 |
 | Planificateur de voyages | `Backend/Planificateur de voyage` | Spring Boot | Neo4j | 8087 |
+| Signalements & Vigilance | `Backend/Signalements_vigilance` | Spring Boot | MySQL | 8084 |
 
-Ingestion, Stations & IoT et Signalements & Vigilance sont développés dans leurs propres branches. Leurs pages existent déjà dans le front, avec des données fictives.
+Ingestion et Stations & IoT sont développés dans leurs propres branches. Leurs pages existent déjà dans le front, avec des données fictives.
 
 | Infrastructure | Rôle | Adresse |
 |---|---|---|
@@ -37,7 +38,7 @@ Ingestion, Stations & IoT et Signalements & Vigilance sont développés dans leu
 
 Il faut Java 21, Python 3.12 ou plus, Node.js, PostgreSQL (bases `prevision_db` et `air_et_sante_db`), RabbitMQ et Docker. Redis est facultatif.
 
-1. Neo4j : `docker compose up -d neo4j` dans `Backend`.
+1. Neo4j et MySQL (port 3307) : `docker compose up -d neo4j mysql` dans `Backend`.
 2. Keycloak : `Backend/keycloak/start-keycloak.bat`.
 3. Tous les services : bouton **MeteoSphere** d'IntelliJ. L'ordre n'a pas d'importance, chaque service attend le Config Server.
 4. Le site : `npm install`, puis `npm start` dans `Frontend` ; ouvrir http://localhost:4200.
@@ -45,7 +46,7 @@ Il faut Java 21, Python 3.12 ou plus, Node.js, PostgreSQL (bases `prevision_db` 
 ### Avec Docker
 
 ```bash
-# dans chaque dossier Java de Backend : config-server, eureka, Gateway, Prevision, air_et_sante, Planificateur de voyage
+# dans chaque dossier Java de Backend : config-server, eureka, Gateway, Prevision, air_et_sante, Planificateur de voyage, Signalements_vigilance
 ./mvnw clean package -DskipTests
 # puis dans Backend : tout le projet, front compris
 docker compose up -d --build
@@ -79,6 +80,7 @@ gemini.api.key=...
 | Prévisions | Ingestion | Précision d'un modèle | Erreur 503 : une précision ne s'invente pas |
 | Prévisions | Open-Meteo | Prévisions réelles des modèles ECMWF, GFS et ICON | Prévisions déjà enregistrées |
 | Refuges | Signalements & Vigilance | Danger d'une zone | La demande d'aide est enregistrée sans le danger |
+| Signalements & Vigilance | Prévisions | Vérifier un signalement | Erreur 503 : pas de vérification |
 
 Dans les services Spring, un disjoncteur (Resilience4j) arrête d'appeler un service en panne pendant 30 secondes. Son état est visible dans `/api/actuator/health`.
 
@@ -86,12 +88,13 @@ Dans les services Spring, un disjoncteur (Resilience4j) arrête d'appeler un ser
 
 | Événement | Publié par | Lu par |
 |---|---|---|
-| `forecast.updated` | Prévisions | Air & Santé, Voyages |
-| `air.quality.changed` | Air & Santé | Voyages, Refuges |
+| `forecast.updated` | Prévisions | Air & Santé, Voyages, Signalements & Vigilance |
+| `air.quality.changed` | Air & Santé | Voyages, Refuges, Signalements & Vigilance |
 | `trip.weather.alert` | Voyages | (abonnés à venir) |
-| `help.requested` | Refuges | (abonnés à venir) |
-| `measurement.received` | Ingestion, Stations & IoT | Prévisions, Air & Santé |
+| `help.requested` | Refuges | Signalements & Vigilance |
+| `measurement.received` | Ingestion, Stations & IoT | Prévisions, Air & Santé, Signalements & Vigilance |
 | `vigilance.level.changed` | Signalements & Vigilance | Voyages, Refuges |
+| `report.created` | Signalements & Vigilance | (abonnés à venir) |
 
 Chaque service qui lit un événement a sa propre queue. `zoneId` est le code de la ville (`TUN`), suivi si besoin d'un numéro (`TUN-01`). Exemple `measurement.received` :
 

@@ -22,7 +22,8 @@ class ConfigServerApplicationTests {
 
     @Test
     void chaqueServiceRecoitSonFichierEtLaConfigurationCommune() {
-        for (var service : Map.of("gateway", 8085, "prevision", 8083, "air-et-sante", 8086, "refuges", 8081).entrySet()) {
+        for (var service : Map.of("gateway", 8085, "prevision", 8083, "air-et-sante", 8086, "refuges", 8081,
+                "signalements-vigilance", 8084).entrySet()) {
             List<PropertySource> sources = sources(service.getKey());
             assertEquals(2, sources.size(), service.getKey());
             assertEquals(String.valueOf(service.getValue()), sources.getFirst().getSource().get("server.port").toString());
@@ -33,7 +34,8 @@ class ConfigServerApplicationTests {
 
     @Test
     void aucunSecretDansConfigRepo() {
-        for (String service : List.of("gateway", "prevision", "air-et-sante", "planificateur-voyages", "refuges")) {
+        for (String service : List.of("gateway", "prevision", "air-et-sante", "planificateur-voyages", "refuges",
+                "signalements-vigilance")) {
             sources(service).forEach(s -> s.getSource().forEach((cle, valeur) -> {
                 if (cle.toString().matches(".*(password|api\\.key|secret).*")) {
                     assertTrue(valeur.toString().isEmpty() || valeur.toString().startsWith("${"), cle + " doit rester hors de Git");
