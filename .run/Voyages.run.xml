@@ -5,6 +5,7 @@
     </envs>
     <module name="PlanificateurDeVoyage" />
     <option name="SPRING_BOOT_MAIN_CLASS" value="tn.esprit.planificateurdevoyage.PlanificateurDeVoyageApplication" />
+    <option name="VM_PARAMETERS" value="-Xmx256m" />
     <method v="2">
       <option name="Make" enabled="true" />
     </method>

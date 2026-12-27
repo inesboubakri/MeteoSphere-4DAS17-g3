@@ -1,5 +1,5 @@
 @if (station(); as current) {
-  <app-page-header [heading]="current.nom">
+  <app-page-header [heading]="current.nom" [subtitle]="zoneName(current.zoneId)">
     <a class="btn" routerLink="..">Retour</a>
   </app-page-header>
   <div class="grid">
@@ -9,8 +9,17 @@
           <h2>{{ entry.sensor.type | label }}</h2>
           <app-status-badge [status]="entry.sensor.statut" />
         </div>
+        @if (entry.sensor.panne) {
+          <p class="muted">{{ entry.sensor.panne }}</p>
+        }
+        @if (entry.stats; as stats) {
+          <p class="muted">
+            Sur 24 h : de {{ stats.min | number: '1.0-1' }} à {{ stats.max | number: '1.0-1' }} {{ entry.sensor.unite }},
+            moyenne {{ stats.moyenne | number: '1.0-1' }}. Disponible {{ stats.disponibilite }} % du temps.
+          </p>
+        }
         @for (reading of entry.readings; track reading.idMeasurement) {
-          <p><strong>{{ reading.valeur }} {{ reading.unite }}</strong> <span class="muted">{{ reading.timestamp | date: 'dd/MM HH:mm' }}</span></p>
+          <p class="row spread"><strong>{{ reading.valeur | number: '1.0-1' }} {{ reading.unite }}</strong> <span class="muted">{{ reading.timestamp | date: 'dd/MM HH:mm' }}</span></p>
         } @empty {
           <p class="muted">Aucun relevé.</p>
         }

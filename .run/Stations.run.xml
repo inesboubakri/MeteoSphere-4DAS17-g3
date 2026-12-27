@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Stations" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+    <module name="stations-iot" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="tn.esprit.stations.StationsIotApplication" />
+    <option name="VM_PARAMETERS" value="-Xmx256m" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

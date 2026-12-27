@@ -5,6 +5,7 @@
     </envs>
     <module name="air_et_sante" />
     <option name="SPRING_BOOT_MAIN_CLASS" value="tn.esprit.air_et_sante.AirEtSanteApplication" />
+    <option name="VM_PARAMETERS" value="-Xmx256m" />
     <method v="2">
       <option name="Make" enabled="true" />
     </method>

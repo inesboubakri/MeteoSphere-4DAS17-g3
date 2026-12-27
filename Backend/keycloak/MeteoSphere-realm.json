@@ -334,6 +334,82 @@
       ]
     },
     {
+      "clientId": "stations-iot",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "stations-iot-secret-dev",
+      "redirectUris": [
+        "http://localhost:8088/*"
+      ],
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "roles stations-iot",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "stations-iot",
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        },
+        {
+          "name": "userId",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "userId",
+            "claim.name": "userId",
+            "jsonType.label": "long",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        },
+        {
+          "name": "compteId",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-property-mapper",
+          "config": {
+            "user.attribute": "createdTimestamp",
+            "claim.name": "compteId",
+            "jsonType.label": "long",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "capteurs",
+      "description": "Connexion des capteurs : ils n'ont que le droit d'envoyer des mesures",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "capteurs-secret-dev",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "roles stations-iot",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "stations-iot",
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
       "clientId": "angular",
       "enabled": true,
       "publicClient": true,
@@ -430,6 +506,19 @@
           }
         },
         {
+          "name": "roles stations-iot",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-client-role-mapper",
+          "config": {
+            "usermodel.clientRoleMapping.clientId": "stations-iot",
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "true"
+          }
+        },
+        {
           "name": "userId",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-usermodel-attribute-mapper",
@@ -485,6 +574,9 @@
             ],
             "ingestion": [
               "user"
+            ],
+            "stations-iot": [
+              "user"
             ]
           }
         }
@@ -538,6 +630,17 @@
         {
           "name": "admin"
         }
+      ],
+      "stations-iot": [
+        {
+          "name": "user"
+        },
+        {
+          "name": "admin"
+        },
+        {
+          "name": "capteur"
+        }
       ]
     }
   },
@@ -582,6 +685,9 @@
         ],
         "ingestion": [
           "admin"
+        ],
+        "stations-iot": [
+          "admin"
         ]
       }
     },
@@ -625,6 +731,19 @@
         ],
         "ingestion": [
           "user"
+        ],
+        "stations-iot": [
+          "user"
+        ]
+      }
+    },
+    {
+      "username": "service-account-capteurs",
+      "enabled": true,
+      "serviceAccountClientId": "capteurs",
+      "clientRoles": {
+        "stations-iot": [
+          "capteur"
         ]
       }
     }

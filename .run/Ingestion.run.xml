@@ -2,6 +2,7 @@
   <configuration default="false" name="Ingestion" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
     <module name="ingestion" />
     <option name="SPRING_BOOT_MAIN_CLASS" value="tn.esprit.ingestion.IngestionApplication" />
+    <option name="VM_PARAMETERS" value="-Xmx256m" />
     <method v="2">
       <option name="Make" enabled="true" />
     </method>

@@ -10,5 +10,10 @@ import { stationsTables } from '../stations.tables';
   styleUrl: './admin-station-list.css',
 })
 export class AdminStationList {
-  protected readonly tables = stationsTables(inject(StationsService));
+  private readonly service = inject(StationsService);
+  protected readonly tables = stationsTables(this.service);
+
+  constructor() {
+    this.service.watch(() => this.service.load());
+  }
 }

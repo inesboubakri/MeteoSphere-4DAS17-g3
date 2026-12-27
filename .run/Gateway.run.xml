@@ -2,6 +2,7 @@
   <configuration default="false" name="Gateway" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
     <module name="Gateway" />
     <option name="SPRING_BOOT_MAIN_CLASS" value="tn.esprit.gateway.GatewayApplication" />
+    <option name="VM_PARAMETERS" value="-Xmx256m" />
     <method v="2">
       <option name="Make" enabled="true" />
     </method>

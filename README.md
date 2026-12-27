@@ -22,8 +22,7 @@ Les diagrammes sont dans [Documentation/Diagrams](Documentation/Diagrams).
 | Planificateur de voyages | `Backend/Planificateur de voyage` | Spring Boot | Neo4j | 8087 |
 | Signalements & Vigilance | `Backend/Signalements_vigilance` | Spring Boot | MySQL | 8084 |
 | Ingestion | `Backend/ingestion` | Spring Boot | MongoDB | 8082 |
-
-Stations & IoT est développé dans sa propre branche. Ses pages existent déjà dans le front, avec des données fictives.
+| Stations & IoT | `Backend/stations_iot` | Spring Boot WebFlux | MongoDB | 8088 |
 
 | Infrastructure | Rôle | Adresse |
 |---|---|---|
@@ -47,7 +46,7 @@ Il faut Java 21, Python 3.12 ou plus, Node.js, PostgreSQL (bases `prevision_db` 
 ### Avec Docker
 
 ```bash
-# dans chaque dossier Java de Backend : config-server, eureka, Gateway, Prevision, air_et_sante, Planificateur de voyage, Signalements_vigilance, ingestion
+# dans chaque dossier Java de Backend : config-server, eureka, Gateway, Prevision, air_et_sante, Planificateur de voyage, Signalements_vigilance, ingestion, stations_iot
 ./mvnw clean package -DskipTests
 # puis dans Backend : tout le projet, front compris
 docker compose up -d --build
@@ -73,6 +72,8 @@ gemini.api.key=...
 
 ### Synchrone (OpenFeign, à travers Eureka)
 
+Stations & IoT utilise `@HttpExchange`, l'équivalent non bloquant, car OpenFeign ne fonctionne pas avec WebFlux.
+
 | Appelant | Appelé | Pourquoi | Si le service appelé est en panne |
 |---|---|---|---|
 | Air & Santé | Prévisions | Vent d'une zone | Dernier vent reçu par RabbitMQ |
@@ -83,6 +84,7 @@ gemini.api.key=...
 | Refuges | Signalements & Vigilance | Danger d'une zone | La demande d'aide est enregistrée sans le danger |
 | Signalements & Vigilance | Prévisions | Vérifier un signalement | Erreur 503 : pas de vérification |
 | Ingestion | Air & Santé | Polluants et seuils d'alerte | Erreur 503 : un seuil ne s'invente pas |
+| Stations & IoT | Ingestion | Vérifier la zone d'une station ; vraie météo pour le simulateur | Erreur 503 : une zone ne se devine pas ; le simulateur attend |
 
 Dans les services Spring, un disjoncteur (Resilience4j) arrête d'appeler un service en panne pendant 30 secondes. Son état est visible dans `/api/actuator/health`.
 
@@ -108,32 +110,22 @@ Chaque service qui lit un événement a sa propre queue. `zoneId` est le code de
   "zoneId": "TUN",
   "type": "temperature",
   "value": 18.5,
-  "unit": "C",
+  "unit": "°C",
   "timestamp": "2026-12-26T10:00:00Z"
 }
 ```
 
-### Ajouter Stations & IoT
+### Effet de chaque mesure
 
-Ce que le service doit respecter pour fonctionner avec les autres :
-
-| Sujet | Règle |
-|---|---|
-| Port | 8088 (8084 est pris par Signalements & Vigilance) |
-| Nom Eureka et client Keycloak | `stations-iot` |
-| Base | MongoDB déjà lancé par Docker (port 27017), base `stations_db` |
-| Adresses | `/api/stations`, `/api/sensors`, `/api/measurements`, `/api/maintenance-interventions` |
-| Droits | `user` lit stations, capteurs et mesures ; `admin` gère tout |
-| Synchrone | Vérifier la zone d'une station : `GET /api/monitored-zones/{code}` d'Ingestion, avec le token reçu (404 si la zone n'existe pas) |
-| Asynchrone | Publier chaque mesure dans `measurement.received`, au format ci-dessus : une mesure par message, `timestamp` en UTC |
+Stations & IoT publie une mesure par message, reçue d'un capteur en HTTP ou en MQTT ([détails](Backend/stations_iot/README.md)). `timestamp` est en UTC.
 
 | `type` | `unit` | Effet |
 |---|---|---|
-| `temperature` | `C` | Prévisions corrige ses températures ; Signalements surveille la canicule |
+| `temperature` | `°C` | Prévisions corrige ses températures ; Signalements surveille la canicule |
 | `wind_speed` | `km/h` | Signalements : vent fort dès 60, rouge dès 80 |
 | `precipitation` | `mm` | Signalements : inondation dès 20, rouge dès 50 |
 | `pm25`, `pm10`, `no2`, `so2`, `co`, `o3` | `µg/m3` | Air & Santé ajoute un relevé |
-| `humidity`, `pressure` | `%`, `hPa` | Aucun pour l'instant |
+| `humidity`, `pressure`, `co2` | `%`, `hPa`, `ppm` | Aucun pour l'instant |
 
 ## Tests
 
