@@ -1,0 +1,27 @@
+<div class="scene">
+  <app-auth-background />
+
+  <div class="auth card">
+    <h1>Inscription</h1>
+
+    <p class="muted">
+      Créez votre compte MeteoSphere en toute sécurité.
+    </p>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="submit()">
+      Créer mon compte avec Keycloak
+    </button>
+
+    <p class="muted">
+      Déjà inscrit ?
+      <a routerLink="/connexion">Se connecter</a>
+    </p>
+  </div>
+</div>

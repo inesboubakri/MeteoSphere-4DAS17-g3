@@ -1,0 +1,56 @@
+/* Couleurs de Frontend/src/styles.css */
+:root {
+  --navy: #1b2640;
+  --orange: #f5822a;
+  --orange-dark: #d96c19;
+  --border: #e8e9ee;
+  --text-soft: #6d7488;
+  --pf-v5-global--FontFamily--text: 'Segoe UI', system-ui, sans-serif;
+  --pf-v5-global--FontFamily--heading: 'Segoe UI', system-ui, sans-serif;
+  --pf-v5-global--Color--100: var(--navy);
+  --pf-v5-global--primary-color--100: var(--orange);
+  --pf-v5-global--link--Color: var(--navy);
+  --pf-v5-global--link--Color--hover: var(--orange-dark);
+}
+
+.login-pf body {
+  background: #a9dde0 url('../img/fond.svg') no-repeat center center fixed;
+  background-size: cover;
+  color: var(--navy);
+}
+
+.pf-v5-c-login__container { grid-template-columns: minmax(0, 26rem); justify-content: center; }
+
+#kc-header-wrapper {
+  color: var(--navy) !important;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.pf-v5-c-login__main {
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 8px 28px rgba(27, 38, 64, 0.08);
+  overflow: hidden;
+}
+.pf-v5-c-login__main-header { border-top: 0; }
+#kc-page-title { color: var(--navy); font-weight: 600; }
+
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--before--BorderWidth: 0;
+  --pf-v5-c-form-control--after--BorderBottomWidth: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #ffffff;
+  overflow: hidden;
+}
+.pf-v5-c-form-control::before, .pf-v5-c-form-control::after { border: 0 !important; }
+.pf-v5-c-form-control:focus-within { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(245, 130, 42, 0.2); }
+.pf-v5-c-form-control > input { color: var(--navy); outline: 0; }
+.pf-v5-c-input-group { gap: 0.4rem; }
+.pf-v5-c-button.pf-m-control { border-radius: 12px; border: 1px solid var(--border); color: var(--text-soft); }
+.pf-v5-c-button.pf-m-control::after { border: 0; }
+
+.pf-v5-c-button.pf-m-primary { background: var(--orange); border-radius: 12px; }
+.pf-v5-c-button.pf-m-primary:hover, .pf-v5-c-button.pf-m-primary:focus { background: var(--orange-dark); }

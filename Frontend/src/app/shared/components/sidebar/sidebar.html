@@ -1,0 +1,14 @@
+<nav class="sidebar" [class.open]="open()" aria-label="Menu principal">
+  <span class="logo"><app-icon name="cloud" /></span>
+  @for (item of items(); track item.path) {
+    <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.path === '/app' || item.path === '/admin' }"
+      [title]="item.label" (click)="navigated.emit()">
+      <app-icon [name]="item.icon" />
+      <span class="label">{{ item.label }}</span>
+    </a>
+  }
+  <button type="button" class="logout" title="Se déconnecter" (click)="loggedOut.emit()">
+    <app-icon name="logout" />
+    <span class="label">Se déconnecter</span>
+  </button>
+</nav>

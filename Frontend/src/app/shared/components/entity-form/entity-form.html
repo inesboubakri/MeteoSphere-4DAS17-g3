@@ -1,0 +1,46 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  @for (field of fields(); track field.key) {
+    <div class="field">
+      @if (field.type === 'checkbox') {
+        <label class="check"><input type="checkbox" [formControlName]="field.key" /> {{ field.label }}</label>
+      } @else {
+        <label [for]="'f-' + field.key">{{ field.label }}@if (field.required) { * }</label>
+        @switch (field.type) {
+          @case ('select') {
+            <select [id]="'f-' + field.key" [formControlName]="field.key">
+              <option [ngValue]="null">— Choisir —</option>
+              @for (option of field.options; track option.value) {
+                <option [ngValue]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          }
+          @case ('textarea') {
+            <textarea [id]="'f-' + field.key" [formControlName]="field.key" rows="3"></textarea>
+          }
+          @case ('number') {
+            <input [id]="'f-' + field.key" type="number" step="any" [formControlName]="field.key" />
+          }
+          @case ('date') {
+            <input [id]="'f-' + field.key" type="date" [formControlName]="field.key" />
+          }
+          @case ('datetime-local') {
+            <input [id]="'f-' + field.key" type="datetime-local" [formControlName]="field.key" />
+          }
+          @case ('time') {
+            <input [id]="'f-' + field.key" type="time" [formControlName]="field.key" />
+          }
+          @default {
+            <input [id]="'f-' + field.key" type="text" [formControlName]="field.key" />
+          }
+        }
+      }
+      @if (errorFor(field); as message) {
+        <p class="error">{{ message }}</p>
+      }
+    </div>
+  }
+  <div class="row actions">
+    <button type="button" class="btn" (click)="cancelled.emit()">Annuler</button>
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+  </div>
+</form>

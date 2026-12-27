@@ -1,0 +1,24 @@
+@if (station(); as current) {
+  <app-page-header [heading]="current.nom">
+    <a class="btn" routerLink="..">Retour</a>
+  </app-page-header>
+  <div class="grid">
+    @for (entry of sensors(); track entry.sensor.idSensor) {
+      <article class="card">
+        <div class="row spread">
+          <h2>{{ entry.sensor.type | label }}</h2>
+          <app-status-badge [status]="entry.sensor.statut" />
+        </div>
+        @for (reading of entry.readings; track reading.idMeasurement) {
+          <p><strong>{{ reading.valeur }} {{ reading.unite }}</strong> <span class="muted">{{ reading.timestamp | date: 'dd/MM HH:mm' }}</span></p>
+        } @empty {
+          <p class="muted">Aucun relevé.</p>
+        }
+      </article>
+    } @empty {
+      <p class="empty">Aucun capteur.</p>
+    }
+  </div>
+} @else {
+  <p class="empty">Station introuvable.</p>
+}

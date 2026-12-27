@@ -1,0 +1,18 @@
+<app-page-header heading="Destinations" subtitle="Choisissez où partir selon le climat." />
+<div class="stack">
+  <app-map [markers]="markers()" />
+  <div class="grid">
+    @for (card of cards(); track card.destination.idDestination) {
+      <article class="card">
+        <h2>{{ card.destination.nom }}</h2>
+        <p class="muted">{{ card.destination.pays }} · {{ card.destination.type | label }}</p>
+        <p>{{ card.destination.description }}</p>
+        @for (climate of card.climates; track climate.idClimate) {
+          <p class="muted">Mois {{ climate.mois }} : {{ climate.temperatureMoy }}°C, score {{ climate.scoreSaison }}/100</p>
+        }
+      </article>
+    } @empty {
+      <p class="empty">Aucune destination.</p>
+    }
+  </div>
+</div>

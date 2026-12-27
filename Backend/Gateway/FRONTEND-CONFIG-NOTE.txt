@@ -1,0 +1,7 @@
+Configuration frontend requise pour ce Gateway :
+
+Dans Frontend/src/app/features/ingestion/ingestion.config.ts :
+export const INGESTION_API_URL = 'http://localhost:8085/ingestion/api';
+
+Les requêtes sont ensuite transmises par le Gateway vers le backend INGESTION,
+qui expose ses contrôleurs sous le context-path /api.

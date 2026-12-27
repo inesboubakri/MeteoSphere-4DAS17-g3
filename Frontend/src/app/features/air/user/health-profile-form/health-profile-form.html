@@ -1,0 +1,4 @@
+<app-page-header heading="Mon profil santé" />
+<div class="card form">
+  <app-entity-form [fields]="fields" [value]="profile()" (saved)="save($event)" (cancelled)="back()" />
+</div>

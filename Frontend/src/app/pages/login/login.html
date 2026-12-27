@@ -1,0 +1,26 @@
+<div class="scene">
+  <app-auth-background />
+
+  <div class="auth card">
+    <h1>Connexion</h1>
+
+    <p class="muted">
+      Connectez-vous à votre espace MeteoSphere en toute sécurité.
+    </p>
+
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+
+    <button
+      type="button"
+      class="btn btn-primary"
+      (click)="submit()">
+      Se connecter avec Keycloak
+    </button>
+
+    <p class="muted">
+      L'authentification est sécurisée par Keycloak.
+    </p>
+  </div>
+</div>

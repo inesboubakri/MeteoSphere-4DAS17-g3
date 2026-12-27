@@ -1,0 +1,29 @@
+# Java / Maven
+**/target/
+**/build/
+**/.gradle/
+
+# IDE
+**/.idea/
+**/*.iml
+
+# Angular / Node
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+
+# Logs et fichiers temporaires
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Variables d'environnement
+.env
+.env.*
+!.env.example
+
+# Environnements Postman locaux
+**/*local.postman_environment.json
+Backend/keycloak/MeteoSphere-realm.json

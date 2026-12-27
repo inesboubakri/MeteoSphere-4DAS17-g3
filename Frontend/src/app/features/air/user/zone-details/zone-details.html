@@ -1,0 +1,29 @@
+@if (zone(); as current) {
+  <app-page-header [heading]="current.nom" [subtitle]="current.type | label">
+    <a class="btn" routerLink="..">Retour</a>
+  </app-page-header>
+  <div class="grid">
+    <section class="card">
+      <h2>Relevés</h2>
+      @for (reading of readings(); track reading.idReading) {
+        <p>
+          <app-status-badge [status]="reading.indice" />
+          {{ service.pollutantName(reading.idPollutant) }} : {{ reading.concentration }}
+          <span class="muted">{{ reading.dateMesure | date: 'dd/MM HH:mm' }}</span>
+        </p>
+      } @empty {
+        <p class="muted">Aucun relevé.</p>
+      }
+    </section>
+    <section class="card">
+      <h2>Sources de pollution</h2>
+      @for (source of sources(); track source.idSource) {
+        <p>{{ source.nom }} <span class="muted">{{ source.type | label }} · {{ source.typeEmission }}</span></p>
+      } @empty {
+        <p class="muted">Aucune source connue.</p>
+      }
+    </section>
+  </div>
+} @else {
+  <p class="empty">Zone introuvable.</p>
+}

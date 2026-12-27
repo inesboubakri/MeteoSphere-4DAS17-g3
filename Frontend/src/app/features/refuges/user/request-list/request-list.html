@@ -1,0 +1,72 @@
+<app-page-header heading="Refuges & entraide">
+  <a class="btn" routerLink="carte">Carte des abris</a>
+  <a class="btn btn-primary" routerLink="nouveau">Demander de l’aide</a>
+</app-page-header>
+<div class="stack">
+  <section>
+    <h2>Mes demandes</h2>
+    <div class="grid">
+      @for (request of requests(); track request.idRequest) {
+        <article class="card">
+          <div class="row spread">
+            <h3>{{ request.typeAide | label }}</h3>
+            <app-status-badge [status]="request.statut" />
+          </div>
+          <p class="muted">{{ request.dateCreation | date: 'dd/MM/yyyy HH:mm' }} · zone {{ request.zoneId }}</p>
+          <div class="row">
+            <a class="btn btn-small btn-dark" [routerLink]="[request.idRequest]">Voir</a>
+            @if (request.statut === Aide.EN_ATTENTE || request.statut === Aide.AFFECTEE) {
+              <a class="btn btn-small" [routerLink]="[request.idRequest, 'modifier']">Modifier</a>
+              <button type="button" class="btn btn-small btn-danger" (click)="cancel(request.idRequest)">Annuler la demande</button>
+            }
+          </div>
+        </article>
+      } @empty {
+        <p class="empty">Aucune demande.</p>
+      }
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Volontariat</h2>
+    @if (volunteer(); as me) {
+      <p>{{ me.competences }} · zone {{ me.zoneId }} · {{ me.valide ? 'Validé' : 'En attente de validation' }}</p>
+      <div class="row">
+        <button type="button" class="btn btn-small" (click)="editVolunteer()">Modifier</button>
+        <button type="button" class="btn btn-small btn-danger" (click)="withdrawing.set(true)">Me retirer</button>
+      </div>
+    } @else {
+      <p class="muted">Aidez les personnes en difficulté près de chez vous.</p>
+      <button type="button" class="btn btn-primary" (click)="editVolunteer()">Devenir volontaire</button>
+    }
+  </section>
+
+  <section>
+    <h2>Mes missions</h2>
+    <div class="grid">
+      @for (mission of missions(); track mission.idMission) {
+        <article class="card">
+          <div class="row spread">
+            <h3>{{ service.requestLabel(mission.idRequest) }}</h3>
+            <app-status-badge [status]="mission.statut" />
+          </div>
+          <p class="muted">Affectée le {{ mission.dateAffectation | date: 'dd/MM HH:mm' }}</p>
+          @if (mission.statut === Etat.PROPOSEE) {
+            <button type="button" class="btn btn-small btn-primary" (click)="accept(mission.idMission)">Accepter</button>
+          }
+          @if (mission.statut === Etat.ACCEPTEE) {
+            <button type="button" class="btn btn-small btn-primary" (click)="finish(mission.idMission)">Terminer</button>
+          }
+        </article>
+      } @empty {
+        <p class="empty">Aucune mission.</p>
+      }
+    </div>
+  </section>
+</div>
+@if (form(); as request) {
+  <app-form-modal [request]="request" (closed)="form.set(null)" />
+}
+@if (withdrawing()) {
+  <app-confirm-dialog message="Retirer votre inscription de volontaire et vos missions ?" (confirmed)="withdraw()" (cancelled)="withdrawing.set(false)" />
+}

@@ -1,0 +1,18 @@
+header { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.public { padding: 1rem 1.5rem; justify-content: space-between; }
+.brand { display: flex; gap: 0.4rem; align-items: center; font-weight: 700; color: var(--orange); text-decoration: none; }
+.public nav { display: flex; flex-wrap: wrap; gap: 1rem; }
+.public nav a { text-decoration: none; font-size: 0.9rem; }
+.public nav a.active { color: var(--orange); }
+.app { margin-bottom: 1.25rem; }
+.hello { display: flex; gap: 0.7rem; align-items: center; margin-right: auto; }
+.hello strong, .hello .muted { display: block; }
+.avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--navy); color: var(--white); font-weight: 600; }
+.search { position: relative; flex: 1 1 200px; max-width: 380px; }
+.search app-icon { position: absolute; right: 0.8rem; top: 0.6rem; color: var(--text-soft); }
+.icons { position: relative; display: flex; gap: 0.5rem; }
+.round { display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: var(--radius-small); background: var(--light); color: var(--navy); cursor: pointer; }
+.popup { position: absolute; top: 110%; left: 0; z-index: 1000; min-width: 220px; margin: 0; list-style: none; }
+.popup.right { left: auto; right: 0; }
+.burger { display: none; }
+@media (max-width: 800px) { .burger { display: grid; } }

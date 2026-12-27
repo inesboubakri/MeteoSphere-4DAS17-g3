@@ -1,0 +1,8 @@
+<app-page-header heading="Ma demande d’aide">
+  <a class="btn" routerLink="..">Retour</a>
+</app-page-header>
+@if (request(); as current) {
+  <app-info-card [columns]="columns" [item]="current" />
+} @else {
+  <p class="empty">Demande introuvable.</p>
+}

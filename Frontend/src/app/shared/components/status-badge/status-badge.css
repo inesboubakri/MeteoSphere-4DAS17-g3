@@ -1,0 +1,4 @@
+.badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.78rem; background: var(--light); white-space: nowrap; }
+.good { background: var(--lime); }
+.warning { background: var(--peach); }
+.bad { background: var(--danger); color: var(--white); }

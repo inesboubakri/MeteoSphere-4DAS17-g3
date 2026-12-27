@@ -1,0 +1,9 @@
+<div class="header">
+  <div>
+    <h1>{{ heading() }}</h1>
+    @if (subtitle()) {
+      <p class="muted">{{ subtitle() }}</p>
+    }
+  </div>
+  <div class="row"><ng-content /></div>
+</div>

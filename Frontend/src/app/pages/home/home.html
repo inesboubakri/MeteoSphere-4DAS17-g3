@@ -1,0 +1,13 @@
+<section class="hero">
+  <h1>La météo, les risques et l’entraide au même endroit</h1>
+  <p>MeteoSphere collecte les mesures, prévoit le temps, surveille l’air et prépare vos voyages.</p>
+  <a class="btn btn-primary" routerLink="/inscription">Créer un compte</a>
+</section>
+<div class="grid">
+  @for (item of pages; track item.path) {
+    <a class="card card-soft tile" [routerLink]="item.path">
+      <app-icon [name]="item.icon" />
+      <strong>{{ item.label }}</strong>
+    </a>
+  }
+</div>

@@ -1,0 +1,8 @@
+<app-page-header [heading]="id() ? 'Modifier le voyage' : 'Nouveau voyage'" />
+@if (notFound()) {
+  <p class="empty">Voyage introuvable.</p>
+} @else {
+  <div class="card form">
+    <app-entity-form [fields]="fields" [value]="trip()" (saved)="save($event)" (cancelled)="back()" />
+  </div>
+}

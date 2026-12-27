@@ -1,0 +1,103 @@
+
+@if (service.apiError()) {
+  <p class="api-error" role="alert">
+    {{ service.apiError() }}
+  </p>
+}
+
+<app-page-header
+  heading="Dernières observations"
+  subtitle="Météo mesurée par les sources externes."
+/>
+
+<div class="grid">
+  @for (observation of latest(); track observation.idObservation) {
+    <a
+      class="card"
+      [routerLink]="[observation.idObservation]"
+    >
+      <div class="card-header">
+        <div>
+          <span class="location-label">ZONE SURVEILLÉE</span>
+          <h2>{{ service.zoneName(observation.zoneId) }}</h2>
+        </div>
+
+        <span class="weather-icon">
+          {{ observation.weatherIcon }}
+        </span>
+      </div>
+
+      <div class="temperature-section">
+        @if (observation.temperature !== null) {
+          <span class="temperature">
+            {{ observation.temperature | number:'1.1-1' }}°
+          </span>
+          <span class="temperature-unit">C</span>
+        } @else {
+          <span class="temperature unavailable">--</span>
+        }
+
+        <p class="weather-description">
+          {{ observation.description }}
+        </p>
+      </div>
+
+      <div class="weather-details">
+        <div class="detail">
+          <span class="detail-icon">💧</span>
+          <div>
+            <strong>
+              @if (observation.humidity !== null) {
+                {{ observation.humidity }} %
+              } @else {
+                --
+              }
+            </strong>
+            <small>Humidité</small>
+          </div>
+        </div>
+
+        <div class="detail">
+          <span class="detail-icon">🌬️</span>
+          <div>
+            <strong>
+              @if (observation.windSpeed !== null) {
+                {{ observation.windSpeed | number:'1.1-1' }}
+                km/h
+              } @else {
+                --
+              }
+            </strong>
+            <small>Vent</small>
+          </div>
+        </div>
+
+        <div class="detail">
+          <span class="detail-icon">🌧️</span>
+          <div>
+            <strong>
+              @if (observation.precipitation !== null) {
+                {{ observation.precipitation | number:'1.0-1' }}
+                mm
+              } @else {
+                --
+              }
+            </strong>
+            <small>Précipitations</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <span>
+          Reçue le
+          {{ observation.dateReception | date:'dd/MM/yyyy à HH:mm' }}
+        </span>
+        <span class="details-link">Voir détails →</span>
+      </div>
+    </a>
+  } @empty {
+    <p class="empty">Aucune observation disponible.</p>
+  }
+</div>
+

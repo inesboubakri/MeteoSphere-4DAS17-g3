@@ -1,0 +1,65 @@
+<div class="board">
+  <section class="weather card">
+    <span class="place">📍 {{ city().nom }}, {{ city().pays }}</span>
+    @if (now(); as current) {
+      <span class="art" aria-hidden="true">{{ weather.conditionOf(current)?.icone }}</span>
+      <div>
+        <h2>Météo</h2>
+        <p class="muted">Maintenant</p>
+        <p class="temperature">{{ current.temperature }}°C</p>
+        <p class="muted">Ressenti {{ feelsLike() }}°C</p>
+      </div>
+      <div class="boxes">
+        <div class="box lime"><span>Visibilité</span><strong>{{ visibility }} km</strong></div>
+        <div class="box"><span>Humidité</span><strong>{{ current.humidite }} %</strong></div>
+      </div>
+    } @else {
+      <p class="empty">Aucune prévision.</p>
+    }
+  </section>
+
+  <section class="map"><app-map [markers]="markers()" [height]="340" [zoom]="6" /></section>
+
+  <section class="cities">
+    @for (entry of otherCities(); track entry.city.idCity) {
+      <a class="card card-soft city" routerLink="previsions">
+        <span class="small-art">{{ entry.forecast ? weather.conditionOf(entry.forecast)?.icone : '' }}</span>
+        <span><strong>{{ entry.city.nom }}</strong><span class="muted">{{ entry.forecast ? weather.conditionOf(entry.forecast)?.libelle : '—' }}</span></span>
+        <span class="orange">{{ entry.forecast.temperature }}°C</span>
+      </a>
+    }
+    @if (airQuality(); as quality) {
+      <a class="card air" routerLink="air">
+        <h3>Qualité de l’air</h3>
+        <p>{{ quality.zone.nom }}</p>
+        @if (quality.reading; as reading) {
+          <app-status-badge [status]="reading.indice" />
+          <p>{{ air.pollutantName(reading.idPollutant) }} : {{ reading.concentration }}</p>
+        }
+      </a>
+    }
+  </section>
+
+  <section class="moments">
+    <h2>Quelle température aujourd’hui ?</h2>
+    <div class="columns">
+      @for (moment of moments(); track moment.label) {
+        <div>
+          <span class="small-art">{{ weather.conditionOf(moment.forecast)?.icone }}</span>
+          <strong>{{ moment.forecast.temperature }}°</strong>
+          <span class="muted">{{ moment.label }}</span>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="tomorrow card">
+    <p class="muted">Demain</p>
+    <h2>{{ city().nom }}</h2>
+    @if (tomorrow(); as next) {
+      <span class="art" aria-hidden="true">{{ weather.conditionOf(next)?.icone }}</span>
+      <p class="temperature">{{ next.temperature }}°C</p>
+      <p class="muted">{{ weather.conditionOf(next)?.libelle }}</p>
+    }
+  </section>
+</div>

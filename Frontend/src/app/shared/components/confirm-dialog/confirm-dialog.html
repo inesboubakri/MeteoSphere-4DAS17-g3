@@ -1,0 +1,7 @@
+<app-modal heading="Confirmation" (closed)="cancelled.emit()">
+  <p>{{ message() }}</p>
+  <div class="row actions">
+    <button type="button" class="btn" (click)="cancelled.emit()">Annuler</button>
+    <button type="button" class="btn btn-danger" (click)="confirmed.emit()">Supprimer</button>
+  </div>
+</app-modal>

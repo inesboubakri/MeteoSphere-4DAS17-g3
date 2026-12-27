@@ -1,0 +1,21 @@
+@if (table(); as current) {
+  <app-page-header [heading]="current.title + ' — détails'">
+    <a class="btn" routerLink="../.." [queryParams]="{ tab: current.key }">Retour</a>
+    @if (current.update && item()) {
+      <a class="btn btn-primary" routerLink="modifier">{{ current.updateLabel ?? 'Modifier' }}</a>
+    }
+  </app-page-header>
+  @if (item(); as row) {
+    <div class="stack">
+      <app-info-card [columns]="current.columns" [item]="row" />
+      @for (child of children(); track child.key) {
+        <div class="card">
+          <h2>{{ child.title }}</h2>
+          <app-data-table [config]="child" />
+        </div>
+      }
+    </div>
+  } @else {
+    <p class="empty">Élément introuvable.</p>
+  }
+}

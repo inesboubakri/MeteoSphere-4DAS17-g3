@@ -1,0 +1,15 @@
+<app-page-header heading="Stations météo" subtitle="Nos stations sur le terrain." />
+<div class="stack">
+  <app-map [markers]="markers()" />
+  <div class="grid">
+    @for (station of service.stations.all(); track station.idStation) {
+      <article class="card">
+        <h2>{{ station.nom }}</h2>
+        <app-status-badge [status]="station.statut" />
+        @if (auth.isLoggedIn()) {
+          <p><a class="btn btn-small btn-dark" [routerLink]="['/app/stations', station.idStation]">Voir les relevés</a></p>
+        }
+      </article>
+    }
+  </div>
+</div>

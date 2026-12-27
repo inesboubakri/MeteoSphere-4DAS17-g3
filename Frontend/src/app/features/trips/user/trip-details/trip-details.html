@@ -1,0 +1,73 @@
+@if (trip(); as current) {
+  <app-page-header [heading]="current.titre" [subtitle]="(current.dateDebut | date: 'dd/MM/yyyy') + ' → ' + (current.dateFin | date: 'dd/MM/yyyy')">
+    <a class="btn" routerLink="..">Retour</a>
+    <a class="btn btn-primary" routerLink="modifier">Modifier</a>
+  </app-page-header>
+
+  <div class="columns">
+    <section class="stack">
+      <div class="row spread">
+        <h2>Étapes</h2>
+        <button type="button" class="btn btn-small btn-primary" (click)="editStop()">+ Étape</button>
+      </div>
+      @for (entry of stops(); track entry.stop.idStop) {
+        <article class="card">
+          <h3>{{ entry.stop.ordre }}. {{ service.destinationName(entry.stop.idDestination) }}</h3>
+          <p class="muted">{{ entry.stop.arrivee | date: 'dd/MM' }} → {{ entry.stop.depart | date: 'dd/MM' }}</p>
+          @for (activity of entry.activities; track activity.idTripActivity) {
+            <div class="line">
+              <span>
+                {{ service.activityName(activity.idActivity) }}
+                <span class="muted">{{ activity.jour | date: 'dd/MM' }} à {{ activity.heure }} · {{ activity.statut }}</span>
+                @if (activity.alternativePluieId) {
+                  <span class="muted">· plan B : {{ service.activityName(activity.alternativePluieId) }}</span>
+                }
+              </span>
+              <span class="row">
+                <button type="button" class="btn btn-small" (click)="editActivity(entry.stop.idStop, activity)">Modifier</button>
+                <button type="button" class="btn btn-small" (click)="askDelete(service.tripActivities.remove.bind(service.tripActivities, activity.idTripActivity))">Retirer</button>
+              </span>
+            </div>
+          }
+          <div class="row actions">
+            <button type="button" class="btn btn-small btn-dark" (click)="editActivity(entry.stop.idStop)">+ Activité</button>
+            <button type="button" class="btn btn-small" (click)="editStop(entry.stop)">Modifier l’étape</button>
+            <button type="button" class="btn btn-small btn-danger" (click)="askDelete(service.removeStop.bind(service, entry.stop.idStop))">Supprimer</button>
+          </div>
+        </article>
+      } @empty {
+        <p class="empty">Aucune étape pour le moment.</p>
+      }
+    </section>
+
+    <section class="card">
+      <div class="row spread">
+        <h2>Valise</h2>
+        <button type="button" class="btn btn-small btn-primary" (click)="editItem()">+ Objet</button>
+      </div>
+      @for (item of packing(); track item.idItem) {
+        <div class="line">
+          <label class="row">
+            <input type="checkbox" [checked]="item.coche" (change)="toggleItem(item)" />
+            <span>{{ item.objet }} <span class="muted">{{ item.raisonMeteo }}</span></span>
+          </label>
+          <span class="row">
+            <button type="button" class="btn btn-small" (click)="editItem(item)">Modifier</button>
+            <button type="button" class="btn btn-small" (click)="askDelete(service.packingItems.remove.bind(service.packingItems, item.idItem))">Retirer</button>
+          </span>
+        </div>
+      } @empty {
+        <p class="empty">Valise vide.</p>
+      }
+    </section>
+  </div>
+
+  @if (form(); as request) {
+    <app-form-modal [request]="request" (closed)="form.set(null)" />
+  }
+  @if (pendingDelete()) {
+    <app-confirm-dialog (confirmed)="confirmDelete()" (cancelled)="pendingDelete.set(null)" />
+  }
+} @else {
+  <p class="empty">Voyage introuvable.</p>
+}

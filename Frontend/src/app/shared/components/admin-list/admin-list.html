@@ -1,0 +1,12 @@
+<app-page-header [heading]="heading()" />
+@if (tables().length > 1) {
+  <div class="tabs">
+    @for (table of tables(); track table.key) {
+      <button type="button" class="btn" [class.active]="table.key === current().key" (click)="select(table.key)">{{ table.title }}</button>
+    }
+  </div>
+}
+<div class="card">
+  <app-data-table [config]="current()" [routed]="true" (added)="open([current().key, 'nouveau'])"
+    (viewed)="open([current().key, id($event)])" (edited)="open([current().key, id($event), 'modifier'])" />
+</div>

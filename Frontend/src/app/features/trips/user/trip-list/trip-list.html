@@ -1,0 +1,26 @@
+<app-page-header heading="Mes voyages">
+  <a class="btn" routerLink="destinations">Destinations</a>
+  <a class="btn btn-primary" routerLink="nouveau">+ Nouveau voyage</a>
+</app-page-header>
+<div class="grid">
+  @for (trip of trips(); track trip.idTrip) {
+    <article class="card">
+      <div class="row spread">
+        <h2>{{ trip.titre }}</h2>
+        <app-status-badge [status]="trip.statut" />
+      </div>
+      <p class="muted">{{ trip.dateDebut | date: 'dd/MM/yyyy' }} → {{ trip.dateFin | date: 'dd/MM/yyyy' }}</p>
+      <p>{{ trip.nbVoyageurs }} voyageur(s) · score météo {{ trip.scoreMeteo }}/100</p>
+      <div class="row">
+        <a class="btn btn-small btn-dark" [routerLink]="[trip.idTrip]">Voir</a>
+        <a class="btn btn-small" [routerLink]="[trip.idTrip, 'modifier']">Modifier</a>
+        <button type="button" class="btn btn-small btn-danger" (click)="deleting.set(trip.idTrip)">Supprimer</button>
+      </div>
+    </article>
+  } @empty {
+    <p class="empty">Vous n’avez pas encore de voyage.</p>
+  }
+</div>
+@if (deleting() !== null) {
+  <app-confirm-dialog message="Supprimer ce voyage, ses étapes et sa valise ?" (confirmed)="confirmDelete()" (cancelled)="deleting.set(null)" />
+}
