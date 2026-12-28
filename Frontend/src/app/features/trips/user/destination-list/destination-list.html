@@ -1,21 +1,40 @@
-<app-page-header heading="Destinations" subtitle="Choisissez où partir selon le climat." />
-<div class="stack">
-  <app-map [markers]="markers()" />
-  <div class="grid">
-    @for (card of cards(); track card.destination.idDestination) {
-      <article class="card">
-        <h2>{{ card.destination.nom }}</h2>
-        <p class="muted">{{ card.destination.pays }} · {{ card.destination.type | label }}</p>
-        <p>{{ card.destination.description }}</p>
-        @if (best()[card.destination.idDestination]; as climate) {
-          <p><strong>⭐ Meilleure période : {{ monthName(climate.mois) }}</strong> ({{ climate.temperatureMoyenne }}°C, score {{ climate.scoreSaison }}/10)</p>
-        }
-        @for (climate of card.climates; track climate.idClimate) {
-          <p class="muted">Mois {{ climate.mois }} : {{ climate.temperatureMoyenne }}°C, score {{ climate.scoreSaison }}/10</p>
-        }
-      </article>
-    } @empty {
-      <p class="empty">Aucune destination.</p>
+<app-page-header heading="Où partir ?" subtitle="Choisissez une saison : les destinations se classent selon leur climat.">
+  <div class="chips" role="group" aria-label="Saison">
+    @for (choice of seasons; track choice.label) {
+      <button type="button" [attr.aria-pressed]="choice === season()" (click)="choose(choice)">{{ choice.label }}</button>
     }
   </div>
+</app-page-header>
+<div class="grid places">
+  @for (card of cards(); track card.destination.idDestination) {
+    <article class="card lift" [style.view-transition-name]="card.destination.idDestination">
+      <app-landscape [type]="card.destination.type" [variant]="card.variant" />
+      @if (card.top; as top) {
+        <p class="score"><strong>{{ top.scoreSaison | number: '1.0-1' }}</strong>/10</p>
+      }
+      <div class="body">
+        <h2>{{ card.destination.nom }}</h2>
+        <p class="muted">{{ card.destination.type | label }}, {{ card.destination.pays }}</p>
+        <p>{{ card.destination.description }}</p>
+        @if (card.climates.length) {
+          <ol class="months" aria-label="Note du climat par mois">
+            @for (climate of card.climates; track climate.idClimate) {
+              <li [class.top]="climate.mois === card.top?.mois">
+                <span class="temperature">{{ climate.temperatureMoyenne | number: '1.0-0' }}°</span>
+                <span class="bar" [style.height.px]="10 + climate.scoreSaison * 5" [title]="monthName(climate.mois) + ' : note ' + climate.scoreSaison + ' sur 10'"></span>
+                {{ monthName(climate.mois, 'short') }}
+              </li>
+            }
+          </ol>
+        }
+        @if (card.top; as top) {
+          <p class="best"><strong>{{ monthName(top.mois) }}</strong> est le meilleur moment{{ season() === seasons[0] ? '' : ' de la saison' }}.</p>
+        }
+      </div>
+    </article>
+  } @empty {
+    <p class="empty">Aucune destination.</p>
+  }
 </div>
+<h2 class="where">Sur la carte</h2>
+<app-map [markers]="markers()" [height]="520" />

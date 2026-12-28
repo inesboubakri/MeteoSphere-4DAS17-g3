@@ -1,51 +1,90 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice">
-  <style>
-    .sky-stop { stop-color: #a9dde0; } .peach-stop { stop-color: #f4cfc0; }
-    .sun { fill: #f5822a; } .halo { fill: #f5822a; opacity: 0.18; }
-    .cloud { fill: #ffffff; } .soft { opacity: 0.65; }
-    .rain { stroke: #1b2640; stroke-width: 5; stroke-linecap: round; opacity: 0.25; }
-    .hill-back { fill: #d8ee8a; } .hill-front { fill: #2f8f5b; opacity: 0.75; }
-    .station { stroke: #1b2640; stroke-width: 6; stroke-linecap: round; fill: none; }
-    .station circle { fill: #f5822a; stroke-width: 3; }
-    .house { fill: #ffffff; } .door { fill: #1b2640; }
-  </style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <!-- Paysage du site (Frontend/src/app/shared/components/sky) au coucher du soleil -->
+  <style>:root { --navy: #12213f; --sun: #ffb52e; --top: #3560b4; --mid: #b98bb0; --low: #ffb574; --far: #77709a; --sea1: #cf9496; --sea2: #37508f; --wall: #f8d7c3; --wall2: #d3a7ab; --door: #2c62b3; --glass: #ffcb78; --land: #5b6680; --leaf: #4b6570; --cloud: #f6bda8; --glow: #ffb35c; }</style>
   <defs>
-    <linearGradient id="auth-sky" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" class="sky-stop" />
-      <stop offset="1" class="peach-stop" />
-    </linearGradient>
-    <path id="auth-cloud" d="M40 80h150a38 38 0 000-76 56 56 0 00-104-14 40 40 0 00-46 40 26 26 0 000 50z" />
+    <linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--top)"/><stop offset=".42" stop-color="var(--mid)"/><stop offset="1" stop-color="var(--low)"/></linearGradient>
+    <radialGradient id="halo"><stop offset="0" stop-color="var(--glow)" stop-opacity=".9"/><stop offset="1" stop-color="var(--glow)" stop-opacity="0"/></radialGradient>
+    <symbol id="ciel-nuage" viewBox="0 0 236 116">
+      <path fill="var(--cloud)" d="M44 112a30 30 0 010-60 46 46 0 0186-18 36 36 0 0156 18 30 30 0 018 60z" />
+      <path fill="var(--navy)" opacity=".07" d="M44 112a30 30 0 01-28-20c34 12 154 12 206 0a30 30 0 01-28 20z" />
+    </symbol>
   </defs>
-  <rect width="1200" height="760" fill="url(#auth-sky)" />
-
-  <!-- soleil -->
-  <circle class="halo" cx="930" cy="170" r="130" />
-  <circle class="sun" cx="930" cy="170" r="80" />
-
-  <use href="#auth-cloud" class="cloud" transform="translate(110 130) scale(1.2)" />
-  <use href="#auth-cloud" class="cloud soft" transform="translate(850 230) scale(1.5)" />
-  <use href="#auth-cloud" class="cloud soft" transform="translate(420 90) scale(0.7)" />
-  <use href="#auth-cloud" class="cloud" transform="translate(1030 90) scale(0.6)" />
-
-  <!-- pluie -->
-  <path class="rain" d="M150 245l-14 30M200 250l-14 30M250 245l-14 30M300 250l-14 30M175 295l-14 30M225 300l-14 30M275 295l-14 30" />
-
-  <!-- collines -->
-  <path class="hill-back" d="M0 560Q180 440 380 540T760 520T1200 500V760H0z" />
-  <path class="hill-front" d="M0 650Q240 560 520 645T1200 610V760H0z" />
-
-  <!-- station météo -->
-  <g class="station">
-    <path d="M190 640V500M170 640h40M150 505h80" />
-    <circle cx="150" cy="505" r="11" />
-    <circle cx="230" cy="505" r="11" />
-    <path d="M190 500l34-24" />
-  </g>
-
-  <!-- maisons -->
-  <g class="house">
-    <path d="M940 640v-60l40-34 40 34v60z" />
-    <path d="M1035 650v-44l30-26 30 26v44z" />
-  </g>
-  <path class="door" d="M968 640v-30h24v30zM1055 650v-22h20v22z" />
-</svg>
+  <path fill="url(#ciel)" d="M0 0h1600v540H0z"/>
+  <circle cx="800" cy="470" r="240" fill="url(#halo)"/>
+  <circle cx="800" cy="470" r="54" fill="var(--sun)"/>
+  <use href="#ciel-nuage" x="560" y="96" width="330" height="162" opacity=".85"/>
+  <use href="#ciel-nuage" x="1010" y="40" width="250" height="123" opacity=".7"/>
+  <use href="#ciel-nuage" x="120" y="190" width="220" height="108" opacity=".5"/>
+    <defs>
+      <linearGradient id="ciel-mer" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--sea1)" />
+        <stop offset=".75" stop-color="var(--sea2)" />
+      </linearGradient>
+      <!-- moucharabieh : la fenêtre bleue en bois -->
+      <symbol id="ciel-m" viewBox="0 0 30 46">
+        <path fill="var(--door)" d="M2 14Q15 -6 28 14V40H2z" />
+        <path fill="var(--glass)" d="M6 17h18v19H6z" />
+        <path stroke="var(--door)" stroke-width="1.6" d="M10.5 17v19M15 17v19M19.5 17v19M6 23h18M6 29.5h18" />
+        <path fill="var(--door)" d="M0 38h30v5H0z" />
+      </symbol>
+      <symbol id="ciel-w" viewBox="0 0 16 26">
+        <path fill="var(--door)" d="M0 8a8 8 0 0116 0v16H0z" />
+        <path fill="var(--glass)" d="M3 9a5 5 0 0110 0v12H3z" />
+      </symbol>
+      <!-- porte cloutée -->
+      <symbol id="ciel-d" viewBox="0 0 34 56">
+        <path fill="var(--wall2)" d="M0 17a17 17 0 0134 0v39H0z" />
+        <path fill="var(--sun)" opacity=".45" d="M0 17a17 17 0 0134 0v39H0z" />
+        <path fill="var(--door)" d="M4 18a13 13 0 0126 0v38H4z" />
+        <path stroke="var(--navy)" stroke-opacity=".35" d="M17 5v51" />
+        <path fill="none" stroke="var(--navy)" stroke-opacity=".5" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 5" d="M8.5 22v30M13 22v30M21 22v30M25.5 22v30" />
+      </symbol>
+    </defs>
+    <!-- le Boukornine et ses deux cornes, derrière le golfe -->
+    <path fill="var(--far)" opacity=".55" d="M0 540V500C90 480 160 505 240 486s150-10 230-24 180 30 260 34 170 20 300 44z" />
+    <path fill="var(--far)" transform="translate(250 0)" d="M300 540c80-14 120-46 168-86 26-22 40-52 62-54s28 26 44 26 26-44 50-48 38 40 66 68c46 46 110 78 210 94z" />
+    <path fill="url(#ciel-mer)" d="M0 540h1600v360H0z" />
+    <g stroke="var(--glow)" stroke-width="3" stroke-linecap="round">
+      <path d="M80 575h90M330 566h130M620 582h70M860 570h110M210 612h120M520 626h160M790 618h90M90 668h140M400 690h110M640 676h170" />
+    </g>
+    <g>
+      <path fill="var(--wall)" d="M846 566l4-52 30 46zM843 566l-1-34-18 32z" />
+      <path fill="var(--door)" d="M818 568h66l-8 12h-48z" />
+    </g>
+    <!-- colline -->
+    <path fill="var(--leaf)" d="M960 900c40-70 80-130 150-170s170-70 260-96 170-34 230-40v306z" />
+    <path fill="var(--land)" d="M930 900c50-60 100-110 180-136s190-40 280-60 150-24 210-30v226z" />
+    <g fill="var(--leaf)">
+      <path d="M1236 670c-16-50-10-110 6-150 16 40 22 100 6 150zM1470 640c-20-60-14-130 8-184 22 54 28 124 8 184zM1382 560c-10-34-6-70 4-96 10 26 14 62 4 96z" />
+    </g>
+    <!-- minaret carré -->
+    <path fill="var(--wall)" d="M1346 660V372h46v288z" />
+    <path fill="var(--wall2)" d="M1376 660V372h16v288zM1340 366h58v12h-58z" />
+    <path fill="var(--wall)" d="M1356 366v-34h26v34z" />
+    <path fill="var(--door)" d="M1352 332l17-26 17 26z" />
+    <path stroke="var(--sun)" stroke-width="2.5" stroke-linecap="round" d="M1369 306v-13" />
+    <use href="#ciel-w" x="1354" y="400" width="16" height="26" />
+    <use href="#ciel-w" x="1354" y="460" width="16" height="26" />
+    <g transform="translate(1498 390)"><rect width="122" height="250" fill="var(--wall2)"/><rect x="-4" y="-6" width="130" height="9" rx="1.5" fill="var(--wall)"/><use href="#ciel-m" x="22" y="40" width="30" height="46"/><use href="#ciel-m" x="74" y="40" width="30" height="46"/><use href="#ciel-w" x="30" y="122" width="16" height="26"/><use href="#ciel-w" x="80" y="122" width="16" height="26"/></g>
+    <g transform="translate(1392 462)"><rect width="116" height="178" fill="var(--wall)"/><rect x="-4" y="-6" width="124" height="9" rx="1.5" fill="var(--wall2)"/><use href="#ciel-m" x="44" y="44" width="30" height="46"/><use href="#ciel-w" x="18" y="58" width="16" height="26"/><use href="#ciel-w" x="84" y="58" width="16" height="26"/></g>
+    <g transform="translate(1254 522)"><rect width="112" height="138" fill="var(--wall2)"/><rect x="-4" y="-6" width="120" height="9" rx="1.5" fill="var(--wall)"/><use href="#ciel-w" x="24" y="34" width="16" height="26"/><use href="#ciel-w" x="74" y="34" width="16" height="26"/></g>
+    <g transform="translate(1158 582)"><path fill="var(--wall)" d="M18 2C18-52 98-52 98 2z"/><path fill="var(--wall2)" d="M66 2C70-20 66-36 58-39 84-38 98-24 98 2z"/><path stroke="var(--door)" stroke-width="3" stroke-linecap="round" d="M58-40v-12"/><rect width="116" height="118" fill="var(--wall)"/><rect x="-4" y="-6" width="124" height="9" rx="1.5" fill="var(--wall2)"/><use href="#ciel-w" x="26" y="34" width="16" height="26"/><use href="#ciel-w" x="78" y="34" width="16" height="26"/><use href="#ciel-d" x="47" y="62" width="34" height="56"/></g>
+    <g transform="translate(1424 558)"><rect width="104" height="172" fill="var(--wall2)"/><rect x="-4" y="-6" width="112" height="9" rx="1.5" fill="var(--wall)"/><use href="#ciel-m" x="18" y="34" width="30" height="46"/><use href="#ciel-w" x="70" y="44" width="16" height="26"/></g>
+    <g transform="translate(1302 590)"><rect width="134" height="140" fill="var(--wall)"/><rect x="-4" y="-6" width="142" height="9" rx="1.5" fill="var(--wall2)"/><use href="#ciel-m" x="18" y="30" width="30" height="46"/><use href="#ciel-w" x="98" y="40" width="16" height="26"/><use href="#ciel-d" x="58" y="84" width="34" height="56"/></g>
+    <g transform="translate(1516 544)"><rect width="104" height="196" fill="var(--wall)"/><rect x="-4" y="-6" width="112" height="9" rx="1.5" fill="var(--wall2)"/><use href="#ciel-m" x="34" y="40" width="30" height="46"/><use href="#ciel-w" x="20" y="118" width="16" height="26"/><use href="#ciel-w" x="66" y="118" width="16" height="26"/></g>
+    <g transform="translate(1064 678)"><rect width="112" height="92" fill="var(--wall2)"/><rect x="-4" y="-6" width="120" height="9" rx="1.5" fill="var(--wall)"/><use href="#ciel-w" x="24" y="26" width="16" height="26"/><use href="#ciel-d" x="66" y="36" width="34" height="56"/></g>
+    <g transform="translate(1196 678)"><rect width="128" height="122" fill="var(--wall2)"/><rect x="-4" y="-6" width="136" height="9" rx="1.5" fill="var(--wall)"/><use href="#ciel-m" x="20" y="28" width="30" height="46"/><use href="#ciel-w" x="88" y="36" width="16" height="26"/></g>
+    <g transform="translate(1344 690)"><rect width="132" height="130" fill="var(--wall)"/><rect x="-4" y="-6" width="140" height="9" rx="1.5" fill="var(--wall2)"/><use href="#ciel-w" x="22" y="32" width="16" height="26"/><use href="#ciel-m" x="84" y="28" width="30" height="46"/><use href="#ciel-d" x="50" y="74" width="34" height="56"/></g>
+    <g transform="translate(1480 680)"><rect width="140" height="150" fill="var(--wall2)"/><rect x="-4" y="-6" width="148" height="9" rx="1.5" fill="var(--wall)"/><use href="#ciel-m" x="26" y="32" width="30" height="46"/><use href="#ciel-m" x="84" y="32" width="30" height="46"/></g>
+    <!-- palmier et bougainvillier -->
+    <g fill="none" stroke="var(--leaf)" stroke-linecap="round">
+      <path stroke-width="9" d="M1120 790c6-60 2-110-8-150" />
+      <path stroke-width="7" d="M1112 640c-20-26-50-26-68-6M1112 640c-14-36-44-46-66-38M1112 640c0-34 16-56 42-60M1112 640c22-26 50-24 66-4M1112 640c26-8 48 8 54 32M1112 640c-26-4-46 12-52 34" />
+    </g>
+    <g>
+      <circle cx="1300" cy="596" r="12" fill="#d6377c"/><circle cx="1316" cy="590" r="13" fill="#e75a9a"/><circle cx="1333" cy="592" r="11" fill="#b92366"/><circle cx="1349" cy="588" r="12" fill="#f28bb9"/><circle cx="1365" cy="592" r="10" fill="var(--leaf)"/><circle cx="1303" cy="613" r="12" fill="#d6377c"/><circle cx="1318" cy="608" r="12" fill="#e75a9a"/><circle cx="1336" cy="606" r="10" fill="#b92366"/><circle cx="1302" cy="631" r="11" fill="#f28bb9"/><circle cx="1314" cy="626" r="10" fill="var(--leaf)"/><circle cx="1304" cy="648" r="9" fill="#d6377c"/><circle cx="1311" cy="641" r="8" fill="#e75a9a"/><circle cx="1352" cy="602" r="8" fill="#b92366"/><circle cx="1306" cy="662" r="6" fill="#f28bb9"/><circle cx="1380" cy="590" r="7" fill="var(--leaf)"/><circle cx="1484" cy="682" r="12" fill="#d6377c"/><circle cx="1500" cy="676" r="13" fill="#e75a9a"/><circle cx="1518" cy="680" r="12" fill="#b92366"/><circle cx="1536" cy="675" r="12" fill="#f28bb9"/><circle cx="1553" cy="679" r="11" fill="var(--leaf)"/><circle cx="1570" cy="674" r="12" fill="#d6377c"/><circle cx="1588" cy="679" r="11" fill="#e75a9a"/><circle cx="1604" cy="675" r="12" fill="#b92366"/><circle cx="1487" cy="700" r="11" fill="#f28bb9"/><circle cx="1503" cy="696" r="11" fill="var(--leaf)"/><circle cx="1522" cy="696" r="10" fill="#d6377c"/><circle cx="1540" cy="692" r="9" fill="#e75a9a"/><circle cx="1486" cy="717" r="9" fill="#b92366"/><circle cx="1498" cy="712" r="8" fill="#f28bb9"/><circle cx="1590" cy="695" r="9" fill="var(--leaf)"/><circle cx="1604" cy="692" r="10" fill="#d6377c"/>
+    </g>
+    <g fill="none" stroke="var(--wall)" stroke-width="3.5" stroke-linecap="round">
+      <path d="M930 250q11-12 20 0 9-12 20 0M1004 292q8-9 15 0 7-9 15 0M884 306q7-8 13 0 6-8 13 0" />
+    </g>
+  </svg>

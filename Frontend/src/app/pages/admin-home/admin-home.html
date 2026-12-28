@@ -1,22 +1,71 @@
-<app-page-header heading="Dashboard" subtitle="Vue d’ensemble de la plateforme." />
+<app-page-header heading="Tableau de bord" subtitle="Ce qui attend votre décision, puis l’état de la plateforme." />
 <div class="stack">
-  <div class="grid">
-    @for (stat of stats(); track stat.label) {
-      <app-stat-card [label]="stat.label" [value]="stat.value" [icon]="stat.icon" [link]="stat.link" />
+  <section class="todo" aria-label="À traiter">
+    @for (item of todo(); track item.label) {
+      <app-stat-card [label]="item.label" [value]="item.value" [icon]="item.icon" [tone]="item.tone" [link]="item.link" [tab]="item.tab" />
     }
-  </div>
-  <div class="bottom">
+  </section>
+
+  <nav class="card figures" aria-label="Chiffres clés">
+    @for (figure of figures(); track figure.label) {
+      <a [routerLink]="figure.link"><strong>{{ figure.value }}</strong>{{ figure.label }}</a>
+    }
+  </nav>
+
+  <div class="two">
     <section class="card">
-      <h2>Stations</h2>
-      <app-map [markers]="markers()" [height]="260" />
+      <h2>Qualité de l’air</h2>
+      <p class="muted">Nombre de zones à chaque niveau.</p>
+      <div class="levels" aria-hidden="true">
+        @for (entry of levels(); track entry.level) {
+          @if (entry.count) { <span [style.flex-grow]="entry.count" [style.background]="entry.color" [title]="(entry.level | label) + ' : ' + entry.count"></span> }
+        }
+      </div>
+      <ul class="legend">
+        @for (entry of levels(); track entry.level) {
+          <li><span class="dot" [style.background]="entry.color"></span>{{ entry.level | label }} <strong>{{ entry.count }}</strong></li>
+        }
+      </ul>
+      <ul class="polluted">
+        @for (zone of polluted(); track zone.zoneId) {
+          <li><strong>{{ zone.nomZone }}</strong> <span class="muted">{{ zone.polluant }}</span> <app-status-badge [status]="zone.indice" /></li>
+        }
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Places occupées dans les abris</h2>
+      <ul class="bars">
+        @for (shelter of shelters(); track shelter.idShelter) {
+          <li [title]="shelter.placesLibres + ' places libres'">
+            <span>{{ shelter.nom }}</span> <strong>{{ shelter.taken }} / {{ shelter.capacite }}</strong>
+            <span class="bar"><span [style.width.%]="shelter.rate"></span></span>
+          </li>
+        } @empty {
+          <li class="muted">Aucun abri ouvert.</li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  <div class="two">
+    <section class="map">
+      <app-map [markers]="markers()" [height]="null" [zoom]="6" />
+      <p class="key"><span class="dot good"></span>En ligne <span class="dot wait"></span>En maintenance <span class="dot bad"></span>Hors ligne</p>
     </section>
     <section class="card">
       <h2>Activité récente</h2>
-      @for (event of activity(); track $index) {
-        <p>{{ event.text }} <span class="muted">{{ event | cell: dateColumn }}</span></p>
-      } @empty {
-        <p class="empty">Aucune activité.</p>
-      }
+      <ol class="activity">
+        @for (event of activity(); track $index) {
+          <li>
+            <span class="sign {{ event.tone }}"><app-icon [name]="event.icon" /></span>
+            <div><strong>{{ event.title }}</strong><span class="muted">{{ event.text }}</span></div>
+            <time class="muted">{{ event.date | date: 'dd/MM à HH:mm' }}</time>
+          </li>
+        } @empty {
+          <li class="muted">Aucune activité.</li>
+        }
+      </ol>
     </section>
   </div>
 </div>

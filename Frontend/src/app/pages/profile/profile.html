@@ -1,11 +1,16 @@
 <app-page-header heading="Mon profil" />
 @if (auth.currentUser(); as user) {
-  <div class="card profile">
-    <p><span class="muted">Nom complet</span><br />{{ user.nom }}</p>
-    <p><span class="muted">Email</span><br />{{ user.email }}</p>
-    <p><span class="muted">Rôle</span><br />{{ user.role }} — identifiant n° {{ user.userId }}</p>
-    <div class="row">
-      <button type="button" class="btn btn-primary" (click)="auth.manageAccount()">Modifier dans Keycloak</button>
+  <section class="card">
+    <div class="band starry"></div>
+    <span class="avatar">{{ initials() }}</span>
+    <div class="body">
+      <h2>{{ user.nom }}</h2>
+      <p class="muted">{{ auth.isAdmin() ? 'Administrateur' : 'Utilisateur' }}</p>
+      <dl>
+        <div><dt class="muted">Email</dt><dd>{{ user.email }}</dd></div>
+        <div><dt class="muted">Identifiant</dt><dd>n° {{ user.userId }}</dd></div>
+      </dl>
+      <button type="button" class="btn btn-primary" (click)="auth.manageAccount()"><app-icon name="edit" /> Modifier dans Keycloak</button>
     </div>
-  </div>
+  </section>
 }

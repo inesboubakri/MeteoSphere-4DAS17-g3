@@ -1,3 +1,21 @@
-:host { display: block; }
-.small { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin-bottom: 1.5rem; }
-.big { font-size: 1.8rem; margin: 0.3rem 0; }
+:host { display: block; --sky-height: 660px; }
+.bar { margin: 2rem 0 0.9rem; }
+.star { --icon: 18px; }
+.on { background: #fff3cf; border-color: transparent; color: #8a5b00; opacity: 1; }
+.on app-icon { fill: currentColor; }
+
+/* Rangées qui défilent sur le côté quand l'écran est petit */
+.strip { display: flex; gap: 0.8rem; margin: 0 -1rem 1.6rem; padding: 0.3rem 1rem 1.6rem; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.strip .card { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 1.1rem 0.7rem; text-align: center; scroll-snap-align: start; scroll-margin-left: 1rem; }
+.strip .card:not([href]):hover { transform: none; box-shadow: var(--shadow); border-color: var(--border); }
+.strip .empty { width: 100%; }
+.name { font-weight: 600; }
+.name::first-letter { text-transform: uppercase; }
+.name { display: inline-block; }
+.days .card { flex: 1 0 132px; }
+.days app-weather-icon { font-size: 3.6rem; margin: 0.3rem 0; }
+.days strong { font: 600 2.1rem/1.1 var(--display); letter-spacing: -0.03em; }
+.wind { display: inline-flex; align-items: center; gap: 0.3rem; --icon: 16px; margin-top: 0.3rem; }
+.hours .card { flex: 0 0 82px; border-radius: 18px; }
+.hours app-weather-icon { font-size: 2.3rem; margin: 0.2rem 0; }
+.hours strong { font: 600 1.3rem var(--display); }

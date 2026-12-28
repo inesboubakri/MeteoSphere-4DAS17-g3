@@ -2,18 +2,20 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { MapPoint } from '../../../../shared/components/map/map';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
 import { erreurNom, existe } from '../../air.rules';
 import { OrigineZone, PointAir, SourceAffichee, SourceProche } from '../../models/air.models';
 import { AirService } from '../../services/air.service';
+import { AirScale } from '../air-scale/air-scale';
 import { SourceList } from '../source-list/source-list';
 import { DailyAdvice } from '../daily-advice/daily-advice';
 
 /** Détails d'un endroit cliqué sur la carte ; rien n'est enregistré avant « Ajouter à mes zones ». */
 @Component({
   selector: 'app-point-panel',
-  imports: [DailyAdvice, DatePipe, FormsModule, SourceList, StatusBadge],
+  imports: [AirScale, DailyAdvice, DatePipe, FormsModule, Icon, SourceList, StatusBadge],
   templateUrl: './point-panel.html',
   styleUrl: './point-panel.css',
 })

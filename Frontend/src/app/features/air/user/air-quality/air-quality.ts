@@ -5,13 +5,14 @@ import { RouterLink } from '@angular/router';
 import { catchError, of, switchMap } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { MapMarker, MapPoint, MapView } from '../../../../shared/components/map/map';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
-import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
 import { enumOptions, toLabel } from '../../../../shared/models/table-config';
 import { LabelPipe } from '../../../../shared/pipes/label.pipe';
 import { AirZone, COULEURS_INDICE, IndiceQualiteAir, OrigineZone, SourceAffichee, sourceMarker } from '../../models/air.models';
 import { AirService } from '../../services/air.service';
+import { AirScale } from '../air-scale/air-scale';
 import { AlertToggle } from '../alert-toggle/alert-toggle';
 import { DailyAdvice } from '../daily-advice/daily-advice';
 import { OfficialAdvice } from '../official-advice/official-advice';
@@ -23,7 +24,7 @@ const sansAccents = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '
 /** Carte du monde, zones personnelles, zones publiques et conseil du jour. */
 @Component({
   selector: 'app-air-quality',
-  imports: [AlertToggle, ConfirmDialog, DailyAdvice, DatePipe, LabelPipe, MapView, NgTemplateOutlet, OfficialAdvice, PageHeader, PointPanel, RouterLink, StatusBadge],
+  imports: [AirScale, AlertToggle, ConfirmDialog, DailyAdvice, DatePipe, Icon, LabelPipe, MapView, NgTemplateOutlet, OfficialAdvice, PageHeader, PointPanel, RouterLink],
   templateUrl: './air-quality.html',
   styleUrl: './air-quality.css',
 })
@@ -59,7 +60,7 @@ export class AirQuality {
         color: qualite && !qualite.ancienne ? COULEURS_INDICE[qualite.indice] : 'var(--text-soft)',
       })),
       ...this.sources().map(sourceMarker),
-      ...(point ? [{ ...point, text: '📍', color: 'var(--navy)', label: 'Endroit choisi' }] : []),
+      ...(point ? [{ ...point, text: 'Ici', color: 'var(--blue)', pulse: true, label: 'Endroit choisi' }] : []),
     ];
   });
 

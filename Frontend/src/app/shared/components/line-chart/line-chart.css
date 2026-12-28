@@ -1,16 +1,20 @@
 :host { display: block; min-width: 0; }
 .box { position: relative; }
 svg { display: block; max-width: 100%; border-radius: var(--radius-small); touch-action: pan-y; }
-svg:focus-visible { outline: 2px solid var(--orange); }
-text { fill: var(--text-soft); font-size: 12px; }
+text { fill: var(--text-soft); font-size: 12.5px; }
 .grid-line { stroke: var(--border); }
-.threshold { stroke: var(--text-soft); stroke-width: 1.5; stroke-dasharray: 6 4; }
-.line { fill: none; stroke: var(--navy); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-circle { fill: var(--navy); stroke: var(--white); stroke-width: 2; }
-.cross { stroke: var(--text-soft); }
-.tip { position: absolute; top: 0; transform: translateX(-50%); padding: 0.4rem 0.7rem; border-radius: var(--radius-small); background: var(--white); box-shadow: var(--shadow); border: 1px solid var(--border); white-space: nowrap; pointer-events: none; font-size: 0.8rem; }
-.tip strong, .tip span { display: block; }
-.tip span { color: var(--text-soft); }
+.threshold { stroke: var(--danger); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.line { fill: none; stroke: var(--blue); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; animation: draw 1.1s var(--ease) backwards; }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+.area { fill: url(#courbe); }
+.from { stop-color: var(--blue); stop-opacity: 0.22; }
+.to { stop-color: var(--blue); stop-opacity: 0; }
+circle { fill: var(--blue); stroke: var(--white); stroke-width: 2; }
+.big { stroke-width: 3; }
+.cross { stroke: var(--blue); stroke-dasharray: 3 4; }
+.tip { position: absolute; top: 0; transform: translateX(-50%); padding: 0.45rem 0.85rem; border-radius: var(--radius-small); background: var(--navy); color: var(--white); box-shadow: var(--shadow-high); white-space: nowrap; pointer-events: none; font-size: 0.85rem; transition: left 0.15s; }
+.tip strong { display: block; font: 600 1.1rem var(--display); }
+.tip span { color: #c2cfe8; }
 .tip.left { transform: translateX(-100%); }
 .tip.right { transform: none; }
-p { margin: 0.4rem 0 0; }
+p { margin: 0.5rem 0 0; }

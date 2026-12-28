@@ -1,13 +1,19 @@
-.fields { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); align-items: start; }
-.source { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
-.source p { margin: 0.2rem 0 0; }
-.removed strong { text-decoration: line-through; opacity: 0.6; }
-.state { font-size: 0.75rem; font-weight: 600; border-radius: 999px; padding: 0.1rem 0.6rem; margin-left: 0.3rem; border: 1px solid var(--border); }
-.state.gardee { border-color: var(--green); }
-.state.proposee { border-color: var(--orange); }
-.state.supprimee { border-color: var(--danger); }
-.places { list-style: none; margin: 0.3rem 0 0; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-small); overflow: hidden; }
-.places button { width: 100%; text-align: left; border: 0; background: var(--white); color: var(--navy); font: inherit; padding: 0.45rem 0.6rem; cursor: pointer; }
+:host { display: block; }
+h2, p { margin: 0; }
+.fields { display: grid; gap: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); align-items: start; }
+.name { position: relative; }
+.places { position: absolute; z-index: 600; inset: calc(100% + 0.3rem) 0 auto; min-width: 280px; margin: 0; padding: 0.35rem; border-radius: var(--radius-small); background: var(--white); box-shadow: var(--shadow-high); list-style: none; }
+.places button { width: 100%; border: 0; border-radius: 10px; padding: 0.55rem 0.7rem; background: none; color: var(--navy); font: inherit; text-align: left; cursor: pointer; }
 .places button:hover, .places button:focus-visible { background: var(--light); }
-.ok { margin: 0; font-weight: 600; }
+.ok { display: flex; align-items: center; gap: 0.5rem; width: fit-content; padding: 0.5rem 1rem; border-radius: 999px; background: var(--lime); color: #12603c; font-weight: 600; }
+.source { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1rem; padding: 0.9rem 0; border-bottom: 1px solid var(--border); }
+.sign { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--light); font-size: 1.35rem; }
+.text { flex: 1 1 260px; }
+.text strong { margin-right: 0.5rem; font-weight: 600; }
+.removed .text { opacity: 0.6; }
+.removed strong { text-decoration: line-through; }
+.state { display: inline-block; border-radius: 999px; padding: 0.1rem 0.7rem; background: var(--light); color: #43526e; font-size: 0.82rem; font-weight: 600; }
+.gardee { background: var(--lime); color: #12603c; }
+.proposee { background: var(--peach); color: #994508; }
+.supprimee { background: var(--rose); color: #a8221f; }
 .actions { justify-content: flex-end; }

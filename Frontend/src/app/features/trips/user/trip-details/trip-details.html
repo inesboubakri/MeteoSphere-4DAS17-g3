@@ -1,90 +1,108 @@
 @if (trip(); as current) {
-  <app-page-header [heading]="current.titre" [subtitle]="(current.dateDebut | date: 'dd/MM/yyyy') + ' → ' + (current.dateFin | date: 'dd/MM/yyyy')">
-    <button type="button" class="btn btn-dark" (click)="evaluate()">Évaluer la météo</button>
-    <button type="button" class="btn btn-dark" (click)="findShelters()">Abris proches</button>
-    <a class="btn" routerLink="..">Retour</a>
-    <a class="btn btn-primary" routerLink="modifier">Modifier</a>
+  <app-page-header [heading]="current.titre" [subtitle]="'Du ' + (current.dateDebut | date: 'd MMMM') + ' au ' + (current.dateFin | date: 'd MMMM yyyy')">
+    <a class="btn" routerLink=".."><app-icon name="back" /> Retour</a>
+    <a class="btn" routerLink="modifier"><app-icon name="edit" /> Modifier</a>
+    <button type="button" class="btn" (click)="findShelters()"><app-icon name="shelter" /> Abris proches</button>
+    <button type="button" class="btn btn-primary" (click)="evaluate()"><app-icon name="sun" /> Évaluer la météo</button>
   </app-page-header>
 
   @if (evaluation(); as result) {
-    <section class="card weather" role="status">
-      <h2>Météo du voyage : {{ result.niveauRisque | label }}</h2>
-      <p>{{ result.resume }}</p>
-      @if (result.alerteDeclenchee) {
-        <p><strong>Une alerte météo a été envoyée.</strong></p>
-      }
+    <section class="card result {{ result.niveauRisque }}" role="status">
+      <strong class="score">{{ result.scoreMeteo }}<small>/100</small></strong>
+      <div>
+        <h2>Météo du voyage : niveau {{ (result.niveauRisque | label).toLowerCase() }}</h2>
+        <p>{{ result.resume }}</p>
+        @if (result.alerteDeclenchee) {
+          <p><strong>Une alerte météo a été envoyée.</strong></p>
+        }
+      </div>
     </section>
   }
 
   @if (shelters(); as list) {
-    <section class="card weather" role="status">
-      <h2>Abris ouverts près de vos étapes</h2>
-      @for (shelter of list; track shelter.idShelter) {
-        <p>{{ shelter.nom }} · {{ shelter.placesLibres }} / {{ shelter.capacite }} places libres</p>
-      } @empty {
-        <p class="muted">Aucun abri ouvert à proximité.</p>
-      }
+    <section class="card result" role="status">
+      <app-icon name="shelter" />
+      <div>
+        <h2>Abris ouverts près de vos étapes</h2>
+        @for (shelter of list; track shelter.idShelter) {
+          <p>{{ shelter.nom }} : <strong>{{ shelter.placesLibres }}</strong> places libres sur {{ shelter.capacite }}</p>
+        } @empty {
+          <p class="muted">Aucun abri ouvert à proximité.</p>
+        }
+      </div>
     </section>
   }
 
   <div class="columns">
-    <section class="stack">
-      <div class="row spread">
+    <section>
+      <div class="row spread head">
         <h2>Étapes</h2>
-        <button type="button" class="btn btn-small btn-primary" (click)="editStop()">+ Étape</button>
+        <button type="button" class="btn btn-small" (click)="editStop()"><app-icon name="plus" /> Étape</button>
       </div>
-      @for (entry of stops(); track entry.stop.idStop) {
-        <article class="card">
-          <h3>{{ entry.stop.ordre }}. {{ service.destinationName(entry.stop.idDestination) }}</h3>
-          <p class="muted">{{ entry.stop.arrivee | date: 'dd/MM' }} → {{ entry.stop.depart | date: 'dd/MM' }}</p>
-          @for (activity of entry.activities; track activity.idTripActivity) {
-            <div class="line">
-              <span>
-                {{ service.activityName(activity.idActivity) }}
-                <span class="muted">{{ activity.jour | date: 'dd/MM' }} à {{ activity.heure }} · {{ activity.statut | label }}</span>
-                @if (activity.alternativePluieId) {
-                  <span class="muted">· plan B : {{ service.activityName(activity.alternativePluieId) }}</span>
-                }
-              </span>
-              <span class="row">
-                <button type="button" class="btn btn-small" (click)="editActivity(entry.stop.idStop, activity)">Modifier</button>
-                <button type="button" class="btn btn-small" (click)="askDelete(service.tripActivities.remove.bind(service.tripActivities, activity.idTripActivity))">Retirer</button>
-              </span>
+      <ol class="stack">
+        @for (entry of stops(); track entry.stop.idStop) {
+          <li class="card">
+            <app-landscape [type]="service.destinations.find(entry.stop.idDestination)?.type ?? 'VILLE'" [variant]="$index" />
+            <div class="body">
+              <div class="row spread">
+                <div>
+                  <h3>{{ service.destinationName(entry.stop.idDestination) }}</h3>
+                  <p class="muted">Du {{ entry.stop.arrivee | date: 'd MMMM' }} au {{ entry.stop.depart | date: 'd MMMM' }}</p>
+                </div>
+                <span class="tools">
+                  <button type="button" title="Modifier l’étape" aria-label="Modifier l’étape" (click)="editStop(entry.stop)"><app-icon name="edit" /></button>
+                  <button type="button" class="danger" title="Supprimer l’étape" aria-label="Supprimer l’étape" (click)="askDelete(service.removeStop.bind(service, entry.stop.idStop))"><app-icon name="trash" /></button>
+                </span>
+              </div>
+              @for (activity of entry.activities; track activity.idTripActivity) {
+                <div class="line">
+                  <span class="sign" [title]="isOutdoor(activity.idActivity) ? 'En plein air' : 'À l’intérieur'"><app-icon [name]="isOutdoor(activity.idActivity) ? 'sun' : 'home'" /></span>
+                  <span class="text">
+                    <strong>{{ service.activityName(activity.idActivity) }}</strong>
+                    <span class="muted">{{ activity.jour | date: 'EEEE d MMMM' }} à {{ activity.heure }}, {{ (activity.statut | label).toLowerCase() }}</span>
+                    @if (activity.alternativePluieId) {
+                      <span class="muted">S’il pleut : {{ service.activityName(activity.alternativePluieId) }}</span>
+                    }
+                  </span>
+                  <span class="tools">
+                    <button type="button" title="Modifier" aria-label="Modifier l’activité" (click)="editActivity(entry.stop.idStop, activity)"><app-icon name="edit" /></button>
+                    <button type="button" class="danger" title="Retirer" aria-label="Retirer l’activité" (click)="askDelete(service.tripActivities.remove.bind(service.tripActivities, activity.idTripActivity))"><app-icon name="trash" /></button>
+                  </span>
+                </div>
+              }
+              <button type="button" class="btn btn-small add" (click)="editActivity(entry.stop.idStop)"><app-icon name="plus" /> Activité</button>
             </div>
-          }
-          <div class="row actions">
-            <button type="button" class="btn btn-small btn-dark" (click)="editActivity(entry.stop.idStop)">+ Activité</button>
-            <button type="button" class="btn btn-small" (click)="editStop(entry.stop)">Modifier l’étape</button>
-            <button type="button" class="btn btn-small btn-danger" (click)="askDelete(service.removeStop.bind(service, entry.stop.idStop))">Supprimer</button>
-          </div>
-        </article>
-      } @empty {
-        <p class="empty">Aucune étape pour le moment.</p>
-      }
+          </li>
+        } @empty {
+          <li class="card empty">Aucune étape pour le moment.</li>
+        }
+      </ol>
     </section>
 
-    <section class="card">
-      <div class="row spread">
-        <h2>Valise</h2>
-        <span class="row">
-          <button type="button" class="btn btn-small btn-dark" (click)="service.preparePacking(current.idTrip)">Préparer selon la météo</button>
-          <button type="button" class="btn btn-small btn-primary" (click)="editItem()">+ Objet</button>
-        </span>
+    <section class="card bag">
+      <div class="row spread head">
+        <h2><app-icon name="bag" /> Valise</h2>
+        <span class="muted">{{ packed() }} sur {{ packing().length }}</span>
       </div>
+      <span class="bar"><span [style.width.%]="packing().length ? (100 * packed()) / packing().length : 0"></span></span>
       @for (item of packing(); track item.idItem) {
         <div class="line">
-          <label class="row">
+          <label [class.done]="item.coche">
             <input type="checkbox" [checked]="item.coche" (change)="toggleItem(item)" />
-            <span>{{ item.objet }} <span class="muted">{{ item.raisonMeteo }}</span></span>
+            <span><span class="object">{{ item.objet }}</span> <span class="muted">{{ item.raisonMeteo }}</span></span>
           </label>
-          <span class="row">
-            <button type="button" class="btn btn-small" (click)="editItem(item)">Modifier</button>
-            <button type="button" class="btn btn-small" (click)="askDelete(service.packingItems.remove.bind(service.packingItems, item.idItem))">Retirer</button>
+          <span class="tools">
+            <button type="button" title="Modifier" aria-label="Modifier l’objet" (click)="editItem(item)"><app-icon name="edit" /></button>
+            <button type="button" class="danger" title="Retirer" aria-label="Retirer l’objet" (click)="askDelete(service.packingItems.remove.bind(service.packingItems, item.idItem))"><app-icon name="trash" /></button>
           </span>
         </div>
       } @empty {
         <p class="empty">Valise vide.</p>
       }
+      <div class="row">
+        <button type="button" class="btn btn-small btn-primary" (click)="service.preparePacking(current.idTrip)">Préparer selon la météo</button>
+        <button type="button" class="btn btn-small" (click)="editItem()"><app-icon name="plus" /> Objet</button>
+      </div>
     </section>
   </div>
 

@@ -1,7 +1,9 @@
-:host { display: block; margin: 0.6rem 0; }
-h3 { margin: 0 0 0.4rem; font-size: 1rem; }
-h4 { margin: 0.6rem 0 0.2rem; font-size: 0.85rem; }
-ul { margin: 0; padding-left: 1.1rem; }
-li { margin: 0.25rem 0; line-height: 1.45; }
-.source { font-size: 0.78rem; }
-.source { margin: 0.3rem 0; }
+:host { display: block; }
+:host:has(h3) { margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid var(--border); }
+h3 { margin: 0 0 0.4rem; }
+h4 { margin: 0.9rem 0 0.3rem; font-size: 0.95rem; }
+ul { margin: 0; padding-left: 1.2rem; }
+li { margin: 0.35rem 0; }
+li::marker { color: var(--blue); }
+.source { margin: 0.4rem 0; font-size: 0.86rem; }
+.btn { margin-top: 0.4rem; }

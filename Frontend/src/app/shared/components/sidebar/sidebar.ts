@@ -11,8 +11,10 @@ import { Icon } from '../icon/icon';
 })
 export class Sidebar {
   readonly items = input<MenuItem[]>([]);
-  /** Ouverte (libellés visibles) ; sur petit écran, affichée ou cachée. */
+  /** Sur petit écran : affichée ou cachée. */
   readonly open = input(false);
+  /** Couleurs de nuit, pour l'administration. */
+  readonly night = input(false);
   readonly navigated = output<void>();
   readonly loggedOut = output<void>();
 }

@@ -1,4 +1,7 @@
-.columns { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-.columns p { margin: 0.4rem 0; }
-form { margin-top: 1rem; align-items: flex-end; }
+.card { border-color: var(--blue); }
+h2 { font-size: 1.6rem; }
+.columns { display: grid; gap: 1.5rem 2rem; margin-top: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
+.columns p { margin: 0.5rem 0; }
+.measure { padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
+form { margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid var(--border); align-items: flex-end; }
 .name { flex: 1 1 220px; max-width: 360px; margin: 0; }

@@ -28,7 +28,7 @@ export const USER_MENU: MenuItem[] = [
 ];
 
 export const ADMIN_MENU: MenuItem[] = [
-  { label: 'Dashboard', path: '/admin', icon: 'home' },
+  { label: 'Tableau de bord', path: '/admin', icon: 'home' },
   { label: 'Refuges & entraide', path: '/admin/refuges', icon: 'shelter' },
   { label: 'Ingestion', path: '/admin/ingestion', icon: 'data' },
   { label: 'Prévisions', path: '/admin/previsions', icon: 'cloud' },

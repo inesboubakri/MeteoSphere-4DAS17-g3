@@ -1,5 +1,5 @@
 @if (isZone()) {
-  <app-page-header [heading]="id() ? 'Modifier — Zones' : 'Ajouter — Zones'" />
+  <app-page-header [heading]="id() ? 'Modifier : Zones' : 'Ajouter : Zones'" />
   @if (!id() || (zone() && ready())) {
     <app-admin-zone-form [zone]="zone()" (finished)="back()" />
   } @else if (!ready()) {

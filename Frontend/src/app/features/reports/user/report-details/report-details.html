@@ -1,71 +1,76 @@
 @if (report(); as current) {
-  <app-page-header [heading]="current.type | label" [subtitle]="zoneName(current.zoneId) + ' · ' + (current.dateCreation | date: 'dd/MM/yyyy HH:mm')">
-    <a class="btn" routerLink="..">Retour</a>
+  <app-page-header [heading]="current.type | label" [subtitle]="zoneName(current.zoneId) + ', le ' + (current.dateCreation | date: 'dd/MM/yyyy à HH:mm')">
+    <a class="btn" routerLink=".."><app-icon name="back" /> Retour</a>
     @if (isMine() && current.statut === 'EN_ATTENTE') {
-      <a class="btn btn-primary" routerLink="modifier">Modifier</a>
+      <a class="btn btn-primary" routerLink="modifier"><app-icon name="edit" /> Modifier</a>
     }
   </app-page-header>
-  <div class="stack">
-    <section class="card">
+  <div class="layout">
+    <section class="card main">
+      <span class="sign"><app-icon [name]="icons[current.type]" /></span>
       <div class="row">
         <app-status-badge [status]="current.statut" />
         <app-status-badge [status]="current.gravite" />
       </div>
-      <p>{{ current.description }}</p>
-      <p class="muted">Fiabilité : {{ current.scoreFiabilite }}/100
-        @switch (verification()) {
-          @case ('CONFIRME') { · ✅ Les prévisions confirment ce phénomène. }
-          @case ('NON_CONFIRME') { · Les prévisions n’annoncent pas ce phénomène. }
-        }
-      </p>
-      <div class="row">
-        <button type="button" class="btn" [disabled]="isMine() || current.statut === 'REJETE'" [class.btn-dark]="myVote() === Vote.CONFIRME" (click)="vote(Vote.CONFIRME)">
-          👍 Je confirme ({{ service.votesOf(current.idReport, Vote.CONFIRME) }})
+      <p class="description">{{ current.description }}</p>
+      <div class="trust">
+        <span>Fiabilité</span><strong>{{ current.scoreFiabilite }}/100</strong>
+        <span class="bar"><span [style.width.%]="current.scoreFiabilite"></span></span>
+      </div>
+      @switch (verification()) {
+        @case ('CONFIRME') { <p class="check ok"><app-icon name="check" /> Les prévisions confirment ce phénomène.</p> }
+        @case ('NON_CONFIRME') { <p class="check"><app-icon name="cloud" /> Les prévisions n’annoncent pas ce phénomène.</p> }
+      }
+      <div class="votes">
+        <button type="button" [disabled]="isMine() || current.statut === 'REJETE'" [attr.aria-pressed]="myVote() === Vote.CONFIRME" (click)="vote(Vote.CONFIRME)">
+          <app-icon name="up" /> Je confirme <strong>{{ service.votesOf(current.idReport, Vote.CONFIRME) }}</strong>
         </button>
-        <button type="button" class="btn" [disabled]="isMine() || current.statut === 'REJETE'" [class.btn-dark]="myVote() === Vote.CONTESTE" (click)="vote(Vote.CONTESTE)">
-          👎 Je conteste ({{ service.votesOf(current.idReport, Vote.CONTESTE) }})
+        <button type="button" class="against" [disabled]="isMine() || current.statut === 'REJETE'" [attr.aria-pressed]="myVote() === Vote.CONTESTE" (click)="vote(Vote.CONTESTE)">
+          <app-icon name="down" /> Je conteste <strong>{{ service.votesOf(current.idReport, Vote.CONTESTE) }}</strong>
         </button>
       </div>
+      @if (isMine()) { <p class="muted">Vous ne pouvez pas voter pour votre propre signalement.</p> }
     </section>
 
-    <section class="card">
-      <div class="row spread">
-        <h2>Photos</h2>
-        @if (isMine()) {
-          <button type="button" class="btn btn-small btn-primary" (click)="addPhoto()">+ Photo</button>
-        }
-      </div>
-      @for (photo of photos(); track photo.idPhoto) {
+    <div class="stack">
+      <section class="card">
         <div class="row spread">
-          <span>📷 {{ photo.url }}</span>
+          <h2>Commentaires</h2>
+          <button type="button" class="btn btn-small btn-primary" (click)="editComment()"><app-icon name="message" /> Commenter</button>
+        </div>
+        @for (comment of comments(); track comment.idComment) {
+          <div class="comment" [class.me]="comment.userId === auth.userId()">
+            <p>{{ comment.contenu }}</p>
+            <span class="muted">{{ comment.dateCreation | date: 'dd/MM à HH:mm' }}</span>
+            @if (comment.userId === auth.userId()) {
+              <button type="button" class="link" (click)="editComment(comment)">Modifier</button>
+              <button type="button" class="link" (click)="deleteComment(comment.idComment)">Supprimer</button>
+            }
+          </div>
+        } @empty {
+          <p class="muted">Aucun commentaire.</p>
+        }
+      </section>
+
+      <section class="card">
+        <div class="row spread">
+          <h2>Photos</h2>
           @if (isMine()) {
-            <button type="button" class="btn btn-small" (click)="deletePhoto(photo.idPhoto)">Supprimer</button>
+            <button type="button" class="btn btn-small" (click)="addPhoto()"><app-icon name="camera" /> Ajouter une photo</button>
           }
         </div>
-      } @empty {
-        <p class="muted">Aucune photo.</p>
-      }
-    </section>
-
-    <section class="card">
-      <div class="row spread">
-        <h2>Commentaires</h2>
-        <button type="button" class="btn btn-small btn-primary" (click)="editComment()">Commenter</button>
-      </div>
-      @for (comment of comments(); track comment.idComment) {
-        <div class="row spread">
-          <p>{{ comment.contenu }} <span class="muted">{{ comment.dateCreation | date: 'dd/MM HH:mm' }}</span></p>
-          @if (comment.userId === auth.userId()) {
-            <span class="row">
-              <button type="button" class="btn btn-small" (click)="editComment(comment)">Modifier</button>
-              <button type="button" class="btn btn-small" (click)="deleteComment(comment.idComment)">Supprimer</button>
-            </span>
-          }
-        </div>
-      } @empty {
-        <p class="muted">Aucun commentaire.</p>
-      }
-    </section>
+        @for (photo of photos(); track photo.idPhoto) {
+          <div class="row spread photo">
+            <span class="row"><app-icon name="camera" /> {{ photo.url }}</span>
+            @if (isMine()) {
+              <button type="button" class="link" (click)="deletePhoto(photo.idPhoto)">Supprimer</button>
+            }
+          </div>
+        } @empty {
+          <p class="muted">Aucune photo.</p>
+        }
+      </section>
+    </div>
   </div>
   @if (form(); as request) {
     <app-form-modal [request]="request" (closed)="form.set(null)" />

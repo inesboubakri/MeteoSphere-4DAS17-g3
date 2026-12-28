@@ -1,6 +1,13 @@
-.field { margin-bottom: 0.9rem; }
-.check { display: flex; gap: 0.5rem; align-items: center; }
-.actions { justify-content: flex-end; }
-.hint { font-size: 0.78rem; margin: 0.25rem 0 0; }
-fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
-legend { font-size: 0.85rem; margin-bottom: 0.3rem; padding: 0; }
+/* Deux colonnes dès que la place le permet */
+form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 1.1rem 1.25rem; align-items: start; }
+.wide, form > .error, .actions { grid-column: 1 / -1; }
+form > .error { margin: 0; }
+.check { display: flex; gap: 0.55rem; align-items: center; margin: 0; font-weight: 500; font-size: 0.98rem; cursor: pointer; }
+.field > .check { min-height: 44px; }
+.star { color: var(--danger); }
+.actions { justify-content: flex-end; margin-top: 0.3rem; }
+.hint { font-size: 0.85rem; margin: 0.35rem 0 0; }
+fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+fieldset .check { padding: 0.45rem 0.9rem 0.45rem 0.7rem; border: 1px solid var(--border-strong); border-radius: 999px; transition: background 0.2s, border-color 0.2s; }
+fieldset .check:has(:checked) { border-color: var(--blue); background: var(--sky); }
+legend { float: left; width: 100%; font-size: 0.9rem; font-weight: 600; padding: 0; }

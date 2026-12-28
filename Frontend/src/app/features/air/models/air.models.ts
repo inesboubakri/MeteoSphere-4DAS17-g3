@@ -91,10 +91,10 @@ export const COULEURS_INDICE: Record<IndiceQualiteAir, string> = {
 };
 export const ICONES_SOURCE: Record<TypeSourcePollution, string> = { USINE: '🏭', CENTRALE: '⚡', ROUTE: '🛣️', PORT: '⚓', DECHARGE: '🗑️' };
 
-/** Source sur la carte : fond orangé si elle est confirmée, blanc sinon. */
+/** Source sur la carte : point orange si elle est confirmée, gris sinon. */
 export const sourceMarker = (s: SourceAffichee) => ({
   latitude: s.latitude, longitude: s.longitude, text: ICONES_SOURCE[s.type],
-  color: s.confirmee ? 'var(--orange)' : 'var(--white)', label: `${s.nom} (${s.confirmee ? 'confirmée' : 'non confirmée'})`,
+  color: s.confirmee ? 'var(--orange)' : '#a9b8cd', label: `${s.nom} (${s.confirmee ? 'confirmée' : 'non confirmée'})`,
 });
 
 /** Conseils pour le niveau actuel seulement. */

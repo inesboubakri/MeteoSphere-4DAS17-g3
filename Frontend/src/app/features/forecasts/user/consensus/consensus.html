@@ -1,21 +1,24 @@
 @if (consensus(); as c) {
   @if (c.modeles.length) {
     <section class="card">
-      <h2>Consensus de {{ c.modeles.length }} modèles : {{ c.valeur }}°</h2>
-      <p [class.warning]="!c.fiable">
-        {{ c.fiable ? '✅ Les modèles sont d’accord' : '⚠️ Prévision incertaine : les modèles ne sont pas d’accord' }}
-        (écart {{ c.ecart }}°)
-      </p>
-      <ul>
+      <div class="row spread">
+        <h2>{{ c.modeles.length }} modèles, une seule réponse</h2>
+        <span class="verdict" [class.warning]="!c.fiable">
+          <app-icon [name]="c.fiable ? 'check' : 'alert'" /> {{ c.fiable ? 'Les modèles sont d’accord' : 'Prévision incertaine' }}
+        </span>
+      </div>
+      <p class="muted">Ils ont {{ c.ecart | number: '1.0-1' }}° d’écart. Celui qui s’est le moins trompé ici compte le plus : son point est plus gros.</p>
+      <ul [style.--answer.%]="at()(c.valeur)">
+        <li class="answer"><span></span><span class="axis"><strong [style.left.%]="at()(c.valeur)">{{ c.valeur | number: '1.0-1' }}°</strong></span></li>
         @for (avis of c.modeles; track avis.modele) {
           <li>
             <strong>{{ avis.modele }}</strong>
-            <span>{{ avis.temperature }}°</span>
-            <span class="muted">poids {{ avis.poids }} %{{ avis.erreurMoyenne === null ? '' : ' · se trompe de ' + avis.erreurMoyenne + '° en moyenne' }}</span>
+            <span class="axis"><span class="point" [style.left.%]="at()(avis.temperature)" [style.--size.px]="12 + avis.poids * 0.24"></span></span>
+            <span class="temperature">{{ avis.temperature | number: '1.0-1' }}°</span>
+            <span class="muted">poids {{ avis.poids | number: '1.0-0' }} %{{ avis.erreurMoyenne === null ? '' : ', se trompe de ' + (avis.erreurMoyenne | number: '1.0-1') + '°' }}</span>
           </li>
         }
       </ul>
-      <p class="muted">Le modèle qui s’est le moins trompé ici compte le plus.</p>
     </section>
   }
 }

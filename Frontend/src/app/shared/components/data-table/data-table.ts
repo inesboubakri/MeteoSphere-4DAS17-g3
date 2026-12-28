@@ -4,11 +4,14 @@ import { Column, Row, TableConfig } from '../../models/table-config';
 import { CellPipe } from '../../pipes/cell.pipe';
 import { ConfirmDialog } from '../confirm-dialog/confirm-dialog';
 import { EntityForm } from '../entity-form/entity-form';
+import { Icon } from '../icon/icon';
 import { InfoCard } from '../info-card/info-card';
 import { Modal } from '../modal/modal';
 import { StatusBadge } from '../status-badge/status-badge';
 
+/** Lignes par page : plus dans une page dédiée que dans un sous-tableau. */
 const PAGE_SIZE = 5;
+const ROUTED_PAGE_SIZE = 10;
 
 /**
  * Tableau partagé : recherche, tri, pagination, actions et lignes dépliables.
@@ -17,7 +20,7 @@ const PAGE_SIZE = 5;
  */
 @Component({
   selector: 'app-data-table',
-  imports: [CellPipe, ConfirmDialog, EntityForm, InfoCard, Modal, StatusBadge],
+  imports: [CellPipe, ConfirmDialog, EntityForm, Icon, InfoCard, Modal, StatusBadge],
   templateUrl: './data-table.html',
   styleUrl: './data-table.css',
 })
@@ -61,11 +64,12 @@ export class DataTable {
     return list;
   });
 
-  protected readonly pageCount = computed(() => Math.max(1, Math.ceil(this.filtered().length / PAGE_SIZE)));
+  private readonly pageSize = computed(() => (this.routed() ? ROUTED_PAGE_SIZE : PAGE_SIZE));
+  protected readonly pageCount = computed(() => Math.max(1, Math.ceil(this.filtered().length / this.pageSize())));
   protected readonly currentPage = computed(() => Math.min(this.page(), this.pageCount() - 1));
   protected readonly pageRows = computed(() => {
-    const start = this.currentPage() * PAGE_SIZE;
-    return this.filtered().slice(start, start + PAGE_SIZE);
+    const start = this.currentPage() * this.pageSize();
+    return this.filtered().slice(start, start + this.pageSize());
   });
 
   /** Sous-tableaux des lignes dépliées (calculés une seule fois par changement). */

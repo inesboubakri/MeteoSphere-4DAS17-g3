@@ -1,1 +1,12 @@
 :host { display: block; }
+article { cursor: pointer; }
+.btn { --icon: 16px; }
+.free { margin: 0.6rem 0 0.5rem; color: var(--text-soft); }
+.free strong { margin-right: 0.15rem; font: 600 2.2rem/1 var(--display); letter-spacing: -0.03em; color: var(--navy); }
+.bar { display: block; height: 9px; border-radius: 999px; background: var(--light); overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: inherit; background: var(--green); transition: width 1s var(--ease); }
+.bar .few { background: var(--orange); }
+ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin: 0.9rem 0 0; padding: 0; list-style: none; font-size: 0.93rem; }
+li { display: flex; align-items: center; gap: 0.4rem; --icon: 18px; }
+li app-icon { color: var(--blue); }
+.closed { background: var(--light); }

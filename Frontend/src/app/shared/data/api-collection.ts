@@ -18,6 +18,8 @@ export interface ApiCollectionOptions<T> {
 /** Mêmes opérations que Collection (shared), mais les données viennent du backend. */
 export class ApiCollection<T extends object> {
   private readonly data = signal<T[]>([]);
+  /** Vrai après la première lecture réussie. */
+  readonly loaded = signal(false);
 
   constructor(
     private readonly http: HttpClient,
@@ -51,6 +53,7 @@ export class ApiCollection<T extends object> {
 
   set(list: T[]): void {
     this.data.set(list);
+    this.loaded.set(true);
   }
 
   add(value: object): void {

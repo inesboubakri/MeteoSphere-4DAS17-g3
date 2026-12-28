@@ -1,13 +1,87 @@
-<section class="hero">
-  <h1>La météo, les risques et l’entraide au même endroit</h1>
-  <p>MeteoSphere collecte les mesures, prévoit le temps, surveille l’air et prépare vos voyages.</p>
-  <a class="btn btn-primary" routerLink="/inscription">Créer un compte</a>
-</section>
-<div class="grid">
-  @for (item of pages; track item.path) {
-    <a class="card card-soft tile" [routerLink]="item.path">
-      <app-icon [name]="item.icon" />
-      <strong>{{ item.label }}</strong>
+<app-day-sky class="hero" [(cityId)]="cityId" />
+
+<section class="now">
+  <h2>En ce moment en Tunisie</h2>
+  <div class="tiles">
+    <a class="card vigilance {{ vigilance()[0]?.niveau ?? (vigilanceLoaded() ? 'VERT' : '') }}" routerLink="/vigilance">
+      <span class="sign"><app-icon name="alert" /></span>
+      @if (vigilance()[0]; as top) {
+        <h3>Vigilance {{ top.niveau | label | lowercase }} à {{ zoneName(top.zoneId) }}</h3>
+        <p>{{ top.typeRisque | label }}. {{ top.cause }}.</p>
+        <ul>
+          @for (zone of vigilance().slice(1, 5); track zone.idVigilance) {
+            <li class="{{ zone.niveau }}">{{ zoneName(zone.zoneId) }} : {{ zone.typeRisque | label | lowercase }}</li>
+          }
+        </ul>
+      } @else if (vigilanceLoaded()) {
+        <h3>Aucune vigilance en cours</h3>
+        <p>La carte se met à jour toute seule dès qu’un danger est confirmé.</p>
+      } @else {
+        <h3>Carte de vigilance</h3>
+        <p>Les dangers en cours, zone par zone.</p>
+      }
+      <span class="more">Voir la carte <app-icon name="arrow" /></span>
     </a>
-  }
-</div>
+
+    <a class="card" routerLink="/refuges">
+      <span class="sign"><app-icon name="shelter" /></span>
+      <p class="figure">{{ shelters().loaded ? (shelters().free | number) : '—' }}</p>
+      <h3>places libres dans {{ shelters().loaded ? shelters().open + ' abris ouverts' : 'les abris' }}</h3>
+      <span class="bar"><span [style.width.%]="shelters().capacity ? (100 * shelters().free) / shelters().capacity : 0"></span></span>
+      <span class="more">Trouver un abri <app-icon name="arrow" /></span>
+    </a>
+
+    <a class="card" routerLink="/stations">
+      <span class="sign"><app-icon name="station" /></span>
+      <p class="figure">{{ stations.loaded() ? online() : '—' }}@if (stations.loaded()) {<small> / {{ stations.all().length }}</small>}</p>
+      <h3>stations météo en ligne</h3>
+      <span class="lamps">
+        @for (station of stations.all(); track station.idStation) {
+          <span [class.on]="station.statut === 'EN_LIGNE'" [title]="station.nom"></span>
+        }
+      </span>
+      <span class="more">Voir les stations <app-icon name="arrow" /></span>
+    </a>
+  </div>
+</section>
+
+@if (destinations().length) {
+  <section class="reveal">
+    <div class="row spread head">
+      <h2>Où partir, et quand</h2>
+      <a class="btn" routerLink="/destinations">Toutes les destinations</a>
+    </div>
+    <div class="places">
+      @for (entry of destinations(); track entry.destination.idDestination) {
+        <a class="card place" routerLink="/destinations">
+          <app-landscape [type]="entry.destination.type" />
+          <div>
+            <h3>{{ entry.destination.nom }}</h3>
+            <p class="muted">{{ entry.destination.description }}</p>
+            @if (entry.best; as best) {
+              <p class="best"><strong>{{ monthName(best.mois) }}</strong> {{ best.temperatureMoyenne | number: '1.0-0' }} °C <span>{{ best.scoreSaison | number: '1.0-1' }}/10</span></p>
+            }
+          </div>
+        </a>
+      }
+    </div>
+  </section>
+}
+
+<section class="join starry reveal">
+  <div>
+    <h2>Un compte, et MeteoSphere veille pour vous</h2>
+    <p>Vous choisissez vos villes et vos voyages. Le site compare, surveille et vous prévient.</p>
+    @if (auth.isLoggedIn()) {
+      <a class="btn btn-primary" [routerLink]="auth.homeUrl()">Ouvrir mon espace</a>
+    } @else {
+      <a class="btn btn-primary" routerLink="/inscription">Créer un compte</a>
+    }
+  </div>
+  <ul>
+    <li><app-icon name="map" /><span><strong>Voyages</strong> Vos dates sont comparées aux prévisions, et la valise se prépare selon le temps.</span></li>
+    <li><app-icon name="bell" /><span><strong>Alertes</strong> La cloche vous prévient quand une zone que vous suivez change de niveau.</span></li>
+    <li><app-icon name="wind" /><span><strong>Air et santé</strong> Des conseils chaque jour selon votre âge et votre santé.</span></li>
+    <li><app-icon name="users" /><span><strong>Entraide</strong> Demandez de l’aide, ou devenez volontaire près de chez vous.</span></li>
+  </ul>
+</section>

@@ -1,49 +1,47 @@
-<app-page-header heading="Qualité de l’air" subtitle="Mise à jour automatique.">
+<app-page-header heading="Qualité de l’air" [subtitle]="auth.isLoggedIn() ? 'Cliquez n’importe où sur la carte pour voir l’air à cet endroit.' : 'Mesures, alertes et conseils pour chaque zone.'">
   @if (auth.isLoggedIn()) {
-    <a class="btn btn-primary" routerLink="assistant">Poser une question</a>
-    <a class="btn btn-dark" routerLink="analyses">Analyses et recherches</a>
+    <a class="btn" routerLink="analyses"><app-icon name="search" /> Analyses et recherches</a>
+    <a class="btn btn-primary" routerLink="assistant"><app-icon name="message" /> Poser une question</a>
   }
 </app-page-header>
 <div class="stack">
   @if (auth.isLoggedIn()) {
-    <section>
-      <p class="muted hint">Cliquez n’importe où dans le monde pour voir l’air à cet endroit.</p>
-      <app-map [markers]="markers()" [height]="420" [clickable]="true" (pointClicked)="select($event)" />
-      <ul class="legend">
-        @for (item of legend; track item.label) {
-          <li><span class="dot" [style.background]="item.color"></span>{{ item.label }}</li>
-        }
-        <li><span class="dot old"></span>Donnée ancienne ou absente</li>
-      </ul>
-    </section>
-
-    @if (point(); as current) {
-      <app-point-panel [point]="current" (closed)="closePoint()" (sourcesFound)="sources.set($event)" />
-    }
-
-    <section class="card">
-      <div class="row spread">
-        <h2>Conseil du jour</h2>
-        <label class="row zone-choice">Zone
-          <select (change)="choose($any($event.target).value)">
+    <div class="split">
+      <section class="card">
+        <div class="row spread">
+          <h2>Conseil du jour</h2>
+          <select class="zone" aria-label="Zone du conseil" (change)="choose($any($event.target).value)">
             @for (zone of service.zones.all(); track zone.id) {
               <option [value]="zone.id" [selected]="zone.id === adviceZone().id">{{ zone.nom }}</option>
             }
           </select>
-        </label>
+        </div>
+        <app-daily-advice [conseil]="conseil()" />
+        <app-official-advice />
+        <div class="row profile">
+          @if (profile(); as current) {
+            <span class="muted">Mon profil santé : {{ current.profil | label }}</span>
+            <a class="btn btn-small" routerLink="profil-sante">Modifier</a>
+            <button type="button" class="btn btn-small btn-danger" (click)="deleting.set(true)">Supprimer</button>
+          } @else {
+            <a class="btn btn-primary" routerLink="profil-sante">Créer mon profil</a>
+          }
+        </div>
+      </section>
+      <div class="world">
+        <app-map [markers]="markers()" [height]="null" [clickable]="true" (pointClicked)="select($event)" />
+        <ul class="legend">
+          @for (item of legend; track item.label) {
+            <li><span class="dot" [style.background]="item.color"></span>{{ item.label }}</li>
+          }
+          <li><span class="dot old"></span>Ancienne ou absente</li>
+        </ul>
       </div>
-      <app-daily-advice [conseil]="conseil()" />
-      <app-official-advice />
-      <div class="row">
-        @if (profile(); as current) {
-          <span class="muted">Mon profil santé : {{ current.profil | label }}</span>
-          <a class="btn btn-small" routerLink="profil-sante">Modifier</a>
-          <button type="button" class="btn btn-small btn-danger" (click)="deleting.set(true)">Supprimer</button>
-        } @else {
-          <a class="btn btn-primary" routerLink="profil-sante">Créer mon profil</a>
-        }
-      </div>
-    </section>
+    </div>
+
+    @if (point(); as current) {
+      <app-point-panel [point]="current" (closed)="closePoint()" (sourcesFound)="sources.set($event)" />
+    }
 
     @if (!auth.isAdmin()) {
       <section>
@@ -52,7 +50,7 @@
           @for (entry of mine(); track entry.zone.id) {
             <ng-container [ngTemplateOutlet]="card" [ngTemplateOutletContext]="{ $implicit: entry, mine: true }" />
           } @empty {
-            <p class="muted">Aucune zone pour l’instant : cliquez sur la carte, puis « Ajouter à mes zones ».</p>
+            <p class="card card-soft muted">Aucune zone pour l’instant. Cliquez sur la carte, puis « Ajouter à mes zones ».</p>
           }
         </div>
       </section>
@@ -61,36 +59,45 @@
     <section>
       <div class="row spread">
         <h2>Toutes les zones</h2>
-        <input class="search" type="search" placeholder="Rechercher une zone…" aria-label="Rechercher une zone"
-          [value]="search()" (input)="search.set($any($event.target).value)" />
+        <div class="search">
+          <app-icon name="search" />
+          <input type="search" placeholder="Rechercher une zone…" aria-label="Rechercher une zone"
+            [value]="search()" (input)="search.set($any($event.target).value)" />
+        </div>
       </div>
       <div class="grid">
         @for (entry of others(); track entry.zone.id) {
           <ng-container [ngTemplateOutlet]="card" [ngTemplateOutletContext]="{ $implicit: entry, mine: false }" />
         } @empty {
-          <p class="muted">Aucune zone ne correspond.</p>
+          <p class="empty">Aucune zone ne correspond.</p>
         }
       </div>
     </section>
   } @else {
-    <section class="card">
-      <h2>Vous êtes visiteur</h2>
-      <p>La carte, les relevés par zone, les alertes et les conseils santé sont réservés aux utilisateurs connectés.</p>
-      <div class="row">
-        <button type="button" class="btn btn-primary" (click)="auth.login()">Se connecter</button>
-        <button type="button" class="btn btn-dark" (click)="auth.register()">Créer un compte</button>
+    <section class="card visitor">
+      <div>
+        <h2>L’air de votre ville, avec un compte</h2>
+        <p>La carte, les relevés par zone, les alertes et les conseils santé sont réservés aux utilisateurs connectés.</p>
+        <div class="row">
+          <button type="button" class="btn btn-primary" (click)="auth.register()">Créer un compte</button>
+          <button type="button" class="btn" (click)="auth.login()">Se connecter</button>
+        </div>
       </div>
+      <ol>
+        @for (item of legend; track item.label) {
+          <li [style.--tone]="item.color">{{ item.label }}</li>
+        }
+      </ol>
     </section>
   }
 </div>
 
 <ng-template #card let-entry let-mine="mine">
-  <article class="card">
-    <h3>{{ entry.zone.nom }}</h3>
+  <article class="card lift zone-card">
+    <h3><a [routerLink]="['./', entry.zone.id]">{{ entry.zone.nom }}</a></h3>
+    <app-air-scale [level]="entry.qualite?.indice" />
     @if (entry.qualite; as qualite) {
-      <app-status-badge [status]="qualite.indice" />
-      <p>{{ qualite.polluant }} : {{ qualite.concentration }} {{ qualite.unite }}</p>
-      <p class="muted">{{ qualite.dateMesure | date: 'dd/MM HH:mm' }}{{ qualite.ancienne ? ' · donnée ancienne' : '' }}</p>
+      <p class="muted">{{ qualite.polluant }} : {{ qualite.concentration }} {{ qualite.unite }}, {{ qualite.dateMesure | date: 'dd/MM à HH:mm' }}{{ qualite.ancienne ? ' (donnée ancienne)' : '' }}</p>
     } @else {
       <p class="muted">Aucun relevé.</p>
     }

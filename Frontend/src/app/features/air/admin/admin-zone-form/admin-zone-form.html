@@ -35,7 +35,7 @@
     @case ('en cours') { <p class="muted">Vérification du lieu…</p> }
     @case ('indisponible') { <p class="muted">Le lieu n’a pas pu être vérifié (service de cartes indisponible).</p> }
     @case ('faite') {
-      @if (lieu() && !visibles().nom && !visibles().latitude) { <p class="ok">✓ Lieu reconnu : {{ lieu() }}</p> }
+      @if (lieu() && !visibles().nom && !visibles().latitude) { <p class="ok"><app-icon name="check" /> Lieu reconnu : {{ lieu() }}</p> }
     }
   }
 
@@ -54,9 +54,10 @@
   }
   @for (source of lignes(); track source.cle) {
     <div class="source" [class.removed]="source.etat === 'supprimee'">
-      <div>
-        <strong>{{ icones[source.type] }} {{ source.nom }}</strong> <span class="state {{ source.etat }}">{{ statut(source) }}</span>
-        <p class="muted">{{ source.type | label }} · {{ distance(source) }} · {{ polluants(source) }}</p>
+      <span class="sign" aria-hidden="true">{{ icones[source.type] }}</span>
+      <div class="text">
+        <strong>{{ source.nom }}</strong> <span class="state {{ source.etat }}">{{ statut(source) }}</span>
+        <p class="muted">{{ source.type | label }}, {{ distance(source) }} ({{ polluants(source) }})</p>
       </div>
       <div class="row">
         @if (source.etat === 'supprimee') {

@@ -1,1 +1,19 @@
-<footer class="muted">© {{ year }} MeteoSphere — Projet étudiant ESPRIT</footer>
+<footer>
+  <svg viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50C180 6 330 6 520 40s330 52 540 14 260-40 380-20v56H0z" /></svg>
+  <div class="inner">
+    <div>
+      <p class="brand"><img src="logo.svg" alt="" width="36" height="36" /> MeteoSphere</p>
+      <p>La météo, la vigilance, la qualité de l’air et l’entraide en Tunisie.</p>
+    </div>
+    <nav aria-label="Pages">
+      @for (item of items(); track item.path) {
+        <a [routerLink]="item.path">{{ item.label }}</a>
+      }
+    </nav>
+    <p class="small">
+      Prévisions : <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>.
+      Cartes : <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.<br />
+      © {{ year }} MeteoSphere, projet étudiant ESPRIT.
+    </p>
+  </div>
+</footer>

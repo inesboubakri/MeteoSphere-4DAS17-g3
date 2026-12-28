@@ -10,8 +10,10 @@ export interface MapMarker extends MapPoint {
   label: string;
   /** Texte court affiché sur la carte (par exemple « 21° »). */
   text?: string;
-  /** Couleur de fond (variable CSS) ; orange par défaut. */
+  /** Couleur de fond (variable CSS) ; bleu par défaut. */
   color?: string;
+  /** Onde autour du repère, pour attirer l'œil sur un danger. */
+  pulse?: boolean;
   /** Identifiant rendu par markerClicked. */
   id?: number;
 }
@@ -23,10 +25,13 @@ export interface MapMarker extends MapPoint {
 })
 export class MapView {
   readonly markers = input<MapMarker[]>([]);
-  readonly height = input(320);
+  /** Hauteur en pixels ; null : la page la choisit en CSS. */
+  readonly height = input<number | null>(320);
   readonly zoom = input(6);
   /** Tunisie par défaut. */
-  readonly center = input<MapPoint>({ latitude: 35.2, longitude: 9.8 });
+  readonly center = input<MapPoint>({ latitude: 35.3, longitude: 9.8 });
+  /** Endroit à montrer de près : la carte s'y déplace et ouvre sa bulle. */
+  readonly focus = input<MapPoint | undefined>(undefined);
   /** Montre que la carte réagit au clic. */
   readonly clickable = input(false);
   readonly pointClicked = output<MapPoint>();
@@ -35,11 +40,18 @@ export class MapView {
   private readonly container = viewChild.required<ElementRef<HTMLDivElement>>('container');
   private readonly map = signal<L.Map | null>(null);
   private readonly layer = L.layerGroup();
+  private placed = false;
 
   constructor() {
     afterNextRender(() => {
-      const map = L.map(this.container().nativeElement, { minZoom: 2, worldCopyJump: true });
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+      // La molette fait défiler la page ; elle zoome seulement après un clic sur la carte.
+      const map = L.map(this.container().nativeElement, { minZoom: 2, worldCopyJump: true, scrollWheelZoom: false });
+      map.on('focus', () => map.scrollWheelZoom.enable()).on('blur', () => map.scrollWheelZoom.disable());
+      // Fond « OSM France » : noms des villes en français.
+      L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© <a href="https://www.openstreetmap.fr" target="_blank" rel="noopener">OpenStreetMap France</a>, contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+      }).addTo(map);
       this.layer.addTo(map);
       map.on('click', (event) => {
         const { lat, lng } = event.latlng.wrap();
@@ -51,8 +63,18 @@ export class MapView {
     });
 
     effect(() => {
-      const { latitude, longitude } = this.center();
-      this.map()?.setView([latitude, longitude], this.zoom());
+      const focus = this.focus();
+      const { latitude, longitude } = focus ?? this.center();
+      const map = this.map();
+      if (!map) return;
+      // Vue du pays (7 au plus) : une petite carte recule pour le montrer en entier.
+      const country = this.zoom() > 7 ? Infinity : map.getBoundsZoom([[33.1, 8.2], [37.4, 11.2]]);
+      const zoom = focus ? Math.max(10, this.zoom()) : Math.min(this.zoom(), country);
+      // Première vue directe, puis déplacement animé.
+      if (this.placed) map.flyTo([latitude, longitude], zoom, { duration: 0.9 });
+      else map.setView([latitude, longitude], zoom);
+      this.placed = true;
+      if (focus) map.once('moveend', () => this.markerAt(focus)?.openPopup());
     });
 
     effect(() => {
@@ -63,7 +85,7 @@ export class MapView {
         const icon = L.divIcon({ className: '', html: this.pin(marker), iconSize: [0, 0] });
         const popup = document.createElement('span');
         popup.textContent = marker.label;
-        L.marker([marker.latitude, marker.longitude], { icon, title: marker.label, alt: marker.label })
+        L.marker([marker.latitude, marker.longitude], { icon, title: marker.label, alt: marker.label, zIndexOffset: marker.text ? 1000 : 0 })
           .bindPopup(popup)
           .on('click', () => this.markerClicked.emit(marker))
           .addTo(this.layer);
@@ -73,13 +95,16 @@ export class MapView {
     inject(DestroyRef).onDestroy(() => this.map()?.remove());
   }
 
-  private pin({ text = '', color = 'var(--orange)' }: MapMarker): HTMLElement {
+  private markerAt({ latitude, longitude }: MapPoint): L.Marker | undefined {
+    return (this.layer.getLayers() as L.Marker[]).find((marker) => marker.getLatLng().equals([latitude, longitude]));
+  }
+
+  /** Repère dessiné par la classe « pin » de styles.css. */
+  private pin({ text = '', color = 'var(--blue)', pulse }: MapMarker): HTMLElement {
     const element = document.createElement('span');
+    element.className = pulse ? 'pin pulse' : 'pin';
     element.textContent = text;
-    element.style.cssText =
-      'display:inline-block;transform:translate(-50%,-50%);min-width:18px;min-height:18px;padding:2px 6px;' +
-      `border-radius:999px;background:${color};color:var(--white);border:2px solid var(--white);` +
-      'font:600 12px sans-serif;white-space:nowrap;box-shadow:var(--shadow)';
+    element.style.setProperty('--pin', color);
     return element;
   }
 }

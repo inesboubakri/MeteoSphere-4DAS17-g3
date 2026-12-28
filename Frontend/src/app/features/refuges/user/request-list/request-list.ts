@@ -4,18 +4,19 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { FormModal } from '../../../../shared/components/form-modal/form-modal';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
 import { FormRequest } from '../../../../shared/models/table-config';
 import { LabelPipe } from '../../../../shared/pipes/label.pipe';
-import { StatutAide, StatutMission } from '../../models/refuge.models';
-import { ZONE_FIELD } from '../../../../shared/data/zones';
+import { AIDE_ICONS, StatutAide, StatutMission } from '../../models/refuge.models';
+import { ZONE_FIELD, zoneName } from '../../../../shared/data/zones';
 import { RefugesService } from '../../services/refuges.service';
 
 /** Mes demandes, mon inscription de volontaire et mes missions. */
 @Component({
   selector: 'app-request-list',
-  imports: [ConfirmDialog, DatePipe, FormModal, LabelPipe, PageHeader, RouterLink, StatusBadge],
+  imports: [ConfirmDialog, DatePipe, FormModal, Icon, LabelPipe, PageHeader, RouterLink, StatusBadge],
   templateUrl: './request-list.html',
   styleUrl: './request-list.css',
 })
@@ -23,6 +24,8 @@ export class RequestList {
   protected readonly service = inject(RefugesService);
   private readonly auth = inject(AuthService);
 
+  protected readonly zoneName = zoneName;
+  protected readonly icons = AIDE_ICONS;
   protected readonly Aide = StatutAide;
   protected readonly Etat = StatutMission;
   protected readonly form = signal<FormRequest | null>(null);

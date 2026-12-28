@@ -1,14 +1,15 @@
 <section class="card">
   <div class="row spread">
     <h2>{{ details()?.nom ?? (point()?.latitude + ', ' + point()?.longitude) }}</h2>
-    <button type="button" class="btn btn-small" (click)="closed.emit()" aria-label="Fermer">✕</button>
+    <button type="button" class="btn btn-small" (click)="closed.emit()" aria-label="Fermer"><app-icon name="close" /></button>
   </div>
   @if (details(); as current) {
     <div class="columns">
       <div>
-        <h3>Air actuel @if (current.indice) { <app-status-badge [status]="current.indice" /> }</h3>
+        <h3>Air actuel</h3>
+        @if (current.indice) { <app-air-scale [level]="current.indice" /> }
         @for (mesure of current.mesures; track mesure.polluant) {
-          <p><app-status-badge [status]="mesure.indice" /> {{ mesure.polluant }} : {{ mesure.concentration }} {{ mesure.unite }}</p>
+          <p class="row spread measure"><span>{{ mesure.polluant }} : <strong>{{ mesure.concentration }}</strong> {{ mesure.unite }}</span> <app-status-badge [status]="mesure.indice" /></p>
         } @empty {
           <p class="muted">Pas de mesure à cet endroit.</p>
         }

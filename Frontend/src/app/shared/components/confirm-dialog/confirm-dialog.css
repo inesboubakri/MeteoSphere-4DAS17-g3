@@ -1,1 +1,4 @@
+p { margin: 0 0 1.5rem; }
 .actions { justify-content: flex-end; }
+.btn-danger { background: var(--danger); color: var(--white); }
+.btn-danger:hover:not(:disabled) { background: #a92320; }

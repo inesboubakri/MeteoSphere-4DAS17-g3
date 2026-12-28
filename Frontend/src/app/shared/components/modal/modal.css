@@ -1,3 +1,15 @@
-:host { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; padding: 1rem; }
-.backdrop { position: absolute; inset: 0; background: var(--overlay); }
-.dialog { position: relative; width: min(520px, 100%); max-height: 90vh; overflow: auto; text-align: left; }
+:host { position: fixed; }
+dialog { width: min(560px, 100% - 2rem); max-height: min(90vh, 100% - 2rem); padding: 0; border: 0; border-radius: 26px; background: var(--white); color: var(--navy); box-shadow: 0 40px 90px -30px rgba(10, 21, 51, 0.6); text-align: left; animation: open 0.38s var(--ease); }
+dialog::backdrop { background: var(--overlay); backdrop-filter: blur(5px); animation: appear 0.3s; }
+.body { padding: 1.5rem 1.6rem 1.6rem; }
+.head { flex-wrap: nowrap; margin-bottom: 1.1rem; }
+.close { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; margin-right: -0.4rem; border: 0; border-radius: 12px; background: var(--light); cursor: pointer; transition: background 0.2s, transform 0.3s var(--ease); }
+.close:hover { background: var(--sky); transform: rotate(90deg); }
+@keyframes open { from { opacity: 0; transform: translateY(26px) scale(0.96); } }
+@keyframes appear { from { opacity: 0; } }
+
+/* Fermeture : la fenêtre s'efface avant d'être retirée de la page */
+:host(.leaving) { animation: leave 0.16s; }
+:host(.leaving) dialog { animation: leave 0.16s forwards; }
+:host(.leaving) dialog::backdrop { animation: leave 0.16s forwards; }
+@keyframes leave { to { opacity: 0; } }

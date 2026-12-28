@@ -1,8 +1,9 @@
 :host { display: block; }
-ul { display: grid; gap: 0.6rem 1.5rem; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); list-style: none; margin: 0; padding: 0; }
-li { display: flex; align-items: flex-start; gap: 0.6rem; }
-.text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.text strong { display: block; font-size: 0.95rem; font-weight: 600; }
-.badge { flex-shrink: 0; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--light); color: var(--text-soft); font-size: 0.75rem; }
-.ok { background: var(--lime); color: var(--navy); font-weight: 600; }
-p { margin: 0.6rem 0 0; }
+ul { display: grid; gap: 0.9rem 2rem; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); list-style: none; margin: 0; padding: 0; }
+li { display: flex; align-items: center; gap: 0.8rem; }
+.sign { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 13px; background: var(--light); font-size: 1.25rem; }
+.text { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
+.text strong { display: block; font-weight: 600; }
+.badge { display: inline-flex; align-items: center; gap: 0.25rem; flex-shrink: 0; padding: 0.15rem 0.7rem; border-radius: 999px; background: var(--light); color: var(--text-soft); font-size: 0.82rem; font-weight: 600; --icon: 14px; }
+.ok { background: var(--lime); color: #12603c; }
+p { margin: 0.8rem 0 0; }

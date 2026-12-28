@@ -2,12 +2,13 @@ import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { ADMIN_MENU } from '../../core/navigation/menu.config';
+import { Icon } from '../../shared/components/icon/icon';
 import { Navbar } from '../../shared/components/navbar/navbar';
 import { Sidebar } from '../../shared/components/sidebar/sidebar';
 
 @Component({
   selector: 'app-admin-layout',
-  imports: [Navbar, Sidebar, RouterLink, RouterOutlet],
+  imports: [Icon, Navbar, Sidebar, RouterLink, RouterOutlet],
   templateUrl: './admin-layout.html',
   styleUrl: './admin-layout.css',
 })

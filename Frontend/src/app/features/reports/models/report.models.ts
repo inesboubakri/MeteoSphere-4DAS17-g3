@@ -3,11 +3,17 @@ export enum TypePhenomene {
   INONDATION = 'INONDATION', ORAGE = 'ORAGE', GRELE = 'GRELE', CANICULE = 'CANICULE', INCENDIE = 'INCENDIE',
   BROUILLARD = 'BROUILLARD', POLLUTION = 'POLLUTION', VENT_FORT = 'VENT_FORT',
 }
+/** Icône de chaque phénomène (voir app-icon). */
+export const PHENOMENE_ICONS: Record<TypePhenomene, string> = {
+  INONDATION: 'drop', ORAGE: 'bolt', GRELE: 'flake', CANICULE: 'sun', INCENDIE: 'fire', BROUILLARD: 'fog', POLLUTION: 'cloud', VENT_FORT: 'wind',
+};
 /** Dans cet ordre, le backend les note de 1 à 5. */
 export enum Gravite { TRES_FAIBLE = 'TRES_FAIBLE', FAIBLE = 'FAIBLE', MODEREE = 'MODEREE', FORTE = 'FORTE', CRITIQUE = 'CRITIQUE' }
 export enum StatutSignalement { EN_ATTENTE = 'EN_ATTENTE', VALIDE = 'VALIDE', REJETE = 'REJETE' }
 export enum TypeVote { CONFIRME = 'CONFIRME', CONTESTE = 'CONTESTE' }
 export enum NiveauVigilance { VERT = 'VERT', JAUNE = 'JAUNE', ORANGE = 'ORANGE', ROUGE = 'ROUGE' }
+/** Couleurs des niveaux, définies dans styles.css. */
+export const NIVEAU_COLORS: Record<NiveauVigilance, string> = { VERT: 'var(--green)', JAUNE: 'var(--yellow)', ORANGE: 'var(--orange)', ROUGE: 'var(--danger)' };
 export enum TypeBadge { PREMIER_SIGNALEMENT = 'PREMIER_SIGNALEMENT', CONTRIBUTEUR_FIABLE = 'CONTRIBUTEUR_FIABLE', SENTINELLE = 'SENTINELLE' }
 
 export interface Report {

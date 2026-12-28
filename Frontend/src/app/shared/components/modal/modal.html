@@ -1,8 +1,9 @@
-<div class="backdrop" (click)="closed.emit()"></div>
-<div class="dialog card" role="dialog" aria-modal="true" [attr.aria-label]="heading()">
-  <div class="row spread">
-    <h2>{{ heading() }}</h2>
-    <button type="button" class="btn btn-small" (click)="closed.emit()" aria-label="Fermer">✕</button>
+<dialog #dialog [attr.aria-label]="heading()" (close)="closed.emit()" (mousedown)="closeOutside($event)">
+  <div class="body">
+    <div class="row spread head">
+      <h2>{{ heading() }}</h2>
+      <button type="button" class="close" (click)="closed.emit()" aria-label="Fermer"><app-icon name="close" /></button>
+    </div>
+    <ng-content />
   </div>
-  <ng-content />
-</div>
+</dialog>

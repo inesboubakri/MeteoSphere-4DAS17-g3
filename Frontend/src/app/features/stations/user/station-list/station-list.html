@@ -1,16 +1,21 @@
-<app-page-header heading="Stations météo" subtitle="Nos stations sur le terrain." />
-<div class="stack">
-  <app-map [markers]="markers()" />
-  <div class="grid">
+<app-page-header heading="Stations météo" [subtitle]="online() + ' stations en ligne sur ' + service.stations.all().length + '. Mise à jour automatique.'" />
+<div class="split">
+  <div class="stack">
     @for (station of service.stations.all(); track station.idStation) {
-      <article class="card">
-        <h2>{{ station.nom }}</h2>
-        <p class="muted">{{ zoneName(station.zoneId) }}</p>
-        <app-status-badge [status]="station.statut" />
+      <article class="card lift" [class.on]="focus()?.latitude === station.latitude && focus()?.longitude === station.longitude" (click)="focus.set(station)">
+        <span class="sign {{ station.statut }}"><app-icon name="station" /></span>
+        <div class="text">
+          <h2>{{ station.nom }}</h2>
+          <app-status-badge [status]="station.statut" />
+        </div>
+        <button type="button" class="btn btn-small" (click)="focus.set(station)"><app-icon name="pin" /> {{ zoneName(station.zoneId) }}</button>
         @if (auth.isLoggedIn()) {
-          <p><a class="btn btn-small btn-dark" [routerLink]="['/app/stations', station.idStation]">Voir les relevés</a></p>
+          <a class="btn btn-small btn-primary" [routerLink]="['/app/stations', station.idStation]" (click)="$event.stopPropagation()">Voir les relevés</a>
         }
       </article>
+    } @empty {
+      <p class="card empty">Aucune station pour le moment.</p>
     }
   </div>
+  <app-map [markers]="markers()" [height]="null" [zoom]="7" [focus]="focus()" (markerClicked)="focus.set($event)" />
 </div>

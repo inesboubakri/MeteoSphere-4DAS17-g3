@@ -1,1 +1,10 @@
-footer { text-align: center; padding: 1.25rem; }
+footer { color: #c9d6f2; }
+svg { display: block; width: 100%; height: 70px; fill: #0f1d44; }
+.inner { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 2rem max(2rem, 6vw); padding: 1.2rem max(1.5rem, (100vw - 1240px) / 2) 2.6rem; background: linear-gradient(#0f1d44, #0b1533); }
+p { margin: 0; max-width: 34ch; }
+.brand { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.6rem; color: var(--white); font: 700 1.5rem var(--display); }
+nav { columns: 2; }
+nav a { display: block; padding: 0.22rem 0; font-weight: 500; text-decoration: none; }
+a:hover { color: var(--white); text-decoration: underline; }
+.small { font-size: 0.9rem; }
+@media (max-width: 800px) { .inner { grid-template-columns: 1fr; gap: 1.5rem; } }

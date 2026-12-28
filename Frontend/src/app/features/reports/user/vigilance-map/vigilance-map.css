@@ -1,1 +1,19 @@
 :host { display: block; }
+article { display: grid; grid-template-columns: 124px 1fr; gap: 0 1.3rem; align-items: center; cursor: pointer; }
+h2, p { margin: 0; }
+h2 { font-size: 1.6rem; }
+.gauge { display: grid; justify-items: center; text-align: center; }
+.gauge svg { width: 124px; }
+.gauge path { fill: none; stroke-width: 11; stroke-linecap: round; }
+.track { stroke: var(--light); }
+.value { stroke: var(--tone); transition: stroke-dasharray 1s var(--ease); }
+.gauge strong { margin-top: -2.6rem; font: 600 2.1rem/1 var(--display); letter-spacing: -0.03em; }
+.gauge .muted { font-size: 0.82rem; }
+.risk { display: flex; align-items: center; gap: 0.45rem; margin: 0.35rem 0 0.2rem; font-weight: 600; }
+.risk app-icon { color: var(--blue); }
+.text .btn { margin-top: 0.8rem; --icon: 16px; }
+.bulletin { display: flex; gap: 0.7rem; grid-column: 1 / -1; margin-top: 1.1rem; padding: 0.85rem 1rem; border-radius: 14px; background: color-mix(in srgb, var(--tone) 15%, var(--white)); }
+.levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.5rem 1.2rem; margin: 0.3rem 0 0; padding: 0; list-style: none; font-size: 0.93rem; }
+.levels li { display: flex; align-items: center; gap: 0.5rem; }
+.levels span { width: 14px; height: 14px; border-radius: 50%; }
+@media (max-width: 520px) { article { grid-template-columns: 1fr; gap: 0.8rem; } .gauge { justify-self: start; } }

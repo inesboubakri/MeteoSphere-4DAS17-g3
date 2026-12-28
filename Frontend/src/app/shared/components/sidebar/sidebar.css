@@ -1,17 +1,28 @@
 :host { display: block; }
-.sidebar { display: flex; flex-direction: column; gap: 0.35rem; width: 64px; height: 100%; padding: 1rem 0.6rem; background: var(--light); border-radius: var(--radius); overflow: hidden; transition: width 0.2s; }
-.sidebar:hover, .sidebar:focus-within, .sidebar.open { width: 220px; }
-.logo { color: var(--orange); padding: 0 0.75rem 0.9rem; }
-a, .logout { position: relative; display: flex; align-items: center; gap: 0.8rem; padding: 0.65rem 0.75rem; border: 0; border-radius: var(--radius-small); background: none; color: var(--text-soft); font: inherit; font-size: 0.9rem; text-decoration: none; white-space: nowrap; cursor: pointer; }
-a:hover, .logout:hover { background: var(--white); }
-a.active { color: var(--orange); background: var(--white); }
-a.active::before { content: ''; position: absolute; left: -0.6rem; border: 7px solid transparent; border-left-color: var(--orange); }
-.label { opacity: 0; transition: opacity 0.2s; }
-.sidebar:hover .label, .sidebar:focus-within .label, .sidebar.open .label { opacity: 1; }
-.logout { margin-top: auto; }
-@media (max-width: 800px) {
-  :host { position: fixed; top: 0; bottom: 0; left: 0; z-index: 1500; pointer-events: none; }
-  .sidebar { width: 220px; transform: translateX(-110%); border-radius: 0 var(--radius) var(--radius) 0; box-shadow: var(--shadow); pointer-events: auto; }
-  .sidebar.open { transform: none; }
-  .sidebar .label { opacity: 1; }
+.sidebar { position: sticky; top: 14px; display: flex; flex-direction: column; gap: 0.2rem; width: 250px; height: calc(100vh - 28px); padding: 1.1rem 0.8rem 0.8rem; border: 1px solid var(--border); border-radius: 26px; box-shadow: var(--shadow); overflow-y: auto; scrollbar-width: none; }
+.sidebar:not(.night) { background: var(--white); }
+.brand { display: flex; align-items: center; gap: 0.65rem; padding: 0 0.6rem 1.2rem; font: 700 1.35rem var(--display); letter-spacing: -0.02em; text-decoration: none; }
+.brand img { transition: transform 0.6s var(--ease); }
+.brand:hover img { transform: rotate(-14deg) scale(1.07); }
+.item { position: relative; display: flex; align-items: center; gap: 0.8rem; min-height: 46px; padding: 0 0.85rem; border: 0; border-radius: 14px; background: none; color: var(--text-soft); font-size: 0.98rem; font-weight: 600; text-decoration: none; cursor: pointer; isolation: isolate; transition: color 0.2s, background 0.2s; }
+.item:hover { color: var(--navy); background: var(--light); }
+.item app-icon { transition: transform 0.35s var(--ease); }
+.item:hover app-icon { transform: scale(1.12); }
+.item.active { color: var(--white); background: none; }
+.pill { position: absolute; inset: 0; z-index: -1; border-radius: 14px; background: var(--blue); box-shadow: 0 12px 22px -12px var(--blue); view-transition-name: menu-actif; }
+.logout { flex-shrink: 0; margin-top: auto; }
+
+/* Administration : le ciel de nuit */
+.night { border-color: transparent; color: var(--white); }
+.night .item { color: #b9c8ea; }
+.night .item:hover { color: var(--white); background: rgba(255, 255, 255, 0.08); }
+.night .item.active { color: var(--navy); background: none; }
+.night .pill { background: var(--white); box-shadow: none; }
+.night .active app-icon { color: var(--blue); }
+
+@media (max-width: 1000px) {
+  .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 1500; width: 272px; height: auto; border-radius: 0 26px 26px 0; transform: translateX(-105%); visibility: hidden; transition: transform 0.4s var(--ease), visibility 0.4s; }
+  .sidebar.open { transform: none; visibility: visible; }
+  .outside { position: fixed; inset: 0; z-index: 1400; background: var(--overlay); animation: appear 0.3s; }
 }
+@keyframes appear { from { opacity: 0; } }

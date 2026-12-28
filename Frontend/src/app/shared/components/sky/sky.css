@@ -1,0 +1,49 @@
+:host { position: relative; display: block; overflow: hidden; isolation: isolate; container-type: size; }
+/* --u : une unité du dessin (1600 × 900) à l'écran ; la mer commence à 360 unités du bas */
+.scene { --u: max(100cqw / 1600, 100cqh / 900); --horizon: calc(var(--u) * 360); position: absolute; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(var(--top), var(--mid) 42%, var(--low) calc(100% - var(--horizon))); }
+.scene > * { position: absolute; }
+.land { width: 100%; height: 100%; }
+
+.stars { inset: 0 0 var(--horizon); opacity: var(--stars);
+  --points:
+    radial-gradient(1.6px 1.6px at 22px 34px, #fff, transparent), radial-gradient(1px 1px at 96px 120px, #fff, transparent), radial-gradient(1.2px 1.2px at 170px 62px, #dfe9ff, transparent),
+    radial-gradient(2px 2px at 250px 40px, #fff, transparent), radial-gradient(1px 1px at 60px 210px, #ffe9c4, transparent);
+  background-image: var(--points); background-size: 243px 197px, 243px 197px, 243px 197px, 371px 263px, 371px 263px; }
+
+.disc { --size: clamp(56px, var(--u) * 104, 120px); width: var(--size); height: var(--size); margin: calc(var(--size) / -2); border-radius: 50%; left: calc(42% + var(--x) * 51%); bottom: calc(var(--horizon) + var(--y) * (100cqh - var(--horizon)) * 0.73); }
+.sun { --x: var(--sun-x); --y: var(--sun-y); opacity: var(--sunny); background: radial-gradient(circle at 38% 34%, #fff6d8, var(--sun) 62%); box-shadow: 0 0 calc(var(--size) * 0.6) calc(var(--size) * 0.16) var(--glow), 0 0 calc(var(--size) * 2.4) calc(var(--size) * 0.7) color-mix(in srgb, var(--glow) 34%, transparent); }
+.moon { --x: var(--moon-x); --y: var(--moon-y); --size: clamp(40px, var(--u) * 72, 84px); opacity: min(1, var(--stars) * 1.6); background: radial-gradient(circle at 30% 34%, #fff 0 12%, transparent 13%), radial-gradient(circle at 62% 60%, #cfd9f1 0 11%, transparent 12%), #eef3ff; box-shadow: 0 0 calc(var(--size) * 0.9) #dfe8ff8c; }
+.veil { inset: 0; opacity: var(--veil); background: linear-gradient(#6d7c96, #a9b6c8 70%); mix-blend-mode: multiply; }
+
+/* Plus légers à gauche, où se lisent les chiffres */
+.clouds { inset: 0; mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.12) var(--soft, 12%), #000 calc(var(--soft, 12%) + 38%)); }
+.cloud { position: absolute; width: calc(var(--u) * var(--w)); aspect-ratio: 236 / 116; opacity: calc(var(--clouds) * var(--k)); transition: opacity 0.8s; animation: drift var(--t) var(--d) linear infinite; }
+.c1 { --w: 330; --k: 1; --t: 120s; --d: -76s; top: 12%; }
+.c2 { --w: 220; --k: 0.8; --t: 165s; --d: -30s; top: 27%; }
+.c3 { --w: 430; --k: 0.75; --t: 145s; --d: -112s; top: 4%; }
+.c4 { --w: 180; --k: 0.9; --t: 105s; --d: -52s; top: 38%; }
+.c5 { --w: 280; --k: 0.65; --t: 190s; --d: -150s; top: 20%; }
+@keyframes drift { from { translate: -110%; } to { translate: 100cqw; } }
+
+.shine { opacity: calc(0.18 + var(--low-sun) * 0.55); animation: shine 5s infinite alternate; }
+@keyframes shine { to { translate: 26px; } }
+.sail { animation: sail 90s linear infinite alternate; }
+@keyframes sail { from { translate: -120px; } to { translate: 90px; } }
+.flowers { filter: brightness(calc(1 - var(--stars) * 0.45)); }
+.gulls { opacity: calc(1 - var(--stars)); animation: sail 34s infinite alternate; }
+
+.falling { inset: -20% 0 0; background-size: 120px 160px; }
+.rain { animation: fall 0.7s linear infinite; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='160' stroke='%23fff' stroke-linecap='round'%3E%3Cpath stroke-opacity='.55' stroke-width='1.8' d='M20 8l-6 26M82 40l-6 26M44 92l-6 26M106 116l-6 26'/%3E%3C/svg%3E"); }
+.snow { animation: fall 7s linear infinite; background-image: radial-gradient(3px 3px at 20px 30px, #fff, transparent), radial-gradient(4px 4px at 84px 110px, #fff, transparent); }
+@keyframes fall { from { translate: 0 -160px; } }
+.fog { inset: 30% -20% 0; animation: shine 16s infinite alternate; background: linear-gradient(transparent, rgba(236, 242, 249, 0.75) 45%, rgba(236, 242, 249, 0.35) 70%, rgba(236, 242, 249, 0.8)); }
+.flash { inset: 0; background: #eef4ff; opacity: 0; animation: flash 9s infinite; }
+@keyframes flash { 91%, 95% { opacity: 0; } 92% { opacity: 0.55; } 94% { opacity: 0.2; } }
+
+/* Petit écran : le village descend, le soleil et la lune restent à droite des chiffres */
+@container (max-width: 640px) {
+  .scene { --u: max(100cqw / 1600, 80cqh / 900); --soft: 42%; }
+  .land { top: 20%; height: 80%; }
+  .disc { left: calc(60% + var(--x) * 24%); bottom: calc(71% + var(--y) * 9%); }
+  .sun { opacity: min(var(--sunny), var(--y) * 30); }
+}

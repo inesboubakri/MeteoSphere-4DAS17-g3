@@ -1,1 +1,30 @@
 :host { display: block; }
+h2, p { margin: 0; }
+.layout { display: grid; gap: 1.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.main { display: grid; gap: 1.1rem; justify-items: start; padding: 1.8rem; }
+.main > .trust, .main > .votes { width: 100%; }
+.sign { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; background: var(--peach); color: #a8500b; --icon: 32px; }
+.description { font-size: 1.2rem; }
+.trust { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem; }
+.trust strong { font: 600 1.2rem var(--display); }
+.bar { grid-column: 1 / -1; height: 9px; border-radius: 999px; background: var(--light); overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: inherit; background: var(--blue); transition: width 1s var(--ease); }
+.check { display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 1rem; border-radius: 14px; background: var(--light); font-weight: 600; }
+.ok { background: var(--lime); color: #12603c; }
+.votes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+.votes button { display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 52px; border: 1px solid var(--border-strong); border-radius: 16px; background: var(--white); font-weight: 600; cursor: pointer; transition: background 0.2s, border-color 0.2s, transform 0.25s var(--ease); }
+.votes strong { font: 600 1.25rem var(--display); }
+.votes button:hover:not(:disabled) { background: var(--light); }
+.votes button:active:not(:disabled) { transform: scale(0.97); }
+.votes button:disabled { opacity: 0.6; cursor: default; }
+.votes [aria-pressed='true'] { border-color: transparent; background: var(--lime); color: #12603c; }
+.votes .against[aria-pressed='true'] { background: var(--rose); color: #a8221f; }
+.spread { margin-bottom: 0.9rem; }
+.comment { width: fit-content; max-width: 90%; margin-top: 0.6rem; padding: 0.7rem 1.1rem; border-radius: 20px 20px 20px 6px; background: var(--light); }
+.comment.me { margin-left: auto; border-radius: 20px 20px 6px 20px; background: var(--sky); }
+.link { border: 0; padding: 0 0 0 0.6rem; background: none; color: var(--blue); font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+.link:hover { text-decoration: underline; }
+.photo { margin: 0; padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+.photo app-icon { color: var(--blue); }
+@media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .votes { grid-template-columns: 1fr; } }

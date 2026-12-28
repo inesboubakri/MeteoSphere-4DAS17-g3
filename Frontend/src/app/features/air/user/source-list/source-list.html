@@ -1,12 +1,12 @@
 <ul>
   @for (source of sources(); track source.cle) {
     <li>
-      <span class="icon" aria-hidden="true">{{ icones[source.type] }}</span>
+      <span class="sign" aria-hidden="true">{{ icones[source.type] }}</span>
       <span class="text">
         <strong>{{ source.nom }}</strong>
-        <span class="muted">{{ source.type | label }} · {{ source.lieu }}@if (polluants(source); as list) { · {{ list }} }</span>
+        <span class="muted">{{ source.type | label }}, {{ source.lieu }}@if (polluants(source); as list) { ({{ list }}) }</span>
       </span>
-      <span class="badge" [class.ok]="source.confirmee">{{ source.confirmee ? '✓ Confirmée' : 'Non confirmée' }}</span>
+      <span class="badge" [class.ok]="source.confirmee">@if (source.confirmee) { <app-icon name="check" /> }{{ source.confirmee ? 'Confirmée' : 'Non confirmée' }}</span>
     </li>
   }
 </ul>

@@ -1,66 +1,65 @@
 @if (zone(); as current) {
-  <app-page-header [heading]="current.nom" [subtitle]="current.type | label">
+  <app-page-header [heading]="current.nom" [subtitle]="'Type de zone : ' + (current.type | label).toLowerCase()">
+    <a class="btn" routerLink=".."><app-icon name="back" /> Retour</a>
     <app-alert-toggle [zoneId]="current.id" />
-    <a class="btn btn-primary" routerLink="../assistant" [queryParams]="{ zone: current.id }">Poser une question</a>
-    <a class="btn" routerLink="..">Retour</a>
+    <a class="btn btn-primary" routerLink="../assistant" [queryParams]="{ zone: current.id }"><app-icon name="message" /> Poser une question</a>
   </app-page-header>
-  <app-map class="zone-map" [markers]="markers()" [center]="current" [zoom]="11" [height]="280" />
-  <div class="grid">
-    <section class="card">
+  <div class="layout">
+    <section class="card now">
+      <h2>Air actuel</h2>
+      @if (service.qualite(current.id); as qualite) {
+        <app-air-scale [level]="qualite.indice" />
+        <p class="muted">Mesuré le {{ qualite.dateMesure | date: 'dd/MM à HH:mm' }}{{ qualite.ancienne ? ' (donnée ancienne)' : '' }}</p>
+      }
+      <ul>
+        @for (reading of latest(); track reading.id) {
+          <li>
+            <span>{{ reading.pollutantSymbole }} @if (surveilles().includes(reading.pollutantId)) { <app-icon name="star" title="Polluant que vous surveillez" /> }</span>
+            <span><strong>{{ reading.concentration | number: '1.0-1' }}</strong> {{ reading.pollutantUnite }}</span>
+            <app-status-badge [status]="reading.indice" />
+          </li>
+        } @empty {
+          <li class="muted">Aucun relevé.</li>
+        }
+      </ul>
+      <p class="wind">
+        <app-icon name="wind" />
+        @if (vent()?.prevision; as prevision) {
+          <span>Vent prévu : <strong>{{ prevision.vitesseVent | number: '1.0-1' }} km/h</strong>&ngsp;<span class="muted">({{ prevision.city.nom }}, {{ prevision.datePrevision | date: 'dd/MM à HH:mm' }})</span></span>
+        } @else {
+          <span class="muted">Prévision du vent indisponible.</span>
+        }
+      </p>
+    </section>
+    <app-map [markers]="markers()" [center]="current" [zoom]="11" [height]="null" />
+
+    <section class="card full">
+      <div class="row spread">
+        <h2>Évolution sur 7 jours</h2>
+        <div class="tabs" role="group" aria-label="Polluant">
+          @for (reading of latest(); track reading.id) {
+            <button type="button" class="btn btn-small" [class.active]="reading.pollutantId === polluant()?.id"
+              [attr.aria-pressed]="reading.pollutantId === polluant()?.id" (click)="choix.set(reading.pollutantId)">{{ reading.pollutantSymbole }}</button>
+          }
+        </div>
+      </div>
+      <app-line-chart [points]="points()" [unit]="polluant()?.unite ?? ''" [threshold]="polluant()?.seuilAlerte" thresholdLabel="Seuil d’alerte"
+        [label]="(polluant()?.symbole ?? '') + ' à ' + current.nom" />
+    </section>
+
+    <section class="card" [class.full]="!service.officiels.all().length">
       <h2>Conseil du jour</h2>
       <app-daily-advice [conseil]="conseilDuJour()" />
     </section>
-    <section class="card">
-      <h2>Qualité actuelle</h2>
-      @if (service.qualite(current.id); as qualite) {
-        <p>
-          Indice de la zone : <app-status-badge [status]="qualite.indice" />
-          <span class="muted">{{ qualite.dateMesure | date: 'dd/MM HH:mm' }}{{ qualite.ancienne ? ' · donnée ancienne' : '' }}</span>
-        </p>
-      }
-      @for (reading of latest(); track reading.id) {
-        <p>
-          <app-status-badge [status]="reading.indice" />
-          {{ reading.pollutantSymbole }} : {{ reading.concentration }} {{ reading.pollutantUnite }}
-          @if (surveilles().includes(reading.pollutantId)) { <strong title="Polluant que vous surveillez">★</strong> }
-        </p>
-      } @empty {
-        <p class="muted">Aucun relevé.</p>
-      }
-    </section>
-    <section class="card">
-      <h2>Vent prévu</h2>
-      @if (vent()?.prevision; as prevision) {
-        <p>
-          {{ prevision.vitesseVent }} km/h
-          <span class="muted">{{ prevision.city.nom }} · {{ prevision.datePrevision | date: 'dd/MM HH:mm' }}</span>
-        </p>
-      } @else {
-        <p class="muted">Prévision indisponible.</p>
-      }
+    @if (service.officiels.all().length) {
+      <section class="card"><app-official-advice /></section>
+    }
+    <section class="card full">
+      <h2>Sources de pollution à moins de 10 km</h2>
+      <app-source-list [sources]="sources()" [etat]="etatRecherche()" />
+      <p class="muted">« Confirmée » : vérifiée par l’administrateur. Les autres viennent d’OpenStreetMap, avec les polluants habituels de ce type de site.</p>
     </section>
   </div>
-  @if (service.officiels.all().length) {
-    <section class="card near"><app-official-advice /></section>
-  }
-  <section class="card near">
-    <div class="row spread">
-      <h2>Évolution sur 7 jours</h2>
-      <div class="row" role="group" aria-label="Polluant">
-        @for (reading of latest(); track reading.id) {
-          <button type="button" class="btn btn-small" [class.btn-primary]="reading.pollutantId === polluant()?.id"
-            [attr.aria-pressed]="reading.pollutantId === polluant()?.id" (click)="choix.set(reading.pollutantId)">{{ reading.pollutantSymbole }}</button>
-        }
-      </div>
-    </div>
-    <app-line-chart [points]="points()" [unit]="polluant()?.unite ?? ''" [threshold]="polluant()?.seuilAlerte" thresholdLabel="Seuil d’alerte"
-      [label]="(polluant()?.symbole ?? '') + ' à ' + current.nom" />
-  </section>
-  <section class="card near">
-    <h2>Sources de pollution à moins de 10 km</h2>
-    <app-source-list [sources]="sources()" [etat]="etatRecherche()" />
-    <p class="muted">« Confirmée » : vérifiée par l’administrateur. Les autres viennent d’OpenStreetMap, avec les polluants habituels de ce type de site.</p>
-  </section>
 } @else {
   <p class="empty">Zone introuvable.</p>
 }

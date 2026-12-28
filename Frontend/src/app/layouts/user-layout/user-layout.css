@@ -1,5 +1,7 @@
-.shell { display: flex; gap: 1.25rem; max-width: 1400px; min-height: calc(100vh - 2rem); margin: 1rem auto; padding: 1rem; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); }
-app-sidebar { flex-shrink: 0; }
-.content { flex: 1; min-width: 0; }
-.banner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem; background: var(--lime); border-radius: var(--radius-small); padding: 0.6rem 1rem; margin-bottom: 1rem; }
-@media (max-width: 800px) { .shell { margin: 0; border-radius: 0; min-height: 100vh; } }
+.shell { display: flex; gap: 1.75rem; max-width: 1560px; min-height: 100vh; margin: 0 auto; padding: 14px; }
+app-sidebar { flex-shrink: 0; view-transition-name: menu; }
+.content { flex: 1; min-width: 0; padding: 0.6rem 0.9rem 2rem 0; }
+/* Petit écran : le menu s'ouvre devant la page */
+@media (max-width: 1000px) { app-sidebar { z-index: 1500; } .shell { gap: 0; padding: 0.75rem 1rem; } .content { padding: 0 0 2rem; } }
+/* Petit écran : le bouton de la barre garde seulement son icône */
+@media (max-width: 600px) { app-navbar .btn { order: 6; justify-content: center; gap: 0; width: 44px; padding: 0; font-size: 0; } }

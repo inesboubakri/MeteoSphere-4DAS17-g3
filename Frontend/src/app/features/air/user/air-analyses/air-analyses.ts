@@ -3,6 +3,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, of, switchMap, tap } from 'rxjs';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { LineChart } from '../../../../shared/components/line-chart/line-chart';
 import { MapMarker, MapView } from '../../../../shared/components/map/map';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
@@ -34,7 +35,7 @@ const sansAccents = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '
 /** Une seule page : des filtres communs, puis les boîtes que l'utilisateur choisit d'afficher. */
 @Component({
   selector: 'app-air-analyses',
-  imports: [DatePipe, DecimalPipe, LineChart, MapView, PageHeader, RouterLink, SourceList, StatusBadge],
+  imports: [DatePipe, DecimalPipe, Icon, LineChart, MapView, PageHeader, RouterLink, SourceList, StatusBadge],
   templateUrl: './air-analyses.html',
   styleUrl: './air-analyses.css',
 })

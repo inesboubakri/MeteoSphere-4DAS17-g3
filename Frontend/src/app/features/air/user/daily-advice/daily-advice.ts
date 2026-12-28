@@ -1,13 +1,13 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
 import { LabelPipe } from '../../../../shared/pipes/label.pipe';
 import { ConseilDuJour, raisons } from '../../models/air.models';
+import { AirScale } from '../air-scale/air-scale';
 
 /** Conseils pour le niveau actuel : ceux de tout le monde, puis ceux qui dépendent de la personne. */
 @Component({
   selector: 'app-daily-advice',
-  imports: [LabelPipe, RouterLink, StatusBadge],
+  imports: [AirScale, LabelPipe, RouterLink],
   templateUrl: './daily-advice.html',
   styleUrl: './daily-advice.css',
 })

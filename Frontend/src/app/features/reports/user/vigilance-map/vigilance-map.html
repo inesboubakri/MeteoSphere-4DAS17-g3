@@ -1,20 +1,37 @@
-<app-page-header heading="Carte de vigilance" />
-<div class="stack">
-  <app-map [markers]="markers()" />
-  <div class="grid">
-    @for (zone of service.vigilance.all(); track zone.idVigilance) {
-      <article class="card">
-        <div class="row spread">
-          <h2>{{ zoneName(zone.zoneId) }} · {{ zone.typeRisque | label }}</h2>
-          <app-status-badge [status]="zone.niveau" />
+<app-page-header heading="Carte de vigilance" subtitle="Les dangers en cours, zone par zone. Mise à jour automatique." />
+<div class="split">
+  <div class="stack">
+    @for (zone of zones(); track zone.idVigilance) {
+      <article class="card lift" [class.on]="focus() && focus()!.latitude === zonePosition(zone.zoneId)?.latitude" [style.--tone]="colors[zone.niveau]" (click)="focus.set(zonePosition(zone.zoneId))">
+        <div class="gauge" role="img" [attr.aria-label]="'Indice ' + zone.indice + ' sur 100'">
+          <svg viewBox="0 0 100 58" aria-hidden="true">
+            <path class="track" d="M9 50a41 41 0 0182 0" />
+            <path class="value" pathLength="100" [style.stroke-dasharray]="zone.indice + ' 100'" d="M9 50a41 41 0 0182 0" />
+          </svg>
+          <strong>{{ zone.indice }}</strong>
+          <span class="muted">sur 100</span>
         </div>
-        <p>{{ zone.cause }} <span class="muted">(indice {{ zone.indice }}/100)</span></p>
+        <div class="text">
+          <div class="row spread">
+            <h2>{{ zoneName(zone.zoneId) }}</h2>
+            <app-status-badge [status]="zone.niveau" />
+          </div>
+          <p class="risk"><app-icon [name]="icons[zone.typeRisque]" /> {{ zone.typeRisque | label }}</p>
+          <p class="muted">{{ zone.cause }}</p>
+          <button type="button" class="btn btn-small" (click)="focus.set(zonePosition(zone.zoneId))"><app-icon name="pin" /> Voir sur la carte</button>
+        </div>
         @for (bulletin of bulletinsOf(zone); track bulletin.idBulletin) {
-          <p>📢 {{ bulletin.message }}</p>
+          <p class="bulletin"><app-icon name="speaker" /> <span><strong>Bulletin officiel.</strong> {{ bulletin.message }}</span></p>
         }
       </article>
     } @empty {
-      <p class="empty">Aucune vigilance en cours.</p>
+      <p class="card empty">{{ loaded() ? 'Aucune vigilance en cours.' : 'En attente des données de vigilance…' }}</p>
     }
+    <ul class="levels">
+      @for (level of levels; track level.niveau) {
+        <li><span [style.background]="colors[level.niveau]"></span><strong>{{ level.niveau | label }}</strong> {{ level.sens }}</li>
+      }
+    </ul>
   </div>
+  <app-map [markers]="markers()" [height]="null" [zoom]="7" [focus]="focus()" (markerClicked)="focus.set($event)" />
 </div>

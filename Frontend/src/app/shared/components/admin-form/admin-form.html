@@ -1,5 +1,5 @@
 @if (table(); as current) {
-  <app-page-header [heading]="(id() ? (current.updateLabel ?? 'Modifier') : (current.createLabel ?? 'Ajouter')) + ' — ' + current.title" />
+  <app-page-header [heading]="(id() ? (current.updateLabel ?? 'Modifier') : (current.createLabel ?? 'Ajouter')) + ' : ' + current.title" />
   @if (allowed()) {
     <div class="card form">
       <app-entity-form [fields]="current.fields ?? []" [value]="item()" [errors]="submission.errors()" [saving]="submission.saving()"

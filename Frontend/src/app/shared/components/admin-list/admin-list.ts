@@ -5,7 +5,7 @@ import { Row, TableConfig } from '../../models/table-config';
 import { DataTable } from '../data-table/data-table';
 import { PageHeader } from '../page-header/page-header';
 
-/** Liste d'administration : un onglet par tableau principal. */
+/** Liste d'administration : un onglet par tableau principal. Les liens placés dedans vont à côté du titre, le reste avant le tableau. */
 @Component({
   selector: 'app-admin-list',
   imports: [DataTable, PageHeader],

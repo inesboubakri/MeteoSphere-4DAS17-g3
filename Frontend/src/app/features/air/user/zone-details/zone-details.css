@@ -1,3 +1,16 @@
 :host { display: block; }
-.zone-map { margin-bottom: 1.25rem; }
-.near { margin-top: 1.25rem; }
+.layout { display: grid; gap: 1.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.layout > * { margin: 0; }
+.full { grid-column: 1 / -1; }
+app-map { min-height: 360px; }
+.now ul { margin: 1rem 0; padding: 0; list-style: none; }
+.now li { display: grid; grid-template-columns: 1fr auto 8.5rem; align-items: center; gap: 1rem; padding: 0.55rem 0; border-top: 1px solid var(--border); }
+.now li.muted { display: block; }
+.now li strong { font: 600 1.2rem var(--display); }
+.now li app-status-badge { justify-self: end; }
+.now app-icon[name='star'], .now li app-icon { --icon: 16px; fill: #a87400; color: #a87400; vertical-align: -2px; }
+.wind { display: flex; align-items: center; gap: 0.7rem; margin: 0; padding: 0.8rem 1rem; border-radius: 14px; background: var(--light); }
+.wind app-icon { color: var(--blue); --icon: 24px; }
+.tabs { margin: 0; }
+app-line-chart { margin-top: 1rem; }
+@media (max-width: 800px) { .layout { grid-template-columns: minmax(0, 1fr); } }

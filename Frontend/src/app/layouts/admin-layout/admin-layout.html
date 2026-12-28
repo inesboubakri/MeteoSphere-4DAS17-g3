@@ -1,8 +1,8 @@
 <div class="shell">
-  <app-sidebar [items]="menu" [open]="menuOpen()" (navigated)="menuOpen.set(false)" (loggedOut)="logout()" />
+  <app-sidebar [items]="menu" [night]="true" [open]="menuOpen()" (navigated)="menuOpen.set(false)" (loggedOut)="logout()" />
   <div class="content">
     <app-navbar [items]="menu" (menuToggled)="menuOpen.set(!menuOpen())">
-      <a class="btn btn-primary" routerLink="/app">Voir comme utilisateur</a>
+      <a class="btn" routerLink="/app"><app-icon name="eye" /> Voir comme utilisateur</a>
     </app-navbar>
     <main><router-outlet /></main>
   </div>

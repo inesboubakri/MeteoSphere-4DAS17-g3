@@ -1,13 +1,29 @@
-<app-page-header heading="Carte des refuges" subtitle="Places libres par abri." />
-<div class="stack">
-  <app-map [markers]="markers()" />
-  <div class="grid">
-    @for (shelter of service.shelters.all(); track shelter.idShelter) {
-      <article class="card">
-        <h2>{{ shelter.nom }}</h2>
-        <p>{{ shelter.placesLibres }} / {{ shelter.capacite }} places libres</p>
-        <p class="muted">Zone {{ shelter.zoneId }} · {{ shelter.ouvert ? 'Ouvert' : 'Fermé' }}</p>
+<app-page-header heading="Trouver un abri" subtitle="Les places libres et les réserves de chaque refuge." />
+<div class="split">
+  <div class="stack">
+    @for (entry of shelters(); track entry.shelter.idShelter) {
+      <article class="card lift" [class.on]="focus()?.latitude === entry.shelter.latitude && focus()?.longitude === entry.shelter.longitude" [class.closed]="!entry.shelter.ouvert" (click)="focus.set(entry.shelter)">
+        <div class="row spread">
+          <h2>{{ entry.shelter.nom }}</h2>
+          <button type="button" class="btn btn-small" (click)="focus.set(entry.shelter)"><app-icon name="pin" /> {{ zoneName(entry.shelter.zoneId) }}</button>
+        </div>
+        @if (entry.shelter.ouvert) {
+          <p class="free"><strong>{{ entry.free }}</strong> places libres sur {{ entry.shelter.capacite }}</p>
+          <span class="bar"><span [class.few]="entry.percent < 25" [style.width.%]="entry.percent"></span></span>
+        } @else {
+          <p class="free">Fermé pour le moment</p>
+        }
+        @if (entry.supplies.length) {
+          <ul>
+            @for (supply of entry.supplies; track supply.idSupply) {
+              <li><app-icon [name]="icons[supply.categorie]" /> {{ supply.nom }} : {{ supply.quantite }} {{ supply.unite }}</li>
+            }
+          </ul>
+        }
       </article>
+    } @empty {
+      <p class="card empty">{{ loaded() ? 'Aucun abri pour le moment.' : 'En attente des données des refuges…' }}</p>
     }
   </div>
+  <app-map [markers]="markers()" [height]="null" [zoom]="7" [focus]="focus()" (markerClicked)="focus.set($event)" />
 </div>

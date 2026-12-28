@@ -1,41 +1,58 @@
-/* Couleurs de Frontend/src/styles.css */
+/* Même allure que la page de connexion du site. Couleurs et polices de Frontend/src/styles.css */
+@font-face { font-family: Gabarito; font-weight: 400 900; font-display: swap; src: url('https://fonts.gstatic.com/s/gabarito/v9/QGYtz_0dZAGKJJ4t3HtoW4U.woff2') format('woff2'); }
+@font-face { font-family: Figtree; font-weight: 300 900; font-display: swap; src: url('https://fonts.gstatic.com/s/figtree/v9/_Xms-HUzqDCFdgfMm4S9DQ.woff2') format('woff2'); }
+
 :root {
-  --navy: #1b2640;
-  --orange: #f5822a;
-  --orange-dark: #d96c19;
-  --border: #e8e9ee;
-  --text-soft: #6d7488;
-  --pf-v5-global--FontFamily--text: 'Segoe UI', system-ui, sans-serif;
-  --pf-v5-global--FontFamily--heading: 'Segoe UI', system-ui, sans-serif;
+  --navy: #12213f;
+  --blue: #1a5fd0;
+  --blue-dark: #134ba8;
+  --light: #edf3fb;
+  --border: #c5d5ea;
+  --text-soft: #54637f;
+  --pf-v5-global--FontFamily--text: Figtree, 'Segoe UI', system-ui, sans-serif;
+  --pf-v5-global--FontFamily--heading: Gabarito, Figtree, 'Segoe UI', system-ui, sans-serif;
   --pf-v5-global--Color--100: var(--navy);
-  --pf-v5-global--primary-color--100: var(--orange);
-  --pf-v5-global--link--Color: var(--navy);
-  --pf-v5-global--link--Color--hover: var(--orange-dark);
+  --pf-v5-global--primary-color--100: var(--blue);
+  --pf-v5-global--link--Color: var(--blue);
+  --pf-v5-global--link--Color--hover: var(--blue-dark);
 }
 
 .login-pf body {
-  background: #a9dde0 url('../img/fond.svg') no-repeat center center fixed;
+  background: #cf9496 url('../img/fond.svg') no-repeat right bottom fixed;
   background-size: cover;
   color: var(--navy);
 }
 
+/* La carte est à gauche, le village reste visible à droite */
 .pf-v5-c-login__container { grid-template-columns: minmax(0, 26rem); justify-content: center; }
+@media (min-width: 1000px) {
+  .pf-v5-c-login__container { justify-content: start; margin-left: clamp(2rem, 7vw, 9rem); }
+}
 
 #kc-header-wrapper {
-  color: var(--navy) !important;
-  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: #ffffff !important;
+  font-family: var(--pf-v5-global--FontFamily--heading);
+  font-weight: 700;
   text-transform: none;
-  letter-spacing: 0;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 14px rgba(18, 33, 63, 0.45);
 }
+#kc-header-wrapper::before { content: ''; width: 44px; height: 44px; background: url('../img/logo.svg') center / contain no-repeat; }
 
 .pf-v5-c-login__main {
   background: #ffffff;
-  border-radius: 20px;
-  box-shadow: 0 8px 28px rgba(27, 38, 64, 0.08);
+  border-radius: 22px;
+  box-shadow: 0 26px 60px -22px rgba(18, 33, 63, 0.55);
   overflow: hidden;
+  animation: monte 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+@keyframes monte { from { opacity: 0; transform: translateY(22px); } }
+@media (prefers-reduced-motion: reduce) { .pf-v5-c-login__main { animation: none; } }
 .pf-v5-c-login__main-header { border-top: 0; }
-#kc-page-title { color: var(--navy); font-weight: 600; }
+#kc-page-title { color: var(--navy); font-weight: 600; letter-spacing: -0.02em; }
 
 .pf-v5-c-form-control {
   --pf-v5-c-form-control--before--BorderWidth: 0;
@@ -44,13 +61,14 @@
   border-radius: 12px;
   background: #ffffff;
   overflow: hidden;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 .pf-v5-c-form-control::before, .pf-v5-c-form-control::after { border: 0 !important; }
-.pf-v5-c-form-control:focus-within { border-color: var(--orange); box-shadow: 0 0 0 3px rgba(245, 130, 42, 0.2); }
+.pf-v5-c-form-control:focus-within { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(26, 95, 208, 0.16); }
 .pf-v5-c-form-control > input { color: var(--navy); outline: 0; }
 .pf-v5-c-input-group { gap: 0.4rem; }
 .pf-v5-c-button.pf-m-control { border-radius: 12px; border: 1px solid var(--border); color: var(--text-soft); }
 .pf-v5-c-button.pf-m-control::after { border: 0; }
 
-.pf-v5-c-button.pf-m-primary { background: var(--orange); border-radius: 12px; }
-.pf-v5-c-button.pf-m-primary:hover, .pf-v5-c-button.pf-m-primary:focus { background: var(--orange-dark); }
+.pf-v5-c-button.pf-m-primary { background: var(--blue); border-radius: 12px; font-weight: 700; box-shadow: 0 12px 22px -12px var(--blue); transition: background 0.2s; }
+.pf-v5-c-button.pf-m-primary:hover, .pf-v5-c-button.pf-m-primary:focus { background: var(--blue-dark); }

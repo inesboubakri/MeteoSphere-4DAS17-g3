@@ -1,23 +1,26 @@
-<app-page-header heading="Refuges & entraide">
-  <a class="btn" routerLink="carte">Carte des abris</a>
-  <a class="btn btn-primary" routerLink="nouveau">Demander de l’aide</a>
+<app-page-header heading="Refuges & entraide" subtitle="Demandez de l’aide, ou proposez la vôtre.">
+  <a class="btn" routerLink="carte"><app-icon name="map" /> Trouver un abri</a>
+  <a class="btn btn-primary" routerLink="nouveau"><app-icon name="plus" /> Demander de l’aide</a>
 </app-page-header>
 <div class="stack">
   <section>
     <h2>Mes demandes</h2>
     <div class="grid">
       @for (request of requests(); track request.idRequest) {
-        <article class="card">
-          <div class="row spread">
-            <h3>{{ request.typeAide | label }}</h3>
-            <app-status-badge [status]="request.statut" />
+        <article class="card lift">
+          <div class="row top">
+            <span class="sign"><app-icon [name]="icons[request.typeAide]" /></span>
+            <div>
+              <h3>{{ request.typeAide | label }}</h3>
+              <p class="muted">{{ zoneName(request.zoneId) }}, {{ request.dateCreation | date: 'dd/MM à HH:mm' }}</p>
+            </div>
           </div>
-          <p class="muted">{{ request.dateCreation | date: 'dd/MM/yyyy HH:mm' }} · zone {{ request.zoneId }}</p>
+          <app-status-badge [status]="request.statut" />
           <div class="row">
-            <a class="btn btn-small btn-dark" [routerLink]="[request.idRequest]">Voir</a>
+            <a class="btn btn-small btn-primary" [routerLink]="[request.idRequest]">Suivre</a>
             @if (request.statut === Aide.EN_ATTENTE || request.statut === Aide.AFFECTEE) {
               <a class="btn btn-small" [routerLink]="[request.idRequest, 'modifier']">Modifier</a>
-              <button type="button" class="btn btn-small btn-danger" (click)="cancel(request.idRequest)">Annuler la demande</button>
+              <button type="button" class="btn btn-small btn-danger" (click)="cancel(request.idRequest)" title="Annuler la demande">Annuler</button>
             }
           </div>
         </article>
@@ -27,16 +30,22 @@
     </div>
   </section>
 
-  <section class="card">
-    <h2>Volontariat</h2>
+  <section class="card volunteer">
+    <span class="sign big"><app-icon name="users" /></span>
     @if (volunteer(); as me) {
-      <p>{{ me.competences }} · zone {{ me.zoneId }} · {{ me.valide ? 'Validé' : 'En attente de validation' }}</p>
+      <div>
+        <h2>Vous êtes volontaire à {{ zoneName(me.zoneId) }}</h2>
+        <p>{{ me.competences }}{{ me.vehicule ? ', avec un véhicule' : '' }}. {{ me.valide ? 'Inscription validée.' : 'En attente de validation.' }}</p>
+      </div>
       <div class="row">
-        <button type="button" class="btn btn-small" (click)="editVolunteer()">Modifier</button>
-        <button type="button" class="btn btn-small btn-danger" (click)="withdrawing.set(true)">Me retirer</button>
+        <button type="button" class="btn" (click)="editVolunteer()">Modifier</button>
+        <button type="button" class="btn btn-danger" (click)="withdrawing.set(true)">Me retirer</button>
       </div>
     } @else {
-      <p class="muted">Aidez les personnes en difficulté près de chez vous.</p>
+      <div>
+        <h2>Aidez près de chez vous</h2>
+        <p>Dites ce que vous savez faire : vous recevrez les missions de votre zone.</p>
+      </div>
       <button type="button" class="btn btn-primary" (click)="editVolunteer()">Devenir volontaire</button>
     }
   </section>
@@ -46,14 +55,18 @@
     <div class="grid">
       @for (mission of missions(); track mission.idMission) {
         <article class="card">
-          <div class="row spread">
-            <h3>{{ mission.demande.typeAide | label }} · zone {{ mission.demande.zoneId }}</h3>
-            <app-status-badge [status]="mission.statut" />
+          <div class="row top">
+            <span class="sign"><app-icon [name]="icons[mission.demande.typeAide]" /></span>
+            <div>
+              <h3>{{ mission.demande.typeAide | label }} à {{ zoneName(mission.demande.zoneId) }}</h3>
+              <p class="muted">Affectée le {{ mission.dateAffectation | date: 'dd/MM à HH:mm' }}</p>
+            </div>
           </div>
-          <p class="muted">
-            Urgence {{ mission.demande.urgence | label }} · position {{ mission.demande.latitude }}, {{ mission.demande.longitude }}
-            · affectée le {{ mission.dateAffectation | date: 'dd/MM HH:mm' }}
-          </p>
+          <div class="row">
+            <app-status-badge [status]="mission.statut" />
+            <app-status-badge [status]="mission.demande.urgence" />
+          </div>
+          <p class="muted">Position {{ mission.demande.latitude }}, {{ mission.demande.longitude }}</p>
           @if (mission.statut === Etat.PROPOSEE) {
             <button type="button" class="btn btn-small btn-primary" (click)="accept(mission.idMission)">Accepter</button>
           }
@@ -71,5 +84,5 @@
   <app-form-modal [request]="request" (closed)="form.set(null)" />
 }
 @if (withdrawing()) {
-  <app-confirm-dialog message="Retirer votre inscription de volontaire et vos missions ?" (confirmed)="withdraw()" (cancelled)="withdrawing.set(false)" />
+  <app-confirm-dialog message="Retirer votre inscription de volontaire et vos missions ?" action="Me retirer" (confirmed)="withdraw()" (cancelled)="withdrawing.set(false)" />
 }

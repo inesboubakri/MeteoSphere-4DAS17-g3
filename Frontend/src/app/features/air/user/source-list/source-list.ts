@@ -1,4 +1,5 @@
 import { Component, inject, input } from '@angular/core';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { LabelPipe } from '../../../../shared/pipes/label.pipe';
 import { ICONES_SOURCE, SourceAffichee } from '../../models/air.models';
 import { AirService } from '../../services/air.service';
@@ -6,7 +7,7 @@ import { AirService } from '../../services/air.service';
 /** Sources de pollution, avec un badge « Confirmée » quand l'administrateur les a validées. */
 @Component({
   selector: 'app-source-list',
-  imports: [LabelPipe],
+  imports: [Icon, LabelPipe],
   templateUrl: './source-list.html',
   styleUrl: './source-list.css',
 })

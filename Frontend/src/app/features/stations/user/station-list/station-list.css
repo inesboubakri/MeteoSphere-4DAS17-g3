@@ -1,1 +1,12 @@
 :host { display: block; }
+.stack { gap: 1rem; }
+article { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; padding: 1.1rem 1.25rem; cursor: pointer; }
+.text { flex: 1 1 200px; }
+h2 { margin: 0 0 0.3rem; font-size: 1.2rem; }
+.btn { --icon: 16px; }
+.sign { position: relative; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 16px; background: var(--rose); color: var(--danger); --icon: 25px; }
+.EN_MAINTENANCE { background: #fff0c2; color: #7a5200; }
+.EN_LIGNE { background: var(--lime); color: var(--green); }
+/* Une station en ligne émet */
+.EN_LIGNE::after { content: ''; position: absolute; inset: 0; border: 2px solid var(--green); border-radius: inherit; animation: emit 2.6s ease-out infinite; }
+@keyframes emit { from { opacity: 0.6; transform: scale(1); } to { opacity: 0; transform: scale(1.5); } }

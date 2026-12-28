@@ -6,7 +6,7 @@ import { API_URL } from '../../../core/http/api';
 import { HttpCollection } from '../../../shared/data/http-collection';
 import { distanceKm } from '../air.rules';
 import {
-  Abonnement, AirReading, AirZone, AlerteEnvoyee, ConseilDuJour, ConseilOfficiel, HealthAdvice, Lieu, NotificationAir, PointAir, Pollutant, PollutionSource,
+  Abonnement, AirReading, AirZone, AlerteEnvoyee, ConseilDuJour, ConseilOfficiel, HealthAdvice, IndiceQualiteAir, Lieu, NotificationAir, PointAir, Pollutant, PollutionSource,
   SensitivityCache, SourceAffichee, SourceProche, StatistiqueProfil, SyntheseZone, TachePlanifiee, VerificationZone, ZoneQualite, ZoneVent,
 } from '../models/air.models';
 
@@ -267,6 +267,15 @@ export class AirService {
 
   pollutantName(id: number | null): string {
     return this.pollutants.find(id)?.symbole ?? '—';
+  }
+
+  /** Zones qui ne sont pas « Bon », les plus polluées d'abord. */
+  plusPolluees(nombre: number): ZoneQualite[] {
+    const niveaux = Object.values(IndiceQualiteAir);
+    return this.qualites()
+      .filter((q) => !q.ancienne && q.indice !== IndiceQualiteAir.BON)
+      .sort((a, b) => niveaux.indexOf(b.indice) - niveaux.indexOf(a.indice))
+      .slice(0, nombre);
   }
 
   qualite(zoneId: number | undefined): ZoneQualite | undefined {

@@ -4,6 +4,10 @@ export enum TypeCapteur {
   TEMPERATURE = 'TEMPERATURE', HUMIDITE = 'HUMIDITE', VENT = 'VENT', PRESSION = 'PRESSION', PLUIE = 'PLUIE',
   PARTICULES_FINES = 'PARTICULES_FINES', SO2 = 'SO2', NO2 = 'NO2', CO = 'CO', CO2 = 'CO2',
 }
+/** Icône de chaque capteur (voir app-icon). */
+export const CAPTEUR_ICONS: Record<TypeCapteur, string> = {
+  TEMPERATURE: 'thermometer', HUMIDITE: 'drop', VENT: 'wind', PRESSION: 'gauge', PLUIE: 'cloud', PARTICULES_FINES: 'fog', SO2: 'fog', NO2: 'fog', CO: 'fog', CO2: 'fog',
+};
 export enum TypeIntervention { CALIBRATION = 'CALIBRATION', REMPLACEMENT = 'REMPLACEMENT', NETTOYAGE = 'NETTOYAGE' }
 
 export interface Station {

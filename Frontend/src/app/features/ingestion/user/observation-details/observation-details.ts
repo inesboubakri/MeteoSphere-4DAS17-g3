@@ -1,13 +1,16 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Icon } from '../../../../shared/components/icon/icon';
+import { Metric } from '../../../../shared/components/metric/metric';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
+import { WeatherIcon } from '../../../../shared/components/weather-icon/weather-icon';
 import { IngestionService } from '../../services/ingestion.service';
 import { weatherOf } from '../../weather';
 
 @Component({
   selector: 'app-observation-details',
-  imports: [DatePipe, DecimalPipe, PageHeader, RouterLink],
+  imports: [DatePipe, DecimalPipe, Icon, Metric, PageHeader, RouterLink, WeatherIcon],
   templateUrl: './observation-details.html',
   styleUrl: './observation-details.css',
 })

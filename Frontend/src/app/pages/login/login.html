@@ -1,9 +1,10 @@
-<div class="scene">
 <app-auth-background />
-<div class="auth card">
-  <h1>Connexion</h1>
-  <p class="muted">Vous allez être redirigé vers Keycloak pour saisir votre identifiant et votre mot de passe.</p>
-  <button type="button" class="btn btn-primary" (click)="auth.login()">Se connecter</button>
-  <p class="muted">Pas de compte ? <a routerLink="/inscription">Créer un compte</a></p>
-</div>
+<div class="scene">
+  <div class="card">
+    <img src="logo.svg" alt="" width="56" height="56" />
+    <h1>Bon retour</h1>
+    <p class="muted">Votre identifiant et votre mot de passe se saisissent sur la page sécurisée de Keycloak.</p>
+    <button type="button" class="btn btn-primary" (click)="auth.login()">Se connecter <app-icon name="arrow" /></button>
+    <p class="muted">Pas de compte ? <a routerLink="/inscription">Créer un compte</a></p>
+  </div>
 </div>

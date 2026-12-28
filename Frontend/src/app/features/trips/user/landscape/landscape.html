@@ -1,0 +1,45 @@
+<svg viewBox="0 0 320 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true" [class]="type() + ' v' + (variant() % 3)">
+  @switch (type()) {
+    @case ('PLAGE') {
+      <circle class="sun" cx="246" cy="42" r="19" />
+      <path fill="#1c9cc4" d="M0 82h320v90H0z" />
+      <path fill="#35b9cf" d="M0 104q40-9 80 0t80 0 80 0 80 0v66H0z" />
+      <path fill="#fff" d="M112 86l2-31 21 27zM109 86l-1-20-12 18z" />
+      <path fill="#0f4f8c" d="M94 87h42l-6 7h-30z" />
+      <path fill="#fff" opacity=".85" d="M0 131q50-15 110-6t110-4 100-6v14H0z" />
+      <path fill="#f8dfae" d="M0 138q60-15 120-6t110-4 90-8v52H0z" />
+      <path fill="#c98f4e" d="M236 98h4v50h-4z" />
+      <path fill="#e8b765" d="M200 104q38-34 76 0-9-5-19 0-9-5-19 0-9-5-19 0-10-5-19 0z" />
+      <path fill="#fff" d="M206 146l26-6 3 6zM246 146l26-6 3 6z" />
+    }
+    @case ('DESERT') {
+      <circle class="sun" cx="98" cy="62" r="27" />
+      <path fill="#f3b368" d="M0 104q70-30 140-8t180-18v94H0z" />
+      <path fill="#e4924a" d="M0 130q80-40 150-10t170-22v72H0z" />
+      <path fill="#cb7433" d="M0 150q90-22 170-4t150-16v40H0z" />
+      <path fill="#d98341" d="M150 120q36-24 70-22-26 14-34 34z" />
+      <g fill="none" stroke="#6d4a24" stroke-width="3.6" stroke-linecap="round"><path d="M250 128q4-24-2-42M272 130q-2-18 3-32" /></g>
+      <g fill="none" stroke="#3f7d4c" stroke-width="3.4" stroke-linecap="round">
+        <path d="M248 86q-10-10-22-3M248 86q-6-14-18-14M248 86q3-13 15-14M248 86q12-7 21 2M248 86q8 3 9 14M248 86q-9 2-11 12" />
+        <path d="M275 98q-8-8-17-2M275 98q-3-11-12-12M275 98q4-10 13-10M275 98q10-4 16 4M275 98q6 3 6 11" />
+      </g>
+    }
+    @case ('MONTAGNE') {
+      <circle class="sun" cx="70" cy="40" r="15" />
+      <path fill="#a9cbd4" d="M0 96l52-42 34 26 54-48 58 46 44-32 78 58v68H0z" />
+      <path fill="#6fae8b" d="M0 118l60-32 60 26 66-38 66 36 68-24v86H0z" />
+      <path fill="#3f8a66" d="M0 142q80-30 160-8t160-14v52H0z" />
+      <g fill="#24694c"><path d="M28 146l14-38 14 38zM54 150l11-30 11 30zM258 142l14-40 14 40zM284 146l12-32 12 32z" /></g>
+      <g><path fill="#fff" d="M140 128h34v24h-34zM180 134h26v20h-26z" /><path fill="#d0563a" d="M134 130l23-18 23 18zM175 136l18-14 18 14z" /><path fill="#1a5fd0" d="M153 138h9v14h-9zM189 142h8v12h-8z" /></g>
+    }
+    @default {
+      <circle class="sun" cx="250" cy="48" r="17" />
+      <path fill="#9fc3df" d="M0 100q60-26 120-12t90-16 110 10v90H0z" />
+      <path fill="#fff" d="M18 170v-54h46v54zM70 170v-74h40v74zM178 170v-66h48v66zM232 170v-50h40v50zM276 170v-68h40v68z" />
+      <path fill="#dfe9f6" d="M0 170v-36h34v36zM46 170v-32h36v32zM98 170v-46h34v46zM210 170v-38h36v38zM256 170v-30h34v30z" />
+      <path fill="#fff" d="M178 104q24-34 48 0zM70 96q20-26 40 0z" />
+      <path fill="#ecc98f" d="M136 170V62h32v108z" /><path fill="#d9ae6c" d="M158 170V62h10v108zM132 58h40v7h-40z" /><path fill="#ecc98f" d="M143 58V40h18v18z" /><path fill="#2f7d6b" d="M140 40l12-16 12 16z" />
+      <path fill="#1a5fd0" d="M30 128h9v14h-9zM84 110h10v16H84zM196 118h11v17h-11zM246 132h9v13h-9zM290 116h10v16h-10zM147 76h10v15h-10zM147 104h10v15h-10zM59 150h11v20H59zM222 146h11v24h-11z" />
+    }
+  }
+</svg>

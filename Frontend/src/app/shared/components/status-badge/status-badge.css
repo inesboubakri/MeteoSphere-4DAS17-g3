@@ -1,4 +1,6 @@
-.badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.78rem; background: var(--light); white-space: nowrap; }
-.good { background: var(--lime); }
-.warning { background: var(--peach); }
-.bad { background: var(--danger); color: var(--white); }
+.badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.16rem 0.7rem 0.16rem 0.55rem; border-radius: 999px; background: var(--light); color: #43526e; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+.badge::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
+.good { background: var(--lime); color: #12603c; }
+.warning { background: #fff0c2; color: #7a5200; }
+.high { background: var(--peach); color: #994508; }
+.bad { background: var(--rose); color: #a8221f; }

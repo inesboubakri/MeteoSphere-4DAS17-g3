@@ -1,24 +1,33 @@
-<app-page-header heading="Mes voyages">
-  <a class="btn" routerLink="destinations">Destinations</a>
-  <a class="btn btn-primary" routerLink="nouveau">+ Nouveau voyage</a>
+<app-page-header heading="Mes voyages" subtitle="Vos dates sont comparées aux prévisions.">
+  <a class="btn" routerLink="destinations"><app-icon name="compass" /> Destinations</a>
+  <a class="btn btn-primary" routerLink="nouveau"><app-icon name="plus" /> Nouveau voyage</a>
 </app-page-header>
 <div class="grid">
-  @for (trip of trips(); track trip.idTrip) {
-    <article class="card">
-      <div class="row spread">
-        <h2>{{ trip.titre }}</h2>
-        <app-status-badge [status]="trip.statut" />
-      </div>
-      <p class="muted">{{ trip.dateDebut | date: 'dd/MM/yyyy' }} → {{ trip.dateFin | date: 'dd/MM/yyyy' }}</p>
-      <p>{{ trip.nbVoyageurs }} voyageur(s) · score météo {{ trip.scoreMeteo === null ? '—' : trip.scoreMeteo + '/100' }}</p>
-      <div class="row">
-        <a class="btn btn-small btn-dark" [routerLink]="[trip.idTrip]">Voir</a>
-        <a class="btn btn-small" [routerLink]="[trip.idTrip, 'modifier']">Modifier</a>
-        <button type="button" class="btn btn-small btn-danger" (click)="deleting.set(trip.idTrip)">Supprimer</button>
+  @for (entry of trips(); track entry.trip.idTrip) {
+    <article class="card lift">
+      <a class="view" [routerLink]="[entry.trip.idTrip]" [attr.aria-label]="'Voir ' + entry.trip.titre"><app-landscape [type]="entry.type" [variant]="$index" /></a>
+      <app-status-badge [status]="entry.trip.statut" />
+      <div class="body">
+        <h2>{{ entry.trip.titre }}</h2>
+        <p class="muted">Du {{ entry.trip.dateDebut | date: 'd MMM' }} au {{ entry.trip.dateFin | date: 'd MMM yyyy' }}, {{ entry.trip.nbVoyageurs }} voyageur{{ entry.trip.nbVoyageurs > 1 ? 's' : '' }}</p>
+        @if (entry.places) { <p class="places"><app-icon name="pin" /> {{ entry.places }}</p> }
+        <div class="score">
+          <span>Météo du voyage</span>
+          <strong>{{ entry.trip.scoreMeteo === null ? 'à évaluer' : entry.trip.scoreMeteo + '/100' }}</strong>
+          <span class="bar"><span [class.low]="(entry.trip.scoreMeteo ?? 0) < 50" [style.width.%]="entry.trip.scoreMeteo ?? 0"></span></span>
+        </div>
+        <div class="row">
+          <a class="btn btn-small btn-primary" [routerLink]="[entry.trip.idTrip]">Voir le voyage</a>
+          <a class="btn btn-small" [routerLink]="[entry.trip.idTrip, 'modifier']">Modifier</a>
+          <button type="button" class="btn btn-small btn-danger" (click)="deleting.set(entry.trip.idTrip)">Supprimer</button>
+        </div>
       </div>
     </article>
   } @empty {
-    <p class="empty">Vous n’avez pas encore de voyage.</p>
+    <div class="empty">
+      <p>Vous n’avez pas encore de voyage.</p>
+      <a class="btn btn-primary" routerLink="nouveau">Préparer mon premier voyage</a>
+    </div>
   }
 </div>
 @if (deleting() !== null) {

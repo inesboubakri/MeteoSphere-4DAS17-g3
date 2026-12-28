@@ -1,4 +1,70 @@
-.hero { background: var(--gradient); border-radius: var(--radius); padding: 3rem 2rem; margin-bottom: 1.25rem; }
-.hero h1 { font-size: 2rem; max-width: 560px; }
-.tile { display: flex; gap: 0.8rem; align-items: center; text-decoration: none; }
-.tile app-icon { color: var(--orange); }
+:host { display: block; }
+/* Le ciel occupe toute la largeur et passe sous la barre de navigation */
+.hero { --sky-height: min(860px, max(620px, 94vh)); --sky-top: 7rem; --sky-radius: 0; width: 100vw; margin: calc(-74px - 2.2rem) calc(50% - 50vw) 0; }
+section { margin-top: 4rem; }
+section > h2, .head h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); }
+.head { margin-bottom: 1.2rem; }
+
+.tiles { display: grid; gap: 1.25rem; grid-template-columns: 1.5fr 1fr 1fr; margin-top: 1.2rem; }
+.tiles .card { display: flex; flex-direction: column; gap: 0.5rem; padding: 1.6rem; }
+.tiles h3, .tiles p { margin: 0; }
+.sign { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px; background: var(--sky); color: var(--blue); --icon: 23px; margin-bottom: 0.4rem; }
+.figure { font: 600 3.3rem/1 var(--display); letter-spacing: -0.04em; }
+.figure small { font-size: 1.6rem; font-weight: 500; color: var(--text-soft); }
+.bar { display: block; height: 10px; border-radius: 999px; background: var(--light); overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: inherit; background: var(--green); transition: width 1.2s var(--ease); }
+.lamps { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.lamps span { width: 13px; height: 13px; border-radius: 50%; background: #c3cede; }
+.lamps .on { background: var(--green); box-shadow: 0 0 0 4px var(--lime); }
+.lamps span { margin: 3px; }
+.more { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: auto; padding-top: 0.9rem; font-weight: 700; color: var(--blue); }
+.more app-icon { transition: transform 0.35s var(--ease); }
+a:hover .more app-icon { transform: translateX(5px); }
+
+/* La couleur de la vigilance vient du niveau le plus grave */
+.vigilance { --tone: var(--blue); --soft: var(--sky); background: linear-gradient(150deg, var(--soft), var(--white) 70%); }
+.JAUNE { --tone: #7a5200; --soft: #fff1c4; }
+.ORANGE { --tone: #b9560b; --soft: var(--peach); }
+.ROUGE { --tone: var(--danger); --soft: var(--rose); }
+.VERT { --tone: #12603c; --soft: var(--lime); }
+.vigilance .sign { background: var(--tone); color: var(--white); }
+.vigilance h3 { font-size: 1.75rem; }
+.vigilance ul { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0; padding: 0; list-style: none; }
+.vigilance li { padding: 0.2rem 0.75rem; border-radius: 999px; background: var(--soft); color: var(--tone); font-size: 0.88rem; font-weight: 600; }
+
+.places { display: grid; gap: 1.25rem; grid-template-columns: repeat(4, 1fr); }
+.place { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.place app-landscape { height: 165px; }
+.place > div { flex: 1; display: flex; flex-direction: column; padding: 1.1rem 1.25rem 1.25rem; }
+.place h3 { font-size: 1.35rem; margin: 0; }
+.place p { margin: 0.25rem 0 0; }
+.best { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.45rem; }
+.place .best { margin-top: auto; padding-top: 0.8rem; }
+.best strong::first-letter { text-transform: uppercase; }
+.best strong { display: inline-block; }
+.best span { margin-left: auto; padding: 0.1rem 0.6rem; border-radius: 999px; background: var(--lime); color: #12603c; font-weight: 700; font-size: 0.88rem; }
+
+.join { display: grid; gap: 2.5rem 4rem; grid-template-columns: 1fr 1.15fr; align-items: center; padding: clamp(1.8rem, 5vw, 4rem); border-radius: 32px; color: var(--white); }
+.join h2 { font-size: clamp(1.9rem, 3.4vw, 2.7rem); }
+.join p { max-width: 40ch; margin: 0 0 1.5rem; color: #cbd8f5; }
+.join ul { display: grid; gap: 1.2rem; margin: 0; padding: 0; list-style: none; }
+.join li { display: flex; gap: 1rem; }
+.join li app-icon { --icon: 24px; margin-top: 0.15rem; color: var(--sun); }
+.join li strong { display: block; color: var(--white); font: 600 1.15rem var(--display); }
+.join li span { color: #cbd8f5; }
+
+/* Les sections montent pendant le défilement (navigateurs récents) */
+@supports (animation-timeline: view()) {
+  .reveal { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 45%; }
+  @keyframes rise { from { opacity: 0; transform: translateY(60px); } }
+}
+@media (max-width: 1000px) {
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .vigilance { grid-column: 1 / -1; }
+  .places { grid-template-columns: 1fr 1fr; }
+  .join { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .hero { --sky-top: 6rem; }
+  .tiles, .places { grid-template-columns: 1fr; }
+}

@@ -1,1 +1,20 @@
 :host { display: block; }
+.places { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+.card { position: relative; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+app-landscape { height: 200px; }
+.score { position: absolute; top: 14px; left: 14px; margin: 0; padding: 0.25rem 0.8rem; border-radius: 999px; background: rgba(255, 255, 255, 0.94); font-size: 0.9rem; font-weight: 600; }
+.score strong { font: 700 1.25rem var(--display); }
+.body { flex: 1; display: flex; flex-direction: column; padding: 1.2rem 1.4rem 1.4rem; }
+h2 { margin: 0; font-size: 1.55rem; }
+.body p { margin: 0.15rem 0 0; }
+.body .muted + p { margin-top: 0.6rem; }
+.months { display: flex; align-items: flex-end; gap: 0.6rem; min-height: 112px; margin: auto 0 0; padding: 0.9rem 0 0; list-style: none; text-align: center; font-size: 0.85rem; color: var(--text-soft); }
+.months li { flex: 1; }
+.temperature { display: block; margin-bottom: 0.2rem; font-weight: 600; }
+.bar { display: block; border-radius: 8px; background: #cfe1f5; transition: height 0.7s var(--ease), background 0.4s; }
+.top { color: var(--navy); font-weight: 700; }
+.top .bar { background: var(--blue); }
+.body .best { margin-top: 0.8rem; }
+.best strong { display: inline-block; }
+.best strong::first-letter { text-transform: uppercase; }
+.where { margin: 3rem 0 1rem; font-size: 1.7rem; }

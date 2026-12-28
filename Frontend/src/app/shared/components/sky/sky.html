@@ -1,0 +1,114 @@
+<div class="scene" aria-hidden="true">
+  <div class="stars"></div>
+  <div class="disc moon"></div>
+  <div class="disc sun"></div>
+  <div class="veil"></div>
+
+  <svg width="0" height="0">
+    <symbol id="ciel-nuage" viewBox="0 0 236 116">
+      <path fill="var(--cloud)" d="M44 112a30 30 0 010-60 46 46 0 0186-18 36 36 0 0156 18 30 30 0 018 60z" />
+      <path fill="var(--navy)" opacity=".07" d="M44 112a30 30 0 01-28-20c34 12 154 12 206 0a30 30 0 01-28 20z" />
+    </symbol>
+  </svg>
+  <div class="clouds">
+    @for (n of [1, 2, 3, 4, 5]; track n) {
+      <svg class="cloud c{{ n }}"><use href="#ciel-nuage" /></svg>
+    }
+  </div>
+
+  <svg class="land" viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMax slice">
+    <defs>
+      <linearGradient id="ciel-mer" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--sea1)" />
+        <stop offset=".75" stop-color="var(--sea2)" />
+      </linearGradient>
+      <!-- moucharabieh : la fenêtre bleue en bois -->
+      <symbol id="ciel-m" viewBox="0 0 30 46">
+        <path fill="var(--door)" d="M2 14Q15 -6 28 14V40H2z" />
+        <path fill="var(--glass)" d="M6 17h18v19H6z" />
+        <path stroke="var(--door)" stroke-width="1.6" d="M10.5 17v19M15 17v19M19.5 17v19M6 23h18M6 29.5h18" />
+        <path fill="var(--door)" d="M0 38h30v5H0z" />
+      </symbol>
+      <symbol id="ciel-w" viewBox="0 0 16 26">
+        <path fill="var(--door)" d="M0 8a8 8 0 0116 0v16H0z" />
+        <path fill="var(--glass)" d="M3 9a5 5 0 0110 0v12H3z" />
+      </symbol>
+      <!-- porte cloutée -->
+      <symbol id="ciel-d" viewBox="0 0 34 56">
+        <path fill="var(--wall2)" d="M0 17a17 17 0 0134 0v39H0z" />
+        <path fill="var(--sun)" opacity=".45" d="M0 17a17 17 0 0134 0v39H0z" />
+        <path fill="var(--door)" d="M4 18a13 13 0 0126 0v38H4z" />
+        <path stroke="var(--navy)" stroke-opacity=".35" d="M17 5v51" />
+        <path fill="none" stroke="var(--navy)" stroke-opacity=".5" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 5" d="M8.5 22v30M13 22v30M21 22v30M25.5 22v30" />
+      </symbol>
+    </defs>
+
+    <!-- le Boukornine et ses deux cornes, derrière le golfe -->
+    <path fill="var(--far)" opacity=".55" d="M0 540V500C90 480 160 505 240 486s150-10 230-24 180 30 260 34 170 20 300 44z" />
+    <path fill="var(--far)" transform="translate(250 0)" d="M300 540c80-14 120-46 168-86 26-22 40-52 62-54s28 26 44 26 26-44 50-48 38 40 66 68c46 46 110 78 210 94z" />
+
+    <path fill="url(#ciel-mer)" d="M0 540h1600v360H0z" />
+    <g class="shine" stroke="var(--glow)" stroke-width="3" stroke-linecap="round">
+      <path d="M80 575h90M330 566h130M620 582h70M860 570h110M210 612h120M520 626h160M790 618h90M90 668h140M400 690h110M640 676h170" />
+    </g>
+    <g class="sail">
+      <path fill="var(--wall)" d="M846 566l4-52 30 46zM843 566l-1-34-18 32z" />
+      <path fill="var(--door)" d="M818 568h66l-8 12h-48z" />
+    </g>
+
+    <!-- colline -->
+    <path fill="var(--leaf)" d="M960 900c40-70 80-130 150-170s170-70 260-96 170-34 230-40v306z" />
+    <path fill="var(--land)" d="M930 900c50-60 100-110 180-136s190-40 280-60 150-24 210-30v226z" />
+
+    <g fill="var(--leaf)">
+      <path d="M1236 670c-16-50-10-110 6-150 16 40 22 100 6 150zM1470 640c-20-60-14-130 8-184 22 54 28 124 8 184zM1382 560c-10-34-6-70 4-96 10 26 14 62 4 96z" />
+    </g>
+
+    <!-- minaret carré -->
+    <path fill="var(--wall)" d="M1346 660V372h46v288z" />
+    <path fill="var(--wall2)" d="M1376 660V372h16v288zM1340 366h58v12h-58z" />
+    <path fill="var(--wall)" d="M1356 366v-34h26v34z" />
+    <path fill="var(--door)" d="M1352 332l17-26 17 26z" />
+    <path stroke="var(--sun)" stroke-width="2.5" stroke-linecap="round" d="M1369 306v-13" />
+    <use href="#ciel-w" x="1354" y="400" width="16" height="26" />
+    <use href="#ciel-w" x="1354" y="460" width="16" height="26" />
+
+    @for (house of houses; track $index) {
+      <g [attr.transform]="'translate(' + house.x + ' ' + (house.y - house.h) + ')'">
+        @if ('dome' in house) {
+          <path fill="var(--wall)" d="M18 2C18-52 98-52 98 2z" />
+          <path fill="var(--wall2)" d="M66 2C70-20 66-36 58-39 84-38 98-24 98 2z" />
+          <path stroke="var(--door)" stroke-width="3" stroke-linecap="round" d="M58-40v-12" />
+        }
+        <rect [attr.width]="house.w" [attr.height]="house.h" [attr.fill]="house.shade ? 'var(--wall2)' : 'var(--wall)'" />
+        <rect x="-4" y="-6" [attr.width]="house.w + 8" height="9" rx="1.5" [attr.fill]="house.shade ? 'var(--wall)' : 'var(--wall2)'" />
+        @for (hole of house.holes; track $index) {
+          @switch (hole[0]) {
+            @case ('m') { <use href="#ciel-m" [attr.x]="hole[1]" [attr.y]="hole[2]" width="30" height="46" /> }
+            @case ('w') { <use href="#ciel-w" [attr.x]="hole[1]" [attr.y]="hole[2]" width="16" height="26" /> }
+            @case ('d') { <use href="#ciel-d" [attr.x]="hole[1]" [attr.y]="house.h - 56" width="34" height="56" /> }
+          }
+        }
+      </g>
+    }
+
+    <!-- palmier et bougainvillier -->
+    <g fill="none" stroke="var(--leaf)" stroke-linecap="round">
+      <path stroke-width="9" d="M1120 790c6-60 2-110-8-150" />
+      <path stroke-width="7" d="M1112 640c-20-26-50-26-68-6M1112 640c-14-36-44-46-66-38M1112 640c0-34 16-56 42-60M1112 640c22-26 50-24 66-4M1112 640c26-8 48 8 54 32M1112 640c-26-4-46 12-52 34" />
+    </g>
+    <g class="flowers">
+      @for (flower of flowers; track $index) {
+        <circle [attr.cx]="flower.x" [attr.cy]="flower.y" [attr.r]="flower.r" [attr.fill]="flower.color" />
+      }
+    </g>
+    <g class="gulls" fill="none" stroke="var(--wall)" stroke-width="3.5" stroke-linecap="round">
+      <path d="M930 250q11-12 20 0 9-12 20 0M1004 292q8-9 15 0 7-9 15 0M884 306q7-8 13 0 6-8 13 0" />
+    </g>
+  </svg>
+
+  @if (weather().fog) { <div class="fog"></div> }
+  @if (weather().falling; as kind) { <div class="falling" [class]="kind"></div> }
+  @if (weather().storm) { <div class="flash"></div> }
+</div>
+<ng-content />

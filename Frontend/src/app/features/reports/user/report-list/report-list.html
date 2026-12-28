@@ -1,19 +1,22 @@
-<app-page-header heading="Mes signalements">
-  <a class="btn" routerLink="vigilance">Carte de vigilance</a>
-  <a class="btn btn-primary" routerLink="nouveau">+ Signaler</a>
+<app-page-header heading="Mes signalements" subtitle="Vos signalements validés font avancer la vigilance de la zone.">
+  <a class="btn" routerLink="vigilance"><app-icon name="map" /> Carte de vigilance</a>
+  <a class="btn btn-primary" routerLink="nouveau"><app-icon name="plus" /> Signaler</a>
 </app-page-header>
 <div class="stack">
   <div class="grid">
     @for (report of mine(); track report.idReport) {
-      <article class="card">
-        <div class="row spread">
-          <h2>{{ report.type | label }}</h2>
-          <app-status-badge [status]="report.statut" />
-        </div>
-        <p>{{ report.description }}</p>
-        <p class="muted">{{ report.dateCreation | date: 'dd/MM HH:mm' }} · {{ zoneName(report.zoneId) }}</p>
+      <article class="card lift report">
         <div class="row">
-          <a class="btn btn-small btn-dark" [routerLink]="[report.idReport]">Voir</a>
+          <span class="sign"><app-icon [name]="icons[report.type]" /></span>
+          <div>
+            <h2>{{ report.type | label }}</h2>
+            <p class="muted">{{ zoneName(report.zoneId) }}, {{ report.dateCreation | date: 'dd/MM à HH:mm' }}</p>
+          </div>
+        </div>
+        <app-status-badge [status]="report.statut" />
+        <p>{{ report.description }}</p>
+        <div class="row">
+          <a class="btn btn-small btn-primary" [routerLink]="[report.idReport]">Voir</a>
           @if (report.statut === 'EN_ATTENTE') {
             <a class="btn btn-small" [routerLink]="[report.idReport, 'modifier']">Modifier</a>
           }
@@ -25,43 +28,56 @@
     }
   </div>
 
-  <section class="card">
-    <h2>Mes badges</h2>
-    @for (badge of badges(); track badge.idBadge) {
-      <p>🏅 <strong>{{ badge.type | label }}</strong>&nbsp;<span class="muted">· {{ badge.dateObtention | date: 'dd/MM/yyyy' }}</span></p>
-    } @empty {
-      <p class="muted">Pas encore de badge.</p>
-    }
-  </section>
+  <div class="two">
+    <section class="card">
+      <h2>Mes badges</h2>
+      <ul class="badges">
+        @for (entry of badges(); track entry.type) {
+          <li [class.won]="entry.badge">
+            <span class="medal"><app-icon name="medal" /></span>
+            <strong>{{ entry.type | label }}</strong>
+            <span class="muted">{{ entry.badge ? (entry.badge.dateObtention | date: 'dd/MM/yyyy') : 'à gagner' }}</span>
+          </li>
+        }
+      </ul>
+    </section>
 
-  <section class="card">
-    <div class="row spread">
-      <h2>Mes abonnements</h2>
-      <button type="button" class="btn btn-small btn-primary" (click)="editSubscription()">+ Abonnement</button>
-    </div>
-    @for (subscription of subscriptions(); track subscription.idSubscription) {
-      <div class="row spread line">
-        <span>{{ subscription.typeRisque ?? 'TOUS_LES_RISQUES' | label }} · {{ zoneName(subscription.zoneId) }}</span>
-        <span class="row">
+    <section class="card">
+      <div class="row spread">
+        <h2>Zones suivies</h2>
+        <button type="button" class="btn btn-small" (click)="editSubscription()"><app-icon name="plus" /> Suivre une zone</button>
+      </div>
+      @for (subscription of subscriptions(); track subscription.idSubscription) {
+        <div class="line">
+          <app-icon name="bell" />
+          <span><strong>{{ zoneName(subscription.zoneId) }}</strong> <span class="muted">{{ subscription.typeRisque ?? 'TOUS_LES_RISQUES' | label }}</span></span>
           <button type="button" class="btn btn-small" (click)="editSubscription(subscription)">Modifier</button>
           <button type="button" class="btn btn-small btn-danger" (click)="deleteSubscription(subscription.idSubscription)">Supprimer</button>
-        </span>
-      </div>
-    } @empty {
-      <p class="muted">Aucun abonnement. Suivez une zone pour être prévenu dans la cloche.</p>
-    }
-  </section>
+        </div>
+      } @empty {
+        <p class="muted">Aucune zone suivie. Choisissez-en une pour être prévenu dans la cloche.</p>
+      }
+    </section>
+  </div>
 
   <section>
-    <h2>Signalements de la communauté</h2>
+    <h2 class="community">Signalements de la communauté</h2>
     <div class="grid">
       @for (report of others(); track report.idReport) {
-        <article class="card card-soft">
-          <h3>{{ report.type | label }} · {{ zoneName(report.zoneId) }}</h3>
+        <a class="card report" [routerLink]="[report.idReport]">
+          <div class="row">
+            <span class="sign"><app-icon [name]="icons[report.type]" /></span>
+            <div>
+              <h3>{{ report.type | label }}</h3>
+              <p class="muted">{{ zoneName(report.zoneId) }}</p>
+            </div>
+          </div>
           <app-status-badge [status]="report.statut" />
           <p>{{ report.description }}</p>
-          <a class="btn btn-small" [routerLink]="[report.idReport]">Voter ou commenter</a>
-        </article>
+          <span class="more">Voter ou commenter <app-icon name="arrow" /></span>
+        </a>
+      } @empty {
+        <p class="empty">Aucun signalement pour le moment.</p>
       }
     </div>
   </section>

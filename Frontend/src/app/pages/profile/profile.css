@@ -1,2 +1,8 @@
-.profile { max-width: 480px; }
-.row { margin-top: 0.9rem; }
+.card { max-width: 640px; padding: 0; overflow: hidden; }
+.band { height: 130px; }
+.avatar { display: grid; place-items: center; width: 104px; height: 104px; margin: -52px 0 0 1.8rem; border: 6px solid var(--white); border-radius: 32px; background: var(--blue); color: var(--white); font: 600 2.2rem var(--display); }
+.body { padding: 0.9rem 2rem 2rem; }
+h2 { margin: 0; font-size: 1.7rem; }
+p { margin: 0; }
+dl { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 1.4rem 0 1.6rem; }
+dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }

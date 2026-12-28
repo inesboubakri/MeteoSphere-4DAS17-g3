@@ -2,7 +2,11 @@
 // Les champs « idXxx » traduisent les associations du diagramme.
 
 export enum CategorieStock { EAU = 'EAU', NOURRITURE = 'NOURRITURE', COUVERTURE = 'COUVERTURE', MEDICAMENT = 'MEDICAMENT' }
+/** Icône de chaque réserve (voir app-icon). */
+export const STOCK_ICONS: Record<CategorieStock, string> = { EAU: 'drop', NOURRITURE: 'food', COUVERTURE: 'blanket', MEDICAMENT: 'pill' };
 export enum TypeAide { EVACUATION = 'EVACUATION', SOINS = 'SOINS', NOURRITURE = 'NOURRITURE', HEBERGEMENT = 'HEBERGEMENT' }
+/** Icône de chaque type d'aide (voir app-icon). */
+export const AIDE_ICONS: Record<TypeAide, string> = { EVACUATION: 'arrow', SOINS: 'pill', NOURRITURE: 'food', HEBERGEMENT: 'home' };
 export enum Urgence { FAIBLE = 'FAIBLE', MOYENNE = 'MOYENNE', CRITIQUE = 'CRITIQUE' }
 export enum StatutAide { EN_ATTENTE = 'EN_ATTENTE', AFFECTEE = 'AFFECTEE', RESOLUE = 'RESOLUE', ANNULEE = 'ANNULEE' }
 export enum StatutMission { PROPOSEE = 'PROPOSEE', ACCEPTEE = 'ACCEPTEE', TERMINEE = 'TERMINEE', ANNULEE = 'ANNULEE' }

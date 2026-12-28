@@ -1,0 +1,6 @@
+<strong>{{ level() ? (level() | label) : 'Pas de mesure' }}</strong>
+<span class="steps" aria-hidden="true">
+  @for (step of steps; track step.value) {
+    <span [class.on]="step.value === level()" [style.background]="step.color"></span>
+  }
+</span>

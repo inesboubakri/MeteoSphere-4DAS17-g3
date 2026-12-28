@@ -1,7 +1,7 @@
 @if (abonnement(); as current) {
-  <button type="button" class="btn btn-small btn-dark" [title]="'Alertes envoyées à ' + current.email" (click)="service.alerter(zoneId(), false)">
-    🔔 Ne plus m’alerter
+  <button type="button" class="btn btn-small on" [title]="'Alertes envoyées à ' + current.email" (click)="service.alerter(zoneId(), false)">
+    <app-icon name="bell" /> Ne plus m’alerter
   </button>
 } @else {
-  <button type="button" class="btn btn-small" (click)="service.alerter(zoneId(), true)">🔕 M’alerter</button>
+  <button type="button" class="btn btn-small" (click)="service.alerter(zoneId(), true)"><app-icon name="bell" /> M’alerter</button>
 }

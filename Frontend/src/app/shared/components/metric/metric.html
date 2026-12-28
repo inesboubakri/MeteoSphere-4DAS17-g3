@@ -1,0 +1,5 @@
+<span class="sign"><app-icon [name]="icon()" /></span>
+<span class="label">{{ label() }}</span>
+<strong>
+  @if (value() === null || value() === undefined || value() === '') { — } @else { {{ value() }}<small>{{ unit() }}</small> }
+</strong>

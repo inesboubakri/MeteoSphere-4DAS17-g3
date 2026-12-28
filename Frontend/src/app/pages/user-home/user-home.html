@@ -1,65 +1,58 @@
+<app-day-sky [(cityId)]="cityId" />
 <div class="board">
-  <section class="weather card">
-    <span class="place">📍 {{ city()?.nom ?? '—' }}, {{ city()?.pays }}</span>
-    @if (now(); as current) {
-      <span class="art" aria-hidden="true">{{ weather.conditionOf(current)?.icone }}</span>
-      <div>
-        <h2>Météo</h2>
-        <p class="muted">Maintenant</p>
-        <p class="temperature">{{ current.temperature }}°C</p>
-        <p class="muted">Ressenti {{ feelsLike() }}°C</p>
-      </div>
-      <div class="boxes">
-        <div class="box lime"><span>Visibilité</span><strong>{{ current.visibilite ?? '—' }} km</strong></div>
-        <div class="box"><span>Humidité</span><strong>{{ current.humidite }} %</strong></div>
-      </div>
-    } @else {
-      <p class="empty">Aucune prévision.</p>
-    }
-  </section>
-
-  <section class="map"><app-map [markers]="markers()" [height]="340" [zoom]="6" /></section>
-
-  <section class="cities">
-    @for (entry of otherCities(); track entry.city.idCity) {
-      <a class="card card-soft city" routerLink="previsions">
-        <span class="small-art">{{ entry.forecast ? weather.conditionOf(entry.forecast)?.icone : '' }}</span>
-        <span><strong>{{ entry.city.nom }}</strong><span class="muted">{{ entry.forecast ? weather.conditionOf(entry.forecast)?.libelle : '—' }}</span></span>
-        <span class="orange">{{ entry.forecast ? entry.forecast.temperature + '°C' : '' }}</span>
-      </a>
-    }
-    @if (airQuality(); as quality) {
-      <a class="card air" routerLink="air">
-        <h3>Qualité de l’air</h3>
-        <p>{{ quality.zone.nom }}</p>
-        @if (quality.qualite; as qualite) {
-          <app-status-badge [status]="qualite.indice" />
-          <p>{{ qualite.polluant }} : {{ qualite.concentration }} {{ qualite.unite }}</p>
-        }
-      </a>
-    }
-  </section>
-
-  <section class="moments">
-    <h2>Quelle température aujourd’hui ?</h2>
-    <div class="columns">
-      @for (moment of moments(); track moment.label) {
-        <div>
-          <span class="small-art">{{ weather.conditionOf(moment.forecast)?.icone }}</span>
-          <strong>{{ moment.forecast.temperature }}°</strong>
-          <span class="muted">{{ moment.label }}</span>
-        </div>
+  <section class="card days">
+    <h2>Les prochains jours{{ city() ? ' à ' + city()!.nom : '' }}</h2>
+    <ol>
+      @for (day of days(); track day.idForecast) {
+        <li>
+          <span class="day">{{ $first ? 'demain' : (day.dateCible | date: 'EEEE') }}</span>
+          <app-weather-icon [code]="weather.conditionOf(day)?.code ?? weather.conditionOf(day)?.icone" />
+          <span class="muted">{{ weather.conditionOf(day)?.libelle }}</span>
+          <strong>{{ day.temperature | number: '1.0-0' }}°</strong>
+        </li>
+      } @empty {
+        <li class="empty">Aucune prévision.</li>
       }
-    </div>
+    </ol>
+    <a class="btn" routerLink="previsions">Toutes les prévisions <app-icon name="arrow" /></a>
   </section>
+  <app-map [markers]="markers()" [height]="null" [zoom]="6" (markerClicked)="cityId.set($event.id!)" />
 
-  <section class="tomorrow card">
-    <p class="muted">Demain</p>
-    <h2>{{ city()?.nom }}</h2>
-    @if (tomorrow(); as next) {
-      <span class="art" aria-hidden="true">{{ weather.conditionOf(next)?.icone }}</span>
-      <p class="temperature">{{ next.temperature }}°C</p>
-      <p class="muted">{{ weather.conditionOf(next)?.libelle }}</p>
-    }
-  </section>
+  @if (airQuality(); as air) {
+    <a class="card air" [routerLink]="['air', air.zone.id]">
+      <h2>L’air à {{ air.zone.nom }}</h2>
+      <app-air-scale [level]="air.qualite?.indice" />
+      @if (air.qualite; as qualite) {
+        <p class="muted">{{ qualite.polluant }} : {{ qualite.concentration }} {{ qualite.unite }}</p>
+      }
+      <span class="more">Conseils et mesures <app-icon name="arrow" /></span>
+    </a>
+  }
+
+  @if (nextTrip(); as next) {
+    <a class="card trip" [routerLink]="['voyages', next.trip.idTrip]">
+      <app-landscape [type]="next.type" />
+      <div>
+        <h2>{{ next.trip.titre }}</h2>
+        <p class="muted">Du {{ next.trip.dateDebut | date: 'd MMMM' }} au {{ next.trip.dateFin | date: 'd MMMM' }}</p>
+        <span class="more">Voir le voyage <app-icon name="arrow" /></span>
+      </div>
+    </a>
+  } @else {
+    <a class="card trip" routerLink="voyages/nouveau">
+      <app-landscape type="PLAGE" />
+      <div>
+        <h2>Aucun voyage prévu</h2>
+        <p class="muted">Choisissez une date, MeteoSphere surveille la météo.</p>
+        <span class="more">Préparer un voyage <app-icon name="arrow" /></span>
+      </div>
+    </a>
+  }
+
+  <nav class="card actions" aria-label="Actions rapides">
+    <a routerLink="signalements/nouveau"><span class="sign orange"><app-icon name="alert" /></span> Signaler un danger</a>
+    <a routerLink="refuges/nouveau"><span class="sign red"><app-icon name="users" /></span> Demander de l’aide</a>
+    <a routerLink="refuges/carte"><span class="sign green"><app-icon name="shelter" /></span> Trouver un abri</a>
+    <a routerLink="previsions/assistant"><span class="sign"><app-icon name="message" /></span> Interroger l’assistant météo</a>
+  </nav>
 </div>

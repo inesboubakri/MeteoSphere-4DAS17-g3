@@ -1,6 +1,7 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { fieldError } from '../../../../shared/models/field-rules';
 import { AirService } from '../../services/air.service';
@@ -14,7 +15,7 @@ interface Message {
 /** Questions sur l'air. La conversation reste dans la page : elle n'est pas enregistrée. */
 @Component({
   selector: 'app-air-assistant',
-  imports: [FormsModule, PageHeader, RouterLink],
+  imports: [FormsModule, Icon, PageHeader, RouterLink],
   templateUrl: './air-assistant.html',
   styleUrl: './air-assistant.css',
 })

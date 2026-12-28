@@ -1,8 +1,21 @@
 <app-page-header heading="Ma demande d’aide">
-  <a class="btn" routerLink="..">Retour</a>
+  <a class="btn" routerLink=".."><app-icon name="back" /> Retour</a>
 </app-page-header>
 @if (request(); as current) {
-  <app-info-card [columns]="columns" [item]="current" />
+  <div class="stack">
+    @if (step()) {
+      <ol class="card">
+        @for (item of steps; track item.label) {
+          <li [class.done]="$index < step()" [attr.aria-current]="$index === step() - 1 ? 'step' : null">
+            <span class="dot"><app-icon [name]="item.icon" /></span>{{ item.label }}
+          </li>
+        }
+      </ol>
+    } @else {
+      <p class="card muted">Cette demande a été annulée.</p>
+    }
+    <app-info-card [columns]="columns" [item]="current" />
+  </div>
 } @else {
   <p class="empty">Demande introuvable.</p>
 }

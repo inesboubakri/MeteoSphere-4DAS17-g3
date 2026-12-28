@@ -2,10 +2,11 @@ import { Component, OnInit, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { AuthBackground } from '../../shared/components/auth-background/auth-background';
+import { Icon } from '../../shared/components/icon/icon';
 
 @Component({
   selector: 'app-login',
-  imports: [AuthBackground, RouterLink],
+  imports: [AuthBackground, Icon, RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })

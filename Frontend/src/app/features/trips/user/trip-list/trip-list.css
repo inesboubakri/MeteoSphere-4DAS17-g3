@@ -1,1 +1,18 @@
 :host { display: block; }
+.grid { grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); }
+.card { position: relative; display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+app-landscape { height: 170px; }
+.card > app-status-badge { position: absolute; top: 14px; left: 14px; }
+.body { flex: 1; display: flex; flex-direction: column; padding: 1.2rem 1.4rem 1.4rem; }
+h2 { margin: 0; font-size: 1.45rem; }
+p { margin: 0.2rem 0 0; }
+.places { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.6rem; font-weight: 500; --icon: 17px; }
+.places app-icon { color: var(--blue); }
+.score { display: grid; grid-template-columns: 1fr auto; gap: 0.35rem; margin: 1rem 0 1.2rem; font-size: 0.93rem; }
+.score strong { font: 600 1.05rem var(--display); }
+.bar { grid-column: 1 / -1; height: 9px; border-radius: 999px; background: var(--light); overflow: hidden; }
+.bar span { display: block; height: 100%; border-radius: inherit; background: var(--green); transition: width 1s var(--ease); }
+.bar .low { background: var(--orange); }
+.body .row { margin-top: auto; }
+.empty { grid-column: 1 / -1; }
+.empty p { margin-bottom: 1rem; }

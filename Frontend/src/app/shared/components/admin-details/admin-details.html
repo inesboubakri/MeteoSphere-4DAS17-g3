@@ -1,8 +1,8 @@
 @if (table(); as current) {
-  <app-page-header [heading]="current.title + ' — détails'">
-    <a class="btn" routerLink="../.." [queryParams]="{ tab: current.key }">Retour</a>
+  <app-page-header [heading]="current.title">
+    <a class="btn" routerLink="../.." [queryParams]="{ tab: current.key }"><app-icon name="back" /> Retour</a>
     @if (current.update && item()) {
-      <a class="btn btn-primary" routerLink="modifier">{{ current.updateLabel ?? 'Modifier' }}</a>
+      <a class="btn btn-primary" routerLink="modifier"><app-icon name="edit" /> {{ current.updateLabel ?? 'Modifier' }}</a>
     }
   </app-page-header>
   @if (item(); as row) {

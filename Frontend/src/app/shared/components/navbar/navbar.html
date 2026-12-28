@@ -1,37 +1,43 @@
 @if (mode() === 'public') {
-  <header class="public">
-    <a routerLink="/" class="brand"><app-icon name="cloud" /> MeteoSphere</a>
-    <nav>
+  <header class="public" [class.open]="panel() === 'menu'">
+    <a routerLink="/" class="brand"><img src="logo.svg" alt="" width="34" height="34" /> MeteoSphere</a>
+    <nav aria-label="Menu principal">
       @for (item of items(); track item.path) {
-        <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.path === '/' }">{{ item.label }}</a>
+        <a [routerLink]="item.path" routerLinkActive="active" #link="routerLinkActive" [routerLinkActiveOptions]="{ exact: item.path === '/' }" (click)="panel.set(null)">
+          @if (link.isActive) { <span class="pill"></span> }
+          {{ item.label }}
+        </a>
       }
     </nav>
-    <div class="row">
+    <div class="account">
       @if (auth.isLoggedIn()) {
         <a class="btn btn-primary" [routerLink]="auth.homeUrl()">Mon espace</a>
-        <button type="button" class="btn btn-dark" (click)="auth.logout()"><app-icon name="logout" /> Se déconnecter</button>
+        <button type="button" class="round" aria-label="Se déconnecter" title="Se déconnecter" (click)="auth.logout()"><app-icon name="logout" /></button>
       } @else {
-        <a class="btn" routerLink="/connexion">Connexion</a>
-        <a class="btn btn-primary" routerLink="/inscription">Inscription</a>
+        <a class="btn quiet" routerLink="/connexion">Connexion</a>
+        <a class="btn btn-primary" routerLink="/inscription">Créer un compte</a>
       }
+      <button type="button" class="round burger" aria-label="Menu" [attr.aria-expanded]="panel() === 'menu'" (click)="toggle('menu')">
+        <app-icon [name]="panel() === 'menu' ? 'close' : 'menu'" />
+      </button>
     </div>
   </header>
 } @else {
   <header class="app">
     <button type="button" class="round burger" aria-label="Ouvrir le menu" (click)="menuToggled.emit()"><app-icon name="menu" /></button>
-    <div class="hello">
-      <span class="avatar">{{ initials() }}</span>
-      <span><span class="muted">Bonjour,</span><strong>{{ auth.currentUser()?.nom }}</strong></span>
-    </div>
+    <p class="hello">
+      <strong>Bonjour {{ firstName() }}</strong>
+      <span class="muted">{{ today | date: 'EEEE d MMMM' }}</span>
+    </p>
 
     <div class="search">
-      <input type="search" placeholder="Rechercher une page…" aria-label="Rechercher" [value]="query()"
-        (input)="query.set($any($event.target).value)" (keydown.enter)="openFirstResult()" />
       <app-icon name="search" />
+      <input type="search" placeholder="Aller à une page…" aria-label="Aller à une page" [value]="query()"
+        (input)="query.set($any($event.target).value)" (keydown.enter)="openFirstResult()" (keydown.escape)="query.set('')" />
       @if (results().length) {
         <ul class="card popup">
           @for (item of results(); track item.path) {
-            <li><button type="button" class="btn btn-small" (click)="go(item.path)">{{ item.label }}</button></li>
+            <li><button type="button" class="line" (click)="go(item.path)"><app-icon [name]="item.icon" /> {{ item.label }}</button></li>
           }
         </ul>
       }
@@ -39,58 +45,47 @@
 
     <ng-content />
 
-    <div class="icons">
-      <button type="button" class="round" aria-label="Calendrier" (click)="toggle('calendar')"><app-icon name="calendar" /></button>
-      <button type="button" class="round" aria-label="Messages" (click)="toggle('messages')"><app-icon name="message" /></button>
-      <button type="button" class="round" [attr.aria-label]="'Notifications' + (unread() ? ' : ' + unread() + ' nouvelle(s)' : '')" (click)="toggle('notifications')">
-        <app-icon name="bell" />
+    <div class="bell">
+      <button type="button" class="round" [attr.aria-label]="'Notifications' + (unread() ? ' : ' + unread() + (unread() > 1 ? ' nouvelles' : ' nouvelle') : '')"
+        [attr.aria-expanded]="panel() === 'notifications'" (click)="toggle('notifications')">
+        <app-icon name="bell" [class.ring]="unread()" />
         @if (unread()) {
           <span class="count">{{ unread() }}</span>
         }
       </button>
-      @if (panel(); as current) {
+      @if (panel() === 'notifications') {
         <div class="card popup right">
-          @switch (current) {
-            @case ('calendar') {
-              <strong>Aujourd’hui</strong>
-              <p>{{ today | date: 'dd/MM/yyyy' }}</p>
-            }
-            @case ('messages') {
-              <strong>Messages</strong>
-              <p class="muted">Aucun nouveau message.</p>
-            }
-            @default {
-              <strong>Notifications</strong>
-              @for (alert of trips.alerts(); track alert.id) {
-                <button type="button" class="notification" [class.new]="!alert.lue"
-                  (click)="toggle('notifications'); go('/app/voyages/' + alert.tripId)">
-                  {{ alert.severite === 'ROUGE' ? '🔴' : '⚠️' }} {{ alert.titreVoyage }} ({{ alert.destination }})
-                  <span class="muted">{{ alert.date | date: 'dd/MM HH:mm' }} · {{ alert.message }}</span>
-                </button>
-              }
-              @for (notification of vigilance.notifications(); track notification.id) {
-                <button type="button" class="notification" [class.new]="!notification.lue"
-                  (click)="toggle('notifications'); go('/app/signalements/vigilance')">
-                  📢 {{ notification.titre }}
-                  <span class="muted">{{ notification.envoyeLe | date: 'dd/MM HH:mm' }} · {{ notification.message }}</span>
-                </button>
-              }
-              @for (notification of air.notifications(); track notification.id) {
-                <button type="button" class="notification" [class.new]="!notification.lue"
-                  (click)="toggle('notifications'); go('/app/air/' + notification.zoneId)">
-                  {{ notification.type === 'DEBUT' ? '⚠️ Air ' + toLabel(notification.niveau).toLowerCase() : '✅ Retour à la normale' }} à {{ notification.nomZone }}
-                  <span class="muted">{{ notification.date | date: 'dd/MM HH:mm' }} · {{ notification.polluant }}</span>
-                </button>
-              }
-              @if (!air.notifications().length && !trips.alerts().length && !vigilance.notifications().length) {
-                <p class="muted">Aucune notification.</p>
-              }
-            }
+          <h2>Notifications</h2>
+          @for (alert of trips.alerts(); track alert.id) {
+            <button type="button" class="line" [class.new]="!alert.lue" (click)="toggle('notifications'); go('/app/voyages/' + alert.tripId)">
+              <span class="sign" [class.red]="alert.severite === 'ROUGE'"><app-icon name="map" /></span>
+              <span>{{ alert.titreVoyage }} ({{ alert.destination }})
+                <span class="muted">{{ alert.date | date: 'dd/MM HH:mm' }} · {{ alert.message }}</span></span>
+            </button>
+          }
+          @for (notification of vigilance.notifications(); track notification.id) {
+            <button type="button" class="line" [class.new]="!notification.lue" (click)="toggle('notifications'); go('/app/signalements/vigilance')">
+              <span class="sign"><app-icon name="speaker" /></span>
+              <span>{{ notification.titre }}
+                <span class="muted">{{ notification.envoyeLe | date: 'dd/MM HH:mm' }} · {{ notification.message }}</span></span>
+            </button>
+          }
+          @for (notification of air.notifications(); track notification.id) {
+            <button type="button" class="line" [class.new]="!notification.lue" (click)="toggle('notifications'); go('/app/air/' + notification.zoneId)">
+              <span class="sign" [class.green]="notification.type !== 'DEBUT'"><app-icon [name]="notification.type === 'DEBUT' ? 'wind' : 'check'" /></span>
+              <span>{{ notification.type === 'DEBUT' ? 'Air ' + toLabel(notification.niveau).toLowerCase() : 'Retour à la normale' }} à {{ notification.nomZone }}
+                <span class="muted">{{ notification.date | date: 'dd/MM HH:mm' }} · {{ notification.polluant }}</span></span>
+            </button>
+          }
+          @if (!air.notifications().length && !trips.alerts().length && !vigilance.notifications().length) {
+            <p class="muted">Rien de nouveau. Vos alertes de voyage, de vigilance et d’air arriveront ici.</p>
           }
         </div>
       }
     </div>
-
-    <button type="button" class="btn btn-dark" (click)="auth.logout()"><app-icon name="logout" /> Se déconnecter</button>
+    <a class="avatar" [routerLink]="auth.homeUrl() + '/profil'" title="Mon profil" aria-label="Mon profil">{{ initials() }}</a>
   </header>
+}
+@if (panel()) {
+  <div class="outside" (click)="toggle(panel()!)"></div>
 }

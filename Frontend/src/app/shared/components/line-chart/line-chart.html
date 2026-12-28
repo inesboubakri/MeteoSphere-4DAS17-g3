@@ -14,7 +14,11 @@
         <line class="threshold" [attr.x1]="margin.left" [attr.x2]="width() - margin.right" [attr.y1]="y(threshold()!)" [attr.y2]="y(threshold()!)" />
         <text [attr.x]="width() - margin.right" [attr.y]="y(threshold()!) - 6" text-anchor="end">{{ thresholdLabel() }} : {{ threshold() }}</text>
       }
-      <path class="line" [attr.d]="path()" />
+      <linearGradient id="courbe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="from" /><stop offset="1" class="to" /></linearGradient>
+      @if (coords().length > 1) {
+        <path class="area" [attr.d]="path() + 'V' + (height - margin.bottom) + 'H' + margin.left + 'Z'" />
+      }
+      <path class="line" pathLength="1" [attr.d]="path()" />
       @for (point of coords(); track $index) {
         @if (coords().length <= 40 || $last) {
           <circle [attr.cx]="point.x" [attr.cy]="point.y" r="4" />

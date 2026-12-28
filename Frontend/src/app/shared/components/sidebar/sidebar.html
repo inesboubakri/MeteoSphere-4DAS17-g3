@@ -1,14 +1,14 @@
-<nav class="sidebar" [class.open]="open()" aria-label="Menu principal">
-  <span class="logo"><app-icon name="cloud" /></span>
+<nav class="sidebar" [class.open]="open()" [class.night]="night()" [class.starry]="night()" aria-label="Menu principal">
+  <a class="brand" routerLink="/"><img src="logo.svg" alt="" width="36" height="36" /> MeteoSphere</a>
   @for (item of items(); track item.path) {
-    <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.path === '/app' || item.path === '/admin' }"
-      [title]="item.label" (click)="navigated.emit()">
-      <app-icon [name]="item.icon" />
-      <span class="label">{{ item.label }}</span>
+    <a class="item" [routerLink]="item.path" routerLinkActive="active" #link="routerLinkActive"
+      [routerLinkActiveOptions]="{ exact: item.path === '/app' || item.path === '/admin' }" (click)="navigated.emit()">
+      @if (link.isActive) { <span class="pill"></span> }
+      <app-icon [name]="item.icon" /> {{ item.label }}
     </a>
   }
-  <button type="button" class="logout" title="Se déconnecter" (click)="loggedOut.emit()">
-    <app-icon name="logout" />
-    <span class="label">Se déconnecter</span>
-  </button>
+  <button type="button" class="item logout" (click)="loggedOut.emit()"><app-icon name="logout" /> Se déconnecter</button>
 </nav>
+@if (open()) {
+  <div class="outside" (click)="navigated.emit()"></div>
+}

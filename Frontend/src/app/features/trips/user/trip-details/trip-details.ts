@@ -4,16 +4,18 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { FormModal } from '../../../../shared/components/form-modal/form-modal';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { FieldConfig, FormRequest, enumOptions } from '../../../../shared/models/table-config';
 import { Shelter } from '../../../refuges/models/refuge.models';
-import { CategorieObjet, PackingItem, StatutActivite, TripActivity, TripEvaluation, TripStop } from '../../models/trip.models';
+import { CategorieObjet, PackingItem, StatutActivite, TripActivity, TripEvaluation, TripStop, TypeActivite } from '../../models/trip.models';
 import { LabelPipe } from '../../../../shared/pipes/label.pipe';
 import { TripsService } from '../../services/trips.service';
+import { Landscape } from '../landscape/landscape';
 
 @Component({
   selector: 'app-trip-details',
-  imports: [ConfirmDialog, DatePipe, FormModal, LabelPipe, PageHeader, RouterLink],
+  imports: [ConfirmDialog, DatePipe, FormModal, Icon, LabelPipe, Landscape, PageHeader, RouterLink],
   templateUrl: './trip-details.html',
   styleUrl: './trip-details.css',
 })
@@ -41,6 +43,11 @@ export class TripDetails {
       : [];
   });
   protected readonly packing = computed(() => (this.trip() ? this.service.packingOf(this.trip()!.idTrip) : []));
+  protected readonly packed = computed(() => this.packing().filter((item) => item.coche).length);
+
+  protected isOutdoor(idActivity: string): boolean {
+    return this.service.activities.find(idActivity)?.type === TypeActivite.EXTERIEUR;
+  }
 
   protected evaluate(): void {
     this.service.evaluate(this.trip()!.idTrip)

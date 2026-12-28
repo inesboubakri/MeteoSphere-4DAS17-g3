@@ -2,6 +2,13 @@ import { Row, TableConfig, enumOptions, toLabel } from '../../../shared/models/t
 import { TypePrevision } from '../models/forecast.models';
 import { ForecastsService } from '../services/forecasts.service';
 
+/** Les prévisions en cours et à venir d'abord, puis les anciennes, de la plus récente à la plus vieille. */
+export function currentFirst<T extends { dateCible: string }>(list: T[], now = Date.now()): T[] {
+  const time = (f: T) => Date.parse(f.dateCible);
+  const isCurrent = (f: T) => time(f) > now - 3600e3;
+  return [...list].sort((a, b) => Number(isCurrent(b)) - Number(isCurrent(a)) || (isCurrent(a) ? time(a) - time(b) : time(b) - time(a)));
+}
+
 export function forecastsTables(service: ForecastsService): TableConfig[] {
   const forecasts = (city: Row): TableConfig => ({
     key: 'forecasts',
@@ -17,11 +24,12 @@ export function forecastsTables(service: ForecastsService): TableConfig[] {
       { key: 'precipitation', label: 'Pluie mm' },
       { key: 'idModel', label: 'Modèle', value: (r) => service.modelName(r['idModel']) },
     ],
-    rows: () => service.forecasts.all().filter((f) => f.idCity === city['idCity']),
+    rows: () => currentFirst(service.forecasts.all().filter((f) => f.idCity === city['idCity'])),
     updateLabel: 'Corriger',
     actions: [{
       label: 'Évaluer le modèle',
-      show: (r) => !!r['idModel'] && r['typePrevision'] === TypePrevision.HORAIRE,
+      // Comparer demande une mesure à la même heure : pas de bouton sur les prévisions des jours passés
+      show: (r) => !!r['idModel'] && r['typePrevision'] === TypePrevision.HORAIRE && Date.parse(r['dateCible']) >= new Date().setHours(0, 0, 0, 0),
       run: (r) => service.recalculate(r['idCity'], r['idModel']),
     }],
     fields: [

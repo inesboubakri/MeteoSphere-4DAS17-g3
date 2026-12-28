@@ -1,9 +1,10 @@
-<div class="scene">
 <app-auth-background />
-<div class="auth card">
-  <h1>Inscription</h1>
-  <p class="muted">Vous allez être redirigé vers Keycloak pour créer votre compte.</p>
-  <button type="button" class="btn btn-primary" (click)="auth.register()">Créer mon compte</button>
-  <p class="muted">Déjà inscrit ? <a routerLink="/connexion">Se connecter</a></p>
-</div>
+<div class="scene">
+  <div class="card">
+    <img src="logo.svg" alt="" width="56" height="56" />
+    <h1>Bienvenue</h1>
+    <p class="muted">Votre compte se crée sur la page sécurisée de Keycloak. Il ouvre vos voyages, vos alertes et vos conseils santé.</p>
+    <button type="button" class="btn btn-primary" (click)="auth.register()">Créer mon compte <app-icon name="arrow" /></button>
+    <p class="muted">Déjà inscrit ? <a routerLink="/connexion">Se connecter</a></p>
+  </div>
 </div>

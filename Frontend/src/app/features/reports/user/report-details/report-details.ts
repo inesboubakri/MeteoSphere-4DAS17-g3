@@ -4,17 +4,18 @@ import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { ConfirmDialog } from '../../../../shared/components/confirm-dialog/confirm-dialog';
 import { FormModal } from '../../../../shared/components/form-modal/form-modal';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { StatusBadge } from '../../../../shared/components/status-badge/status-badge';
 import { zoneName } from '../../../../shared/data/zones';
 import { FormRequest } from '../../../../shared/models/table-config';
 import { LabelPipe } from '../../../../shared/pipes/label.pipe';
-import { Comment, TypeVote } from '../../models/report.models';
+import { Comment, PHENOMENE_ICONS, TypeVote } from '../../models/report.models';
 import { ReportsService } from '../../services/reports.service';
 
 @Component({
   selector: 'app-report-details',
-  imports: [ConfirmDialog, DatePipe, FormModal, LabelPipe, PageHeader, RouterLink, StatusBadge],
+  imports: [ConfirmDialog, DatePipe, FormModal, Icon, LabelPipe, PageHeader, RouterLink, StatusBadge],
   templateUrl: './report-details.html',
   styleUrl: './report-details.css',
 })
@@ -25,6 +26,7 @@ export class ReportDetails {
 
   protected readonly Vote = TypeVote;
   protected readonly zoneName = zoneName;
+  protected readonly icons = PHENOMENE_ICONS;
   /** Avis de Prévisions sur ce signalement. */
   protected readonly verification = signal('');
   protected readonly form = signal<FormRequest | null>(null);

@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EntityForm } from '../../../../shared/components/entity-form/entity-form';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { Submission } from '../../../../shared/data/submission';
 import { FieldConfig, Row } from '../../../../shared/models/table-config';
@@ -12,7 +13,7 @@ import { AirService } from '../../services/air.service';
 /** Schedulers du backend : leur fréquence, leur dernier résultat, et un lancement à la main. */
 @Component({
   selector: 'app-admin-air-tasks',
-  imports: [DatePipe, EntityForm, PageHeader, RouterLink],
+  imports: [DatePipe, EntityForm, Icon, PageHeader, RouterLink],
   templateUrl: './admin-air-tasks.html',
   styleUrl: './admin-air-tasks.css',
 })

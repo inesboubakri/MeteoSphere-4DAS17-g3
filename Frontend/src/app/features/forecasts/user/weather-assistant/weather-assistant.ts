@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { ForecastsService } from '../../services/forecasts.service';
 
@@ -14,7 +15,7 @@ interface Message {
 /** Questions sur la météo. La conversation reste dans la page : elle n'est pas enregistrée. */
 @Component({
   selector: 'app-weather-assistant',
-  imports: [FormsModule, PageHeader, RouterLink],
+  imports: [FormsModule, Icon, PageHeader, RouterLink],
   templateUrl: './weather-assistant.html',
   styleUrl: './weather-assistant.css',
 })

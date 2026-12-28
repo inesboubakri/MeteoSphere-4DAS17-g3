@@ -1,48 +1,43 @@
-<app-page-header heading="Prévisions">
-  <a class="btn btn-primary" routerLink="assistant">💬 Assistant météo</a>
-  @if (auth.isLoggedIn()) {
-    <button type="button" class="btn" [disabled]="favourite() === cityId()" (click)="setFavourite()">
-      {{ favourite() === cityId() ? '★ Ville favorite' : '☆ Mettre en favori' }}
-    </button>
+<app-day-sky [cityId]="cityId()" (cityIdChange)="select($event)" />
+
+<div class="row spread bar">
+  <h2>Les prochains jours</h2>
+  <div class="row">
+    @if (auth.isLoggedIn()) {
+      <button type="button" class="btn star" [class.on]="favourite() === cityId()" [disabled]="favourite() === cityId()" (click)="setFavourite()">
+        <app-icon name="star" /> {{ favourite() === cityId() ? 'Ville favorite' : 'Mettre en favori' }}
+      </button>
+    }
+    <a class="btn btn-primary" routerLink="assistant"><app-icon name="message" /> Demander à l’assistant</a>
+  </div>
+</div>
+<div class="strip days">
+  @for (forecast of daily(); track forecast.idForecast) {
+    <a class="card" [routerLink]="auth.isLoggedIn() ? [forecast.idForecast] : null">
+      <span class="name">{{ $first ? 'demain' : (forecast.dateCible | date: 'EEE d MMM') }}</span>
+      <app-weather-icon [code]="service.conditionOf(forecast)?.code ?? service.conditionOf(forecast)?.icone" />
+      <strong>{{ forecast.temperature | number: '1.0-0' }}°</strong>
+      <span class="muted">{{ service.conditionOf(forecast)?.libelle }}</span>
+      <span class="muted wind"><app-icon name="wind" /> {{ forecast.vitesseVent | number: '1.0-0' }} km/h</span>
+    </a>
+  } @empty {
+    <p class="empty">Aucune prévision pour les prochains jours.</p>
   }
-</app-page-header>
-<div class="tabs">
-  @for (city of service.cities.all(); track city.idCity) {
-    <button type="button" class="btn" [class.active]="city.idCity === cityId()" (click)="select(city.idCity)">{{ city.nom }}</button>
+</div>
+
+<h2>Heure par heure</h2>
+<div class="strip hours">
+  @for (forecast of hourly(); track forecast.idForecast) {
+    <a class="card" [routerLink]="auth.isLoggedIn() ? [forecast.idForecast] : null">
+      <span class="name">{{ $first ? 'maint.' : (forecast.dateCible | date: "HH 'h'") }}</span>
+      <app-weather-icon [code]="service.conditionOf(forecast)?.code ?? service.conditionOf(forecast)?.icone" [night]="isNight(forecast.dateCible)" />
+      <strong>{{ forecast.temperature | number: '1.0-0' }}°</strong>
+    </a>
+  } @empty {
+    <p class="empty">Aucune prévision pour les prochaines heures.</p>
   }
 </div>
 
 @if (hourly()[0]; as current) {
   <app-consensus [idForecast]="current.idForecast" />
 }
-
-<h2>Heure par heure</h2>
-<div class="grid small">
-  @for (forecast of hourly(); track forecast.idForecast) {
-    <article class="card card-soft">
-      <p class="muted">{{ forecast.dateCible | date: 'HH:mm' }}</p>
-      <p class="big">{{ service.conditionOf(forecast)?.icone }} {{ forecast.temperature }}°</p>
-      @if (auth.isLoggedIn()) {
-        <a [routerLink]="[forecast.idForecast]">Détails</a>
-      }
-    </article>
-  } @empty {
-    <p class="empty">Aucune prévision.</p>
-  }
-</div>
-
-<h2>Prochains jours</h2>
-<div class="grid small">
-  @for (forecast of daily(); track forecast.idForecast) {
-    <article class="card">
-      <p class="muted">{{ forecast.dateCible | date: 'dd/MM' }}</p>
-      <p class="big">{{ service.conditionOf(forecast)?.icone }} {{ forecast.temperature }}°</p>
-      <p class="muted">{{ service.conditionOf(forecast)?.libelle }} · vent {{ forecast.vitesseVent }} km/h</p>
-      @if (auth.isLoggedIn()) {
-        <a [routerLink]="[forecast.idForecast]">Détails</a>
-      }
-    </article>
-  } @empty {
-    <p class="empty">Aucune prévision.</p>
-  }
-</div>

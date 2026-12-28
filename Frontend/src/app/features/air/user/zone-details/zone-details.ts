@@ -1,9 +1,10 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, filter, of, startWith, switchMap } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { LineChart } from '../../../../shared/components/line-chart/line-chart';
 import { MapMarker, MapView } from '../../../../shared/components/map/map';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
@@ -11,6 +12,7 @@ import { StatusBadge } from '../../../../shared/components/status-badge/status-b
 import { LabelPipe } from '../../../../shared/pipes/label.pipe';
 import { AirReading, COULEURS_INDICE, sourceMarker } from '../../models/air.models';
 import { AirService } from '../../services/air.service';
+import { AirScale } from '../air-scale/air-scale';
 import { AlertToggle } from '../alert-toggle/alert-toggle';
 import { SourceList } from '../source-list/source-list';
 import { DailyAdvice } from '../daily-advice/daily-advice';
@@ -18,7 +20,7 @@ import { OfficialAdvice } from '../official-advice/official-advice';
 
 @Component({
   selector: 'app-zone-details',
-  imports: [AlertToggle, DailyAdvice, DatePipe, LabelPipe, LineChart, MapView, OfficialAdvice, PageHeader, RouterLink, SourceList, StatusBadge],
+  imports: [AirScale, AlertToggle, DailyAdvice, DatePipe, DecimalPipe, Icon, LabelPipe, LineChart, MapView, OfficialAdvice, PageHeader, RouterLink, SourceList, StatusBadge],
   templateUrl: './zone-details.html',
   styleUrl: './zone-details.css',
 })

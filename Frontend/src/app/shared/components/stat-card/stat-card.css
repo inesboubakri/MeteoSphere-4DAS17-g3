@@ -1,3 +1,11 @@
-.stat { display: flex; gap: 0.9rem; align-items: center; text-decoration: none; height: 100%; }
-.bubble { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--light); color: var(--orange); flex-shrink: 0; }
-strong { display: block; font-size: 1.5rem; }
+.card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.4rem 1rem; height: 100%; padding: 1.25rem 1.35rem; }
+.sign { order: 2; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--sky); color: var(--blue); --icon: 23px; }
+:host { display: block; }
+:host(.orange) .sign { background: var(--peach); color: #a8500b; }
+:host(.red) .sign { background: var(--rose); color: var(--danger); }
+:host(.green) .sign { background: var(--lime); color: var(--green); }
+:host(.purple) .sign { background: #eae4fb; color: var(--purple); }
+strong { order: 1; font: 600 2.6rem/1 var(--display); letter-spacing: -0.04em; }
+.label { order: 3; grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; color: var(--text-soft); font-weight: 500; }
+.label app-icon { --icon: 18px; color: var(--blue); opacity: 0; transform: translateX(-8px); transition: opacity 0.25s, transform 0.35s var(--ease); }
+.card:hover .label app-icon, .card:focus-visible .label app-icon { opacity: 1; transform: none; }

@@ -1,7 +1,7 @@
 <app-page-header heading="Assistant qualité de l’air" subtitle="Il répond avec les mesures actuelles de la zone choisie.">
-  <a class="btn" routerLink="..">Retour</a>
+  <a class="btn" routerLink=".."><app-icon name="back" /> Retour</a>
 </app-page-header>
-<section class="card stack">
+<section class="card chat">
   <label class="zone">Zone
     <select (change)="choose($any($event.target).value)">
       @for (zone of service.zones.all(); track zone.id) {
@@ -9,7 +9,7 @@
       }
     </select>
   </label>
-  <div class="talk" aria-live="polite">
+  <div class="talk" aria-live="polite"><div>
     @for (message of messages(); track $index) {
       <div class="bubble" [class.me]="!message.parAssistant">
         {{ message.texte }}
@@ -18,19 +18,23 @@
         }
       </div>
     } @empty {
-      <div class="row">
-        @for (suggestion of suggestions; track suggestion) {
-          <button type="button" class="btn" (click)="ask(suggestion)">{{ suggestion }}</button>
-        }
+      <div class="start">
+        <img src="logo.svg" alt="" width="72" height="72" />
+        <p>Posez votre question, ou choisissez-en une :</p>
+        <div class="chips">
+          @for (suggestion of suggestions; track suggestion) {
+            <button type="button" (click)="ask(suggestion)">{{ suggestion }}</button>
+          }
+        </div>
       </div>
     }
     @if (waiting()) {
-      <div class="bubble muted">Réponse en cours…</div>
+      <div class="bubble typing" aria-label="Réponse en cours"><span></span><span></span><span></span></div>
     }
-  </div>
-  <form class="row" [class.invalid]="erreur()" (ngSubmit)="ask()">
+  </div></div>
+  <form [class.invalid]="erreur()" (ngSubmit)="ask()">
     <input class="question" name="question" placeholder="Votre question…" aria-label="Votre question" autocomplete="off" [attr.aria-invalid]="erreur() ? true : null" [ngModel]="question()" (ngModelChange)="question.set($event)" />
-    <button type="submit" class="btn btn-primary" [disabled]="waiting()">Envoyer</button>
+    <button type="submit" class="btn btn-primary" [disabled]="waiting()"><app-icon name="send" /> Envoyer</button>
   </form>
   @if (erreur(); as message) { <p class="error" role="alert">{{ message }}</p> }
   <p class="muted note">

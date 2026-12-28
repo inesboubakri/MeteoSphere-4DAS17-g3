@@ -1,0 +1,25 @@
+@if (kind(); as current) {
+  <svg viewBox="0 0 64 64" aria-hidden="true">
+    @if (current === 'sun' || current === 'partly') {
+      <g [attr.transform]="current === 'partly' ? 'translate(8 -7) scale(.82)' : null">
+        @if (night()) {
+          <path class="moon" d="M41 11a21 21 0 1012 32A18 18 0 0141 11z" />
+        } @else {
+          <path class="rays" d="M32 6v6M32 52v6M6 32h6M52 32h6M13.6 13.6l4.2 4.2M46.2 46.2l4.2 4.2M13.6 50.4l4.2-4.2M46.2 17.8l4.2-4.2" />
+          <circle class="sun" cx="32" cy="32" r="13.5" />
+        }
+      </g>
+    }
+    @if (current === 'fog') {
+      <path class="mist" d="M12 22h30M20 32h34M10 42h34M24 52h22" />
+    } @else if (current !== 'sun') {
+      <path class="cloud" [class.dark]="current === 'storm' || current === 'rain'" [attr.transform]="current === 'partly' || current === 'cloud' ? 'translate(0 6)' : 'translate(0 -4)'"
+        d="M18 46a11 11 0 01-1.5-21.9 15.5 15.5 0 0129.7-1.6A12 12 0 0146 46z" />
+    }
+    @if (current === 'rain') { <path class="drops" d="M22 48l-3 8M33 48l-3 8M44 48l-3 8" /> }
+    @if (current === 'storm') { <path class="bolt" d="M35 36l-11 13h7l-3 11 12-15h-7z" /> }
+    @if (current === 'snow') { <path class="flakes" d="M20 50h.01M32 49h.01M44 50h.01M26 58h.01M38 58h.01" /> }
+  </svg>
+} @else {
+  <span aria-hidden="true">{{ code() }}</span>
+}

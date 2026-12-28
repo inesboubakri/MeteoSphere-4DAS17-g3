@@ -1,6 +1,6 @@
 import { Row, TableConfig, enumOptions, toLabel } from '../../../shared/models/table-config';
 import { CategorieStock, StatutAide, StatutMission } from '../models/refuge.models';
-import { ZONE_FIELD } from '../../../shared/data/zones';
+import { ZONE_FIELD, zoneName } from '../../../shared/data/zones';
 import { RefugesService } from '../services/refuges.service';
 
 export function refugesTables(service: RefugesService): TableConfig[] {
@@ -70,7 +70,7 @@ export function refugesTables(service: RefugesService): TableConfig[] {
       idKey: 'idShelter',
       columns: [
         { key: 'nom', label: 'Nom' },
-        { key: 'zoneId', label: 'Zone' },
+        { key: 'zoneId', label: 'Zone', value: (r) => zoneName(r['zoneId']) },
         { key: 'capacite', label: 'Capacité' },
         { key: 'placesLibres', label: 'Places libres' },
         { key: 'ouvert', label: 'Ouvert', type: 'bool' },
@@ -97,7 +97,7 @@ export function refugesTables(service: RefugesService): TableConfig[] {
       columns: [
         { key: 'typeAide', label: 'Type', value: (r) => toLabel(r['typeAide']) },
         { key: 'urgence', label: 'Urgence', type: 'badge' },
-        { key: 'zoneId', label: 'Zone' },
+        { key: 'zoneId', label: 'Zone', value: (r) => zoneName(r['zoneId']) },
         { key: 'statut', label: 'Statut', type: 'badge' },
         { key: 'idShelter', label: 'Abri', value: (r) => service.shelterName(r['idShelter']) },
         { key: 'dateCreation', label: 'Créée le', type: 'datetime' },
@@ -126,7 +126,7 @@ export function refugesTables(service: RefugesService): TableConfig[] {
       idKey: 'idVolunteer',
       columns: [
         { key: 'userId', label: 'Utilisateur n°' },
-        { key: 'zoneId', label: 'Zone' },
+        { key: 'zoneId', label: 'Zone', value: (r) => zoneName(r['zoneId']) },
         { key: 'competences', label: 'Compétences' },
         { key: 'vehicule', label: 'Véhicule', type: 'bool' },
         { key: 'disponible', label: 'Disponible', type: 'bool' },

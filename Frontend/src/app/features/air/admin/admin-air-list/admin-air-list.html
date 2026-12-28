@@ -1,27 +1,33 @@
-<div class="row links">
-  <a class="btn btn-dark" routerLink="analyses">Analyses et recherches</a>
-  <a class="btn btn-dark" routerLink="taches">Tâches planifiées</a>
-</div>
-<div class="grid summary">
-  <section class="card">
-    <h3>Zones les plus polluées</h3>
-    @for (zone of watched(); track zone.zoneId) {
-      <p><app-status-badge [status]="zone.indice" /> {{ zone.nomZone }} <span class="muted">{{ zone.polluant }}</span></p>
-    } @empty {
-      <p class="muted">{{ lastUpdate() ? 'Toutes les zones à jour sont au niveau « Bon ».' : 'Aucune mesure disponible.' }}</p>
-    }
-  </section>
-  <section class="card">
-    <h3>Dernière mesure</h3>
-    <p>{{ lastUpdate() ? (lastUpdate() | date: 'dd/MM à HH:mm') : '—' }}</p>
-    @if (lastUpdate()) {
-      <p class="muted">{{ stale() ? stale() + ' zone(s) avec une donnée ancienne' : 'Toutes les zones mesurées sont à jour.' }}</p>
-    }
-  </section>
-  <section class="card">
-    <h3>Emails d’alerte</h3>
-    <p>{{ sent() }} envoyé(s) · {{ pending() }} en attente · {{ failed() }} en échec</p>
-    <a class="btn btn-small" routerLink="." [queryParams]="{ tab: 'alertes' }">Voir l’historique</a>
-  </section>
-</div>
-<app-admin-list heading="Air & santé" [tables]="tables" />
+<app-admin-list heading="Air & santé" [tables]="tables">
+  <a class="btn" routerLink="analyses"><app-icon name="gauge" /> Analyses et recherches</a>
+  <a class="btn" routerLink="taches"><app-icon name="clock" /> Tâches planifiées</a>
+
+  <div class="grid summary">
+    <section class="card">
+      <h2>Zones les plus polluées</h2>
+      <ul>
+        @for (zone of watched(); track zone.zoneId) {
+          <li><strong>{{ zone.nomZone }}</strong> <span class="muted">{{ zone.polluant }}</span> <app-status-badge [status]="zone.indice" /></li>
+        } @empty {
+          <li class="muted">{{ lastUpdate() ? 'Toutes les zones à jour sont au niveau « Bon ».' : 'Aucune mesure disponible.' }}</li>
+        }
+      </ul>
+    </section>
+    <section class="card">
+      <h2>Dernière mesure</h2>
+      <p class="big">{{ lastUpdate() ? (lastUpdate() | date: 'HH:mm') : '—' }}</p>
+      @if (lastUpdate()) {
+        <p class="muted">Le {{ lastUpdate() | date: 'dd/MM/yyyy' }}. {{ stale() ? stale() + (stale() > 1 ? ' zones ont' : ' zone a') + ' une donnée ancienne.' : 'Toutes les zones mesurées sont à jour.' }}</p>
+      }
+    </section>
+    <section class="card">
+      <h2>Emails d’alerte</h2>
+      <dl>
+        <div><dt>Envoyés</dt><dd>{{ sent() }}</dd></div>
+        <div><dt>En attente</dt><dd>{{ pending() }}</dd></div>
+        <div [class.failed]="failed()"><dt>En échec</dt><dd>{{ failed() }}</dd></div>
+      </dl>
+      <a class="more" routerLink="." [queryParams]="{ tab: 'alertes' }">Voir l’historique <app-icon name="arrow" /></a>
+    </section>
+  </div>
+</app-admin-list>

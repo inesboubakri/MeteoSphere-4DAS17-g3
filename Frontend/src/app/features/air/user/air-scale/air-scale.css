@@ -1,0 +1,5 @@
+:host { display: block; }
+strong { display: block; font: 600 1.6rem/1.1 var(--display); letter-spacing: -0.02em; }
+.steps { display: flex; align-items: center; gap: 4px; height: 16px; margin-top: 0.45rem; }
+.steps span { flex: 1; height: 7px; border-radius: 999px; opacity: 0.28; transition: height 0.4s var(--ease), opacity 0.4s; }
+.steps .on { height: 14px; opacity: 1; }

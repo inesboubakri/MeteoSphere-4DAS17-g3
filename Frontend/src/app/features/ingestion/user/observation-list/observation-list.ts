@@ -1,13 +1,15 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, DestroyRef, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
+import { WeatherIcon } from '../../../../shared/components/weather-icon/weather-icon';
 import { IngestionService } from '../../services/ingestion.service';
 import { weatherOf } from '../../weather';
 
 @Component({
   selector: 'app-observation-list',
-  imports: [DatePipe, DecimalPipe, PageHeader, RouterLink],
+  imports: [DatePipe, DecimalPipe, Icon, PageHeader, RouterLink, WeatherIcon],
   templateUrl: './observation-list.html',
   styleUrl: './observation-list.css',
 })

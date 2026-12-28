@@ -1,29 +1,36 @@
 <app-page-header heading="Tâches planifiées" subtitle="Elles tournent seules. Vous choisissez quand, sans redémarrer le serveur.">
+  <a class="btn" routerLink=".."><app-icon name="back" /> Retour</a>
   <button type="button" class="btn" (click)="load()">Actualiser</button>
-  <a class="btn" routerLink="..">Retour</a>
 </app-page-header>
 <div class="grid">
   @for (task of tasks(); track task.nom) {
-    <section class="card">
-      <h2>{{ task.titre }}</h2>
-      <p class="muted">{{ task.description }}</p>
+    <section class="card" [class.paused]="!task.active">
+      <div class="top">
+        <span class="sign"><app-icon [name]="task.active ? 'clock' : 'pause'" /></span>
+        <div>
+          <h2>{{ task.titre }}</h2>
+          <p class="muted">{{ task.description }}</p>
+        </div>
+      </div>
       @if (edited() === task.nom) {
         <app-entity-form [fields]="fields" [value]="task" [errors]="submission.errors()" [saving]="submission.saving()"
           (saved)="save(task, $event)" (cancelled)="edited.set('')" />
       } @else {
-        <p><strong>{{ task.active ? frequence(task) : 'En pause' }}</strong></p>
+        <p class="when">{{ task.active ? frequence(task) : 'En pause' }}</p>
         <dl>
           <dt>Prochaine fois</dt>
           <dd>{{ task.prochaineExecution ? (task.prochaineExecution | date: 'dd/MM à HH:mm') : '—' }}</dd>
           <dt>Dernière fois</dt>
           <dd>{{ task.derniereExecution ? (task.derniereExecution | date: 'dd/MM à HH:mm') : 'Pas encore lancée' }}</dd>
         </dl>
-        <p role="status" [class.error]="task.derniereReussie === false">{{ task.dernierResultat }}</p>
+        <p role="status" class="result" [class.failed]="task.derniereReussie === false">
+          @if (task.dernierResultat) { <app-icon [name]="task.derniereReussie === false ? 'alert' : 'check'" /> {{ task.dernierResultat }} }
+        </p>
         <div class="row">
-          <button type="button" class="btn btn-small btn-primary" (click)="edit(task)">Modifier la fréquence</button>
-          <button type="button" class="btn btn-small" [disabled]="running() !== ''" (click)="run(task)">
-            {{ running() === task.nom ? 'En cours…' : 'Lancer maintenant' }}
+          <button type="button" class="btn btn-small btn-primary" [disabled]="running() !== ''" (click)="run(task)">
+            <app-icon name="play" /> {{ running() === task.nom ? 'En cours…' : 'Lancer maintenant' }}
           </button>
+          <button type="button" class="btn btn-small" (click)="edit(task)">Modifier la fréquence</button>
         </div>
       }
     </section>

@@ -1,6 +1,6 @@
 <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
   @for (field of fields(); track field.key) {
-    <div class="field" [class.invalid]="errorFor(field)" [class.valid]="isValid(field)" (focusin)="touch(field.key)">
+    <div class="field" [class.wide]="field.type === 'textarea' || field.type === 'checklist'" [class.invalid]="errorFor(field)" [class.valid]="isValid(field)" (focusin)="touch(field.key)">
       @if (field.type === 'checkbox') {
         <label class="check"><input type="checkbox" [formControlName]="field.key" /> {{ field.label }}</label>
       } @else if (field.type === 'checklist') {
@@ -14,7 +14,7 @@
           }
         </fieldset>
       } @else {
-        <label [for]="'f-' + field.key">{{ field.label }}@if (field.required) { * }</label>
+        <label [for]="'f-' + field.key">{{ field.label }}@if (field.required) { <span class="star" title="Obligatoire">*</span> }</label>
         @switch (field.type) {
           @case ('select') {
             <select [id]="'f-' + field.key" [attr.aria-invalid]="errorFor(field) ? true : null" [attr.aria-describedby]="errorFor(field) ? 'e-' + field.key : null" [formControlName]="field.key">

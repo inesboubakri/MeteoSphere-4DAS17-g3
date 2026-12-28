@@ -1,1 +1,12 @@
 :host { display: block; }
+h2, h3, p { margin: 0; }
+.stack { gap: 2.2rem; }
+.stack > section > h2 { margin-bottom: 1rem; font-size: 1.5rem; }
+article { display: flex; flex-direction: column; align-items: flex-start; gap: 0.9rem; }
+article > :last-child { margin-top: auto; }
+.top { flex-wrap: nowrap; }
+.sign { display: grid; place-items: center; flex-shrink: 0; width: 48px; height: 48px; border-radius: 15px; background: var(--sky); color: var(--blue); --icon: 24px; }
+.big { width: 68px; height: 68px; border-radius: 22px; background: var(--white); color: var(--green); --icon: 34px; }
+.volunteer { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem 1.6rem; padding: 1.8rem; border-color: transparent; background: linear-gradient(110deg, var(--lime), #eefaf3); }
+.volunteer h2 { margin: 0 0 0.2rem; }
+.volunteer > div:nth-child(2) { flex: 1 1 280px; }

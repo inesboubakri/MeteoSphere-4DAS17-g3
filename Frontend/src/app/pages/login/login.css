@@ -1,5 +1,8 @@
 :host { display: block; }
-.scene { position: relative; min-height: 640px; border-radius: var(--radius); overflow: hidden; display: grid; place-items: center; padding: 2rem 1rem; }
-.auth { position: relative; z-index: 1; width: min(420px, 100%); }
-label { margin-top: 0.8rem; }
-form .btn { margin-top: 1rem; }
+.scene { display: grid; align-items: center; min-height: calc(100vh - 220px); padding: 1rem 0; }
+.card { width: min(430px, 100%); padding: 2.2rem; box-shadow: var(--shadow-high); animation: rise 0.7s var(--ease); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+h1 { margin: 1rem 0 0.4rem; }
+p { margin: 0; }
+.btn { width: 100%; min-height: 50px; margin: 1.5rem 0 1.2rem; font-size: 1.05rem; }
+a { color: var(--blue); font-weight: 600; }

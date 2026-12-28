@@ -1,0 +1,16 @@
+:host { display: inline-block; width: 1em; height: 1em; line-height: 1; vertical-align: middle; flex-shrink: 0; }
+svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.sun { fill: var(--sun); }
+.rays { stroke: var(--sun); stroke-width: 4.5; stroke-linecap: round; transform-origin: 32px 32px; }
+.moon { fill: #8fa8e0; }
+.cloud { fill: #b9cfec; stroke: var(--white); stroke-width: 3; paint-order: stroke; }
+.dark { fill: #8fa9cf; }
+.drops, .mist, .flakes { fill: none; stroke-linecap: round; stroke-width: 4.5; stroke: #3f8ae6; }
+.mist { stroke: #a5bbd9; }
+.flakes { stroke: #7db4f2; stroke-width: 6; }
+.bolt { fill: var(--sun); stroke: var(--white); stroke-width: 2; paint-order: stroke; }
+/* Le dessin bouge au survol de sa carte */
+:host-context(a:hover) .rays, :host-context(.lift:hover) .rays { animation: turn 8s linear infinite; }
+:host-context(a:hover) .drops, :host-context(.lift:hover) .drops { animation: drip 0.7s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes drip { from { transform: translate(1px, -4px); opacity: 0; } 50% { opacity: 1; } to { transform: translate(-1px, 4px); opacity: 0; } }

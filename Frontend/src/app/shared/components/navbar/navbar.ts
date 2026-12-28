@@ -9,9 +9,9 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { MenuItem } from '../../../core/navigation/menu.config';
 import { Icon } from '../icon/icon';
 
-type Panel = 'calendar' | 'messages' | 'notifications';
+type Panel = 'menu' | 'notifications';
 
-/** mode « public » : barre simple avec liens ; mode « app » : barre du haut connectée. */
+/** mode « public » : barre flottante avec liens ; mode « app » : barre du haut connectée. */
 @Component({
   selector: 'app-navbar',
   imports: [DatePipe, Icon, RouterLink, RouterLinkActive],
@@ -38,6 +38,7 @@ export class Navbar {
   protected readonly initials = computed(() =>
     (this.auth.currentUser()?.nom ?? '?').split(' ').map((word) => word[0]).slice(0, 2).join(''),
   );
+  protected readonly firstName = computed(() => (this.auth.currentUser()?.nom ?? '').split(' ')[0]);
   /** La recherche propose les pages du menu. */
   protected readonly results = computed(() => {
     const term = this.query().trim().toLowerCase();

@@ -1,5 +1,8 @@
 <div class="toolbar">
-  <input type="search" placeholder="Rechercher…" aria-label="Rechercher" [value]="search()" (input)="setSearch($any($event.target).value)" />
+  <div class="search">
+    <app-icon name="search" />
+    <input type="search" placeholder="Rechercher…" aria-label="Rechercher" [value]="search()" (input)="setSearch($any($event.target).value)" />
+  </div>
   @if (config().create) {
     <button type="button" class="btn btn-primary" (click)="add()">+ {{ config().createLabel ?? 'Ajouter' }}</button>
   }
@@ -10,32 +13,31 @@
     <thead>
       <tr>
         @if (config().children) {
-          <th></th>
+          <th><span class="hidden">Détails</span></th>
         }
         @for (column of config().columns; track column.key) {
-          <th>
-            <button type="button" class="sort" (click)="toggleSort(column)">
-              {{ column.label }}
-              @if (sort().key === column.key) { {{ sort().asc ? '▲' : '▼' }} }
+          <th [attr.aria-sort]="sort().key === column.key ? (sort().asc ? 'ascending' : 'descending') : null">
+            <button type="button" class="sort" [class.on]="sort().key === column.key" (click)="toggleSort(column)">
+              {{ column.label }} <app-icon [name]="sort().key === column.key && !sort().asc ? 'chevron-down' : 'chevron-up'" />
             </button>
           </th>
         }
-        <th>Actions</th>
+        <th><span class="hidden">Actions</span></th>
       </tr>
     </thead>
     <tbody>
       @for (row of pageRows(); track row[config().idKey]) {
         <tr>
           @if (config().children) {
-            <td>
-              <button type="button" class="btn btn-small" (click)="toggle(row)" aria-label="Déplier la ligne"
+            <td class="toggle">
+              <button type="button" class="tool" (click)="toggle(row)" aria-label="Déplier la ligne" title="Déplier la ligne"
                 [attr.aria-expanded]="expanded().has(row[config().idKey])">
-                {{ expanded().has(row[config().idKey]) ? '−' : '+' }}
+                <app-icon name="chevron-down" />
               </button>
             </td>
           }
           @for (column of config().columns; track column.key) {
-            <td>
+            <td [attr.data-label]="column.label">
               @if (column.type === 'badge') {
                 <app-status-badge [status]="row[column.key]" />
               } @else {
@@ -44,18 +46,24 @@
             </td>
           }
           <td class="actions">
-            <button type="button" class="btn btn-small" (click)="view(row)">Voir</button>
-            @if (config().update) {
-              <button type="button" class="btn btn-small" (click)="edit(row)">{{ config().updateLabel ?? 'Modifier' }}</button>
-            }
-            @for (action of config().actions; track action.label) {
-              @if (!action.show || action.show(row)) {
-                <button type="button" class="btn btn-small btn-dark" (click)="action.run(row)">{{ action.label }}</button>
+            <div>
+              @for (action of config().actions; track action.label) {
+                @if (!action.show || action.show(row)) {
+                  <button type="button" class="btn btn-small" (click)="action.run(row)">{{ action.label }}</button>
+                }
               }
-            }
-            @if (config().remove && (config().removeShow?.(row) ?? true)) {
-              <button type="button" class="btn btn-small btn-danger" (click)="deleting.set(row)">{{ config().removeLabel ?? 'Supprimer' }}</button>
-            }
+              <button type="button" class="tool" title="Voir" (click)="view(row)"><app-icon name="eye" /><span class="hidden">Voir</span></button>
+              @if (config().update) {
+                <button type="button" class="tool" [title]="config().updateLabel ?? 'Modifier'" (click)="edit(row)">
+                  <app-icon name="edit" /><span class="hidden">{{ config().updateLabel ?? 'Modifier' }}</span>
+                </button>
+              }
+              @if (config().remove && (config().removeShow?.(row) ?? true)) {
+                <button type="button" class="tool danger" [title]="config().removeLabel ?? 'Supprimer'" (click)="deleting.set(row)">
+                  <app-icon name="trash" /><span class="hidden">{{ config().removeLabel ?? 'Supprimer' }}</span>
+                </button>
+              }
+            </div>
           </td>
         </tr>
         @if (childTables().get(row[config().idKey]); as tables) {
@@ -77,14 +85,18 @@
   </table>
 </div>
 
-<div class="pager">
-  <span class="muted">{{ filtered().length }} élément(s) · page {{ currentPage() + 1 }} / {{ pageCount() }}</span>
-  <button type="button" class="btn btn-small" [disabled]="currentPage() === 0" (click)="page.set(currentPage() - 1)">Précédent</button>
-  <button type="button" class="btn btn-small" [disabled]="currentPage() >= pageCount() - 1" (click)="page.set(currentPage() + 1)">Suivant</button>
-</div>
+@if (filtered().length) {
+  <div class="pager">
+    <span class="muted">{{ filtered().length }} élément{{ filtered().length > 1 ? 's' : '' }}{{ pageCount() > 1 ? ', page ' + (currentPage() + 1) + ' sur ' + pageCount() : '' }}</span>
+    @if (pageCount() > 1) {
+      <button type="button" class="btn btn-small" [disabled]="currentPage() === 0" (click)="page.set(currentPage() - 1)">Précédent</button>
+      <button type="button" class="btn btn-small" [disabled]="currentPage() >= pageCount() - 1" (click)="page.set(currentPage() + 1)">Suivant</button>
+    }
+  </div>
+}
 
 @if (editing() !== undefined) {
-  <app-modal [heading]="(editing() ? (config().updateLabel ?? 'Modifier') : (config().createLabel ?? 'Ajouter')) + ' — ' + config().title" (closed)="editing.set(undefined)">
+  <app-modal [heading]="(editing() ? (config().updateLabel ?? 'Modifier') : (config().createLabel ?? 'Ajouter')) + ' : ' + config().title" (closed)="editing.set(undefined)">
     <app-entity-form [fields]="formFields()" [value]="editing() ?? undefined" [errors]="submission.errors()" [saving]="submission.saving()"
       (saved)="save($event)" (cancelled)="editing.set(undefined)" />
   </app-modal>

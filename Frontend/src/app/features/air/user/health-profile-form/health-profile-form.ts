@@ -1,8 +1,9 @@
 import { Component, computed, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { DataTable } from '../../../../shared/components/data-table/data-table';
 import { EntityForm } from '../../../../shared/components/entity-form/entity-form';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { PageHeader } from '../../../../shared/components/page-header/page-header';
 import { Submission } from '../../../../shared/data/submission';
 import { FieldConfig, Row, enumOptions } from '../../../../shared/models/table-config';
@@ -12,7 +13,7 @@ import { AirService } from '../../services/air.service';
 
 @Component({
   selector: 'app-health-profile-form',
-  imports: [DataTable, EntityForm, PageHeader],
+  imports: [DataTable, EntityForm, Icon, PageHeader, RouterLink],
   templateUrl: './health-profile-form.html',
   styleUrl: './health-profile-form.css',
 })

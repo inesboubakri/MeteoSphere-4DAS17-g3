@@ -1,16 +1,19 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
-import { PageHeader } from '../../../../shared/components/page-header/page-header';
+import { Icon } from '../../../../shared/components/icon/icon';
+import { sunAt } from '../../../../shared/components/sky/sun';
+import { WeatherIcon } from '../../../../shared/components/weather-icon/weather-icon';
 import { TypePrevision } from '../../models/forecast.models';
 import { ConsensusCard } from '../consensus/consensus';
+import { DaySky } from '../day-sky/day-sky';
 import { ForecastsService } from '../../services/forecasts.service';
 
 /** Page publique et utilisateur ; la ville favorite demande une connexion. */
 @Component({
   selector: 'app-city-forecast-list',
-  imports: [ConsensusCard, DatePipe, PageHeader, RouterLink],
+  imports: [ConsensusCard, DatePipe, DaySky, DecimalPipe, Icon, RouterLink, WeatherIcon],
   templateUrl: './city-forecast-list.html',
   styleUrl: './city-forecast-list.css',
 })
@@ -28,6 +31,11 @@ export class CityForecastList {
 
   protected select(idCity: number): void {
     this.selected.set(idCity);
+  }
+
+  protected isNight(date: string): boolean {
+    const city = this.service.cities.find(this.cityId());
+    return !!city && sunAt(new Date(date), city.latitude, city.longitude).elevation < -1;
   }
 
   protected setFavourite(): void {

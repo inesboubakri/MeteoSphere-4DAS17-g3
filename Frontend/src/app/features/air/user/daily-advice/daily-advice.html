@@ -1,8 +1,7 @@
 @if (conseil(); as current) {
   @if (current.niveau) {
-    <p>
-      <app-status-badge [status]="current.niveau" /> pour {{ current.profilDefini ? 'votre profil' : 'un' }} « {{ current.profil | label }} »{{ current.age === null ? '' : ', ' + current.age + ' ans' }} ({{ current.polluant }})
-    </p>
+    <p class="muted who">Pour {{ current.profilDefini ? 'votre profil' : 'un' }} « {{ current.profil | label }} »{{ current.age === null ? '' : ', ' + current.age + ' ans' }} ({{ current.polluant }})</p>
+    <app-air-scale [level]="current.niveau" />
     @if (generaux().length) {
       <h4>Pour tout le monde</h4>
       @for (message of generaux(); track $index) {

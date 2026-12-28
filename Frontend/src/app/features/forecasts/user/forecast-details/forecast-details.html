@@ -1,9 +1,27 @@
-<app-page-header heading="Détail de la prévision">
-  <a class="btn" routerLink="..">Retour</a>
-</app-page-header>
 @if (forecast(); as current) {
-  <app-info-card [columns]="columns" [item]="current" />
-  <app-consensus [idForecast]="current.idForecast" />
+  <app-page-header [heading]="service.cityName(current.idCity)" [subtitle]="(current.dateCible | date: 'EEEE d MMMM, HH:mm') ?? ''">
+    <a class="btn" routerLink=".."><app-icon name="back" /> Prévisions</a>
+  </app-page-header>
+  <div class="stack">
+    <section class="card main">
+      <app-weather-icon [code]="service.conditionOf(current)?.code ?? service.conditionOf(current)?.icone" />
+      <p class="big">{{ current.temperatureCorrigee ?? current.temperature | number: '1.0-1' }}°</p>
+      <div>
+        <h2>{{ service.conditionOf(current)?.libelle }}</h2>
+        @if (current.temperatureCorrigee !== undefined && current.temperatureCorrigee !== null && current.temperatureCorrigee !== current.temperature) {
+          <p class="muted">Température corrigée. Le modèle annonçait {{ current.temperature | number: '1.0-1' }}°.</p>
+        }
+      </div>
+    </section>
+    <div class="grid metrics">
+      <app-metric icon="drop" label="Humidité" [value]="current.humidite | number: '1.0-0'" unit="%" />
+      <app-metric icon="wind" label="Vent" [value]="current.vitesseVent | number: '1.0-0'" unit="km/h" />
+      <app-metric icon="cloud" label="Précipitations" [value]="current.precipitation | number: '1.0-1'" unit="mm" />
+      <app-metric icon="gauge" label="Pression" [value]="current.pression | number: '1.0-0'" unit="hPa" />
+      <app-metric icon="eye" label="Visibilité" [value]="current.visibilite | number: '1.0-1'" unit="km" />
+    </div>
+    <app-consensus [idForecast]="current.idForecast" />
+  </div>
 } @else {
-  <p class="empty">Prévision introuvable.</p>
+  <p class="empty">Prévision introuvable. <a routerLink="..">Revenir aux prévisions</a></p>
 }

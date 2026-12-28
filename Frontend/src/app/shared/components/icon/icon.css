@@ -1,1 +1,3 @@
-:host { display: inline-flex; }
+/* 20 px par défaut ; la carte ou le bouton peut changer --icon */
+:host { display: inline-flex; flex-shrink: 0; }
+svg { width: var(--icon, 20px); height: var(--icon, 20px); }

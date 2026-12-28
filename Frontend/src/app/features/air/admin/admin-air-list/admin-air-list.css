@@ -1,3 +1,18 @@
 :host { display: block; }
-.links { margin-bottom: 1rem; }
-.summary { margin: 1.25rem 0; }
+.summary { grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); margin-bottom: 1.5rem; }
+.card { display: flex; flex-direction: column; }
+h2 { font-size: 1.15rem; }
+p, dl, dd, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+li { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0; border-bottom: 1px solid var(--border); }
+li:last-child { border: 0; }
+li app-status-badge { margin-left: auto; }
+.big { margin-bottom: 0.5rem; font: 600 3.2rem/1 var(--display); letter-spacing: -0.04em; }
+dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+dl div { display: flex; flex-direction: column-reverse; }
+dt { color: var(--text-soft); }
+dd { font: 600 2.2rem/1.1 var(--display); letter-spacing: -0.03em; }
+.failed dd { color: var(--danger); }
+.more { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: auto; padding-top: 1rem; font-weight: 700; text-decoration: none; }
+.more app-icon { transition: transform 0.35s var(--ease); }
+.more:hover app-icon { transform: translateX(5px); }

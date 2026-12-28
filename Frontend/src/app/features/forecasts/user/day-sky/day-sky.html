@@ -1,0 +1,72 @@
+<app-sky [date]="moment()" [latitude]="city()?.latitude ?? 36.8" [longitude]="city()?.longitude ?? 10.18" [code]="condition()?.code ?? 'CLOUD'" [wind]="wind()">
+  <div class="text">
+    <ng-content />
+    @if (current(); as forecast) {
+      <p class="when"><span class="dot" [class.live]="position() < 0.5"></span>{{ when() }}</p>
+      <h1>{{ city()?.nom }}</h1>
+      <p class="temperature">{{ temperature() }}<span>°</span></p>
+      <p class="condition">{{ condition()?.libelle }}, ressenti {{ feelsLike() }}°</p>
+      <ul class="facts">
+        <li><app-icon name="wind" /> {{ wind() | number: '1.0-0' }} km/h</li>
+        <li><app-icon name="drop" /> {{ forecast.humidite | number: '1.0-0' }} %</li>
+        <li><app-icon name="sunrise" /> {{ sun().sunrise }}</li>
+        <li><app-icon name="sunset" /> {{ sun().sunset }}</li>
+      </ul>
+    } @else {
+      <h1>{{ city()?.nom ?? 'Tunisie' }}</h1>
+      <p class="condition">Aucune prévision pour le moment.</p>
+    }
+    @if (cities().length > 1) {
+      <div class="cities" role="group" aria-label="Choisir une ville">
+        @for (entry of cities(); track entry.city.idCity) {
+          <button type="button" [attr.aria-pressed]="entry.city.idCity === cityId()" (click)="choose(entry.city.idCity)">
+            {{ entry.city.nom }}
+            @if (entry.now; as now) { <strong>{{ now.temperature | number: '1.0-0' }}°</strong> }
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  @if (hours().length > 1) {
+    <button type="button" class="play" (click)="play()">
+      <app-icon [name]="playing() ? 'pause' : 'play'" /> {{ playing() ? 'Pause' : 'Voir la journée' }}
+    </button>
+    <div class="wave" (pointerdown)="drag($event)" (pointermove)="drag($event)">
+      <svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true">
+        <linearGradient id="vague" x1="0" y1="0" x2="0" y2="1">
+          <stop offset=".1" stop-color="var(--wave1)" stop-opacity=".86" />
+          <stop offset=".85" stop-color="var(--wave2)" />
+        </linearGradient>
+        <path class="back" [attr.d]="crest() + 'V200H0z'" [style.d]="'path(&quot;' + crest() + 'V200H0z&quot;)'" />
+        <path class="front" [attr.d]="crest() + 'V200H0z'" [style.d]="'path(&quot;' + crest() + 'V200H0z&quot;)'" />
+        <path class="foam" [attr.d]="crest()" [style.d]="'path(&quot;' + crest() + '&quot;)'" />
+      </svg>
+      <ol class="marks" aria-hidden="true">
+        @for (mark of marks(); track mark.i) {
+          <li [style.left.%]="mark.left" [class.near]="mark.i - position() > -1.5 && mark.i - position() <= 1.5">
+            <app-weather-icon [code]="mark.code ?? mark.icon" [night]="mark.night" />
+            <strong>{{ mark.temperature | number: '1.0-0' }}°</strong>
+            <span>{{ mark.i ? mark.hour + ' h' : 'Maint.' }}</span>
+          </li>
+        }
+      </ol>
+      <input type="range" min="0" [max]="hours().length - 1" step="1" aria-label="Heure de la prévision" [value]="target()"
+        [attr.aria-valuetext]="when() + ', ' + temperature() + ' degrés, ' + (condition()?.libelle ?? '')" (input)="goTo(+$any($event.target).value)" />
+      <div class="boat" [style.left.%]="boat().left" [style.top.%]="boat().top">
+        <!-- près des bords, l’étiquette se décale pour rester entière -->
+        <span class="label" [style.translate]="-(12 + boat().left * 0.76) + '%'">{{ position() < 0.5 ? 'Maintenant' : current().dateCible.slice(11, 13) + ' h' }} · {{ temperature() }}°</span>
+        <!-- barque à voile latine, comme aux îles Kerkennah -->
+        <svg viewBox="0 0 76 78" [style.rotate.deg]="boat().tilt" aria-hidden="true">
+          <g class="float">
+            <path fill="none" stroke="#7a4a21" stroke-width="3" stroke-linecap="round" d="M34 58V9M20 46L58 4" />
+            <path fill="var(--orange)" d="M58 5c3 20 1 36-8 47L21 46C36 36 48 22 58 5z" />
+            <path fill="#ffa65c" d="M58 5C48 22 36 36 21 46l10 2C42 38 52 24 58 5z" />
+            <path fill="#fff" d="M4 56c20 5 46 5 68-2-2 10-9 17-17 18H20C11 71 6 64 4 56z" />
+            <path fill="var(--blue)" d="M5 59c20 5 45 5 66-2l-2 6c-20 5-42 6-62 2z" />
+          </g>
+        </svg>
+      </div>
+    </div>
+  }
+</app-sky>

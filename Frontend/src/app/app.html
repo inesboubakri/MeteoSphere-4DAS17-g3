@@ -1,5 +1,6 @@
 @if (errors.message()) {
-  <div class="server-error" role="alert">
+  <div #toast class="toast" popover="manual" role="alert">
+    <app-icon name="alert" />
     <span>{{ errors.message() }}</span>
     <button type="button" class="btn btn-small" (click)="errors.clear()">Fermer</button>
   </div>

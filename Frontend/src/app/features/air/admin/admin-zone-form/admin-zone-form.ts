@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Observable, Subscription, concat, concatMap, defer, last, of, tap } from 'rxjs';
 import { ErrorService } from '../../../../core/http/error.service';
 import { FormModal } from '../../../../shared/components/form-modal/form-modal';
+import { Icon } from '../../../../shared/components/icon/icon';
 import { MapMarker, MapPoint, MapView } from '../../../../shared/components/map/map';
 import { fieldError } from '../../../../shared/models/field-rules';
 import { FieldConfig, FormRequest, Row, enumOptions } from '../../../../shared/models/table-config';
@@ -39,7 +40,7 @@ type Champ = 'nom' | 'latitude' | 'longitude';
 /** Ajout ou modification d'une zone : le lieu est vérifié en direct, les sources proches sont à confirmer. */
 @Component({
   selector: 'app-admin-zone-form',
-  imports: [FormModal, FormsModule, LabelPipe, MapView],
+  imports: [FormModal, FormsModule, Icon, LabelPipe, MapView],
   templateUrl: './admin-zone-form.html',
   styleUrl: './admin-zone-form.css',
 })

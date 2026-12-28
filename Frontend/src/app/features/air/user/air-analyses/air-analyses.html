@@ -1,11 +1,11 @@
 <app-page-header heading="Analyses et recherches" subtitle="Filtrez, puis choisissez ce que vous voulez voir.">
-  <a class="btn" routerLink="..">Retour</a>
+  <a class="btn" routerLink=".."><app-icon name="back" /> Retour</a>
 </app-page-header>
 
 <section class="card filters">
-  <div class="period" role="group" aria-label="Période">
+  <div class="tabs" role="group" aria-label="Période">
     @for (periode of periodes; track periode.jours) {
-      <button type="button" [attr.aria-pressed]="periode.jours === jours()" (click)="jours.set(periode.jours)">{{ periode.label }}</button>
+      <button type="button" class="btn" [class.active]="periode.jours === jours()" [attr.aria-pressed]="periode.jours === jours()" (click)="jours.set(periode.jours)">{{ periode.label }}</button>
     }
   </div>
   <label>Polluant
@@ -43,7 +43,7 @@
     <span class="muted">Afficher :</span>
     @for (boite of boites; track boite.cle) {
       <button type="button" class="chip" [attr.aria-pressed]="visibles().includes(boite.cle)" (click)="basculer(boite.cle)">
-        {{ visibles().includes(boite.cle) ? '✓' : '+' }} {{ boite.label }}
+        <app-icon [name]="visibles().includes(boite.cle) ? 'check' : 'plus'" /> {{ boite.label }}
       </button>
     }
   </div>
@@ -52,10 +52,10 @@
 @if (resultats().length) {
   <div class="boxes" [class.loading]="chargement()">
     @if (visibles().includes('carte')) {
-      <section class="card">
+      <section class="card map">
         <h2>Carte</h2>
         <p class="muted">Cliquez sur une zone pour voir son évolution.</p>
-        <app-map [markers]="markers()" [height]="380" (markerClicked)="choisir($event.id)" />
+        <app-map [markers]="markers()" [height]="null" (markerClicked)="choisir($event.id)" />
       </section>
     }
 

@@ -35,6 +35,25 @@ src/app/
 correspondante existe (`create`, `update`, `remove`) : c'est ainsi que les droits sont respectés.
 `children` ajoute les sous-tableaux d'une ligne dépliée.
 
+## Design
+
+Les couleurs, polices, ombres et boutons sont dans `src/styles.css` : une page n'écrit jamais une couleur de marque en dur.
+Classes prêtes à l'emploi : `.card`, `.grid`, `.stack`, `.row`, `.spread`, `.btn`, `.chips`, `.split` (liste à gauche, carte à droite), `.starry` (bandeau de nuit).
+
+| Composant partagé (`shared/components`) | Rôle |
+|---|---|
+| `app-sky` | paysage de Sidi Bou Saïd ; le soleil et les couleurs suivent la date, le lieu et la météo |
+| `app-weather-icon` | icône du temps, à partir du code (`SUN`, `RAIN`…) ou de l'emoji du backend |
+| `app-metric` | une mesure : icône, nom, valeur, unité |
+| `app-icon` | toutes les icônes ; liste des noms dans `icon.ts` |
+| `app-map` | carte ; `[focus]` s'approche d'un point, `pulse` attire l'œil sur un danger |
+| `app-stat-card` | un chiffre du tableau de bord ; `tone` choisit la couleur, `tab` l'onglet à ouvrir |
+
+Dans les fonctionnalités : `app-day-sky` (Prévisions : la journée heure par heure, à faire glisser), `app-landscape` (Voyages : dessin de chaque destination), `app-air-scale` (Air : les cinq niveaux).
+
+Les animations s'arrêtent si l'utilisateur a choisi « réduire les animations » dans son système.
+La page de connexion Keycloak reprend ce style : `Backend/keycloak/themes/meteosphere`.
+
 ## Accès
 
 | Adresse | Qui | Contrôle |

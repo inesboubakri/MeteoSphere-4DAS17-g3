@@ -1,1 +1,6 @@
 :host { display: block; }
+.main { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.6rem; padding: 1.8rem 2rem; background: linear-gradient(110deg, var(--sky), var(--white) 70%); }
+.main app-weather-icon { font-size: 7rem; }
+.big { margin: 0; font: 600 5rem/1 var(--display); letter-spacing: -0.05em; }
+h2, .main .muted { margin: 0; }
+.metrics { grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: 1rem; }

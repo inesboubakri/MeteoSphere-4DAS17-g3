@@ -1,7 +1,5 @@
-<a class="stat card" [routerLink]="link()">
-  <span class="bubble"><app-icon [name]="icon()" /></span>
-  <span>
-    <strong>{{ value() }}</strong>
-    <span class="muted">{{ label() }}</span>
-  </span>
+<a class="card" [routerLink]="link()" [queryParams]="tab() ? { tab: tab() } : null">
+  <span class="sign"><app-icon [name]="icon()" /></span>
+  <strong>{{ value() }}</strong>
+  <span class="label">{{ label() }} <app-icon name="arrow" /></span>
 </a>

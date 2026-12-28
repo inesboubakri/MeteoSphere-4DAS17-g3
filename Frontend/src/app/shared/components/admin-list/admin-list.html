@@ -1,4 +1,5 @@
-<app-page-header [heading]="heading()" />
+<app-page-header [heading]="heading()"><ng-content select="a" /></app-page-header>
+<ng-content />
 @if (tables().length > 1) {
   <div class="tabs">
     @for (table of tables(); track table.key) {
