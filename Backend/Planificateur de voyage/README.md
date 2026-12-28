@@ -7,7 +7,7 @@ Microservice Spring Boot **4.2.0** / Spring Cloud **2026.0.0** / Java **21** / *
 - **Port par défaut :** `8087` (context-path `/api`)
 - **2e instance (load balancing) :** profil `instance2` → port `8097`
 - **Eureka Server :** `http://localhost:8761/eureka` (`spring.application.name=planificateur-voyages`)
-- **API Gateway unique :** `http://localhost:8080` (route `lb://planificateur-voyages`, Swagger unifié : `http://localhost:8080/swagger-ui.html`)
+- **API Gateway unique :** `http://localhost:8085` (route `lb://planificateur-voyages`, Swagger unifié : `http://localhost:8085/swagger-ui.html`)
 - **Keycloak (realm partagé `MeteoSphere`) :** `http://localhost:8180/realms/MeteoSphere`
 - **Neo4j :** `bolt://localhost:7687` (`neo4j` / `${NEO4J_PASSWORD:neo4j123}`) — script d'initialisation dans [seed.cypher](seed.cypher) (`trip-tunisie-1` appartient à `userId = "2"`, soit `amine` dans le realm `MeteoSphere`)
 - **RabbitMQ :** `localhost:5672` (`guest` / `guest`) — exchange topic `meteosphere.events`

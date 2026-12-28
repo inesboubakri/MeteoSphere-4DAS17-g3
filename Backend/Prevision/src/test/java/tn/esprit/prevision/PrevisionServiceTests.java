@@ -19,6 +19,7 @@ import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -151,7 +152,9 @@ class PrevisionServiceTests {
 
     @Test
     void testSwaggerEndpointsAvailable() throws Exception {
-        mockMvc.perform(get("/api-docs")).andExpect(status().isOk());
+        mockMvc.perform(get("/api-docs")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.paths['/cities'].get.responses['401']").doesNotExist())
+                .andExpect(jsonPath("$.paths['/cities'].post.responses['403']").exists());
         mockMvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
     }
 }

@@ -45,12 +45,17 @@ Il faut Java 21, Python 3.12 ou plus, Node.js, PostgreSQL (bases `prevision_db` 
 
 ### Avec Docker
 
+Il suffit de Docker Desktop. Arrêter avant les services lancés par IntelliJ, `ng serve` et Keycloak : les ports sont les mêmes.
+
 ```bash
-# dans chaque dossier Java de Backend : config-server, eureka, Gateway, Prevision, air_et_sante, Planificateur de voyage, Signalements_vigilance, ingestion, stations_iot
-./mvnw clean package -DskipTests
-# puis dans Backend : tout le projet, front compris
+# dans Backend : tout le projet, front compris
 docker compose up -d --build
 ```
+
+- Les `.jar` sont construits dans les images : compter plusieurs minutes la première fois.
+- Les bases de Prévisions et de Voyages sont remplies au premier démarrage ; le conteneur `neo4j-seed` s'arrête ensuite, c'est normal.
+- Les microservices n'ont pas de port ouvert sur le PC : tout passe par le Gateway (8085).
+- Deux instances de Prévisions, pour voir le load balancing : `docker compose up -d --scale prevision=2`.
 
 Comptes de test : `ahmed` / `ahmed` (admin) et `amine` / `amine` (utilisateur).
 
@@ -60,6 +65,8 @@ Comptes de test : `ahmed` / `ahmed` (admin) et `amine` / `amine` (utilisateur).
 
 ```bash
 curl -X POST http://localhost:8083/api/actuator/refresh
+# avec Docker, dans Backend :
+docker compose exec prevision curl -X POST http://localhost:8083/api/actuator/refresh
 ```
 
 Les clés privées (Gemini, Gmail) ne vont **jamais** dans `config-repo`. Elles restent dans un fichier `secrets.properties` à côté du `pom.xml` du service, ignoré par Git. Sans ce fichier, tout fonctionne sauf les emails et la rédaction par IA.

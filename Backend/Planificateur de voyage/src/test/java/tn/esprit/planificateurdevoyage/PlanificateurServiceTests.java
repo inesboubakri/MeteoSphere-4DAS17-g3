@@ -23,6 +23,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -150,7 +151,10 @@ class PlanificateurServiceTests {
 
     @Test
     void testSwaggerEndpointsAvailable() throws Exception {
-        mockMvc.perform(get("/v3/api-docs")).andExpect(status().isOk());
+        mockMvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.security[0].bearer-jwt").exists())
+                .andExpect(jsonPath("$.paths['/destinations'].get.responses['401']").doesNotExist())
+                .andExpect(jsonPath("$.paths['/trips/{id}'].get.responses['403']").exists());
         mockMvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
     }
 }

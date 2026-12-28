@@ -46,6 +46,7 @@ SPECTACULAR_SETTINGS = {
     'TITLE': 'Refuges & Entraide API',
     'DESCRIPTION': "Abris, stocks, demandes d'aide, volontaires et missions",
     'VERSION': '1.0.0',
+    'POSTPROCESSING_HOOKS': ['drf_spectacular.hooks.postprocess_schema_enums', 'refuges.documentation.codes_erreur'],
     'SERVE_PERMISSIONS': ['rest_framework.permissions.AllowAny'],
     'ENUM_NAME_OVERRIDES': {
         'StatutAide': 'refuges.models.StatutAide',

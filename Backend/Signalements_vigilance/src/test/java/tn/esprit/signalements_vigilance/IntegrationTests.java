@@ -124,7 +124,12 @@ class IntegrationTests {
     @Test
     void swaggerPasseParLeGatewayAvecUnToken() throws Exception {
         mvc.perform(get("/v3/api-docs")).andExpect(jsonPath("$.servers[0].url").value("/api"))
-                .andExpect(jsonPath("$.components.securitySchemes.bearer-jwt.scheme").value("bearer"));
+                .andExpect(jsonPath("$.components.securitySchemes.bearer-jwt.scheme").value("bearer"))
+                // codes d'erreur : liste publique, vote ouvert a tout compte, statut reserve a l'admin
+                .andExpect(jsonPath("$.paths['/reports'].get.responses['401']").doesNotExist())
+                .andExpect(jsonPath("$.paths['/reports/{id}/votes'].post.responses['409']").exists())
+                .andExpect(jsonPath("$.paths['/reports/{id}/votes'].post.responses['403']").doesNotExist())
+                .andExpect(jsonPath("$.paths['/reports/{id}/status'].patch.responses['403']").exists());
     }
 
     // ---------- Synchrone : Previsions ----------
