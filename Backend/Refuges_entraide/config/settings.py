@@ -13,7 +13,7 @@ DEBUG = False
 ALLOWED_HOSTS = ['*']
 
 INSTALLED_APPS = ['rest_framework', 'drf_spectacular', 'refuges']
-MIDDLEWARE = ['django.middleware.common.CommonMiddleware']
+MIDDLEWARE = ['refuges.tracage.Tracage', 'django.middleware.common.CommonMiddleware']
 ROOT_URLCONF = 'config.urls'
 APPEND_SLASH = False
 TEMPLATES = [{'BACKEND': 'django.template.backends.django.DjangoTemplates', 'APP_DIRS': True}]
@@ -70,5 +70,6 @@ PORT = int(os.getenv('PORT', CONFIG.get('server.port', 8081)))
 EUREKA_URL = os.getenv('EUREKA_URL', CONFIG.get('eureka.client.service-url.defaultZone', ''))
 RABBITMQ_HOST = os.getenv('RABBITMQ_HOST', CONFIG.get('spring.rabbitmq.host', ''))
 _JWT = 'spring.security.oauth2.resourceserver.jwt.'
+ZIPKIN_URL = os.getenv('ZIPKIN_URL', CONFIG.get('management.tracing.export.zipkin.endpoint', 'http://localhost:9411/api/v2/spans'))
 KEYCLOAK_ISSUER = os.getenv('KEYCLOAK_ISSUER', CONFIG.get(_JWT + 'issuer-uri', 'http://localhost:8180/realms/MeteoSphere'))
 KEYCLOAK_JWKS = os.getenv('KEYCLOAK_JWKS', CONFIG.get(_JWT + 'jwk-set-uri', ''))

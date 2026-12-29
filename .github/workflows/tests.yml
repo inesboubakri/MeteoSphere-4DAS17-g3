@@ -1,0 +1,92 @@
+# À chaque push sur main ou integration, et à chaque pull request : GitHub lance tous les tests.
+# Résultat : onglet « Actions » du dépôt, avec une coche verte ou une croix rouge par service.
+name: Tests
+
+on:
+  push:
+    branches: [main, integration]
+  pull_request:
+  workflow_dispatch: # bouton « Run workflow »
+
+permissions:
+  contents: read
+
+# Un nouveau push annule les tests du précédent
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  spring:
+    name: ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # un service en échec n'arrête pas les autres
+      matrix:
+        service:
+          - config-server
+          - eureka
+          - Gateway
+          - Prevision
+          - air_et_sante
+          - Planificateur de voyage
+          - Signalements_vigilance
+          - ingestion
+          - stations_iot
+    # Les tests d'Air & Santé utilisent une vraie base ; les autres services n'en ont pas besoin
+    services:
+      postgres:
+        image: ${{ matrix.service == 'air_et_sante' && 'postgres:18-alpine' || '' }}
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: air_et_sante_db
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    env:
+      TZ: Africa/Tunis
+      SPRING_DATASOURCE_PASSWORD: ${{ matrix.service == 'air_et_sante' && 'postgres' || '' }}
+    defaults:
+      run:
+        working-directory: Backend/${{ matrix.service }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: Backend/${{ matrix.service }}/pom.xml
+      - run: mvn -B -ntp verify
+
+  refuges:
+    name: Refuges_entraide
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Backend/Refuges_entraide
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: Backend/Refuges_entraide/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: python manage.py test
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+      - run: npm ci
+      - run: npx ng test --watch=false
+      - run: npx ng build

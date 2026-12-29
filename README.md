@@ -31,6 +31,7 @@ Les diagrammes sont dans [Documentation/Diagrams](Documentation/Diagrams).
 | API Gateway | Seule entrée du front, et Swagger de tous les services | http://localhost:8085/swagger-ui.html |
 | Keycloak | Comptes et rôles `user` / `admin` (realm `MeteoSphere`) | http://localhost:8180 |
 | RabbitMQ | Exchange `meteosphere.events` | http://localhost:15672 (Docker : 15673) |
+| Zipkin | Trajet de chaque requête entre les services | http://localhost:9411 |
 
 ## Lancer le projet
 
@@ -38,7 +39,7 @@ Les diagrammes sont dans [Documentation/Diagrams](Documentation/Diagrams).
 
 Il faut Java 21, Python 3.12 ou plus, Node.js, PostgreSQL (bases `prevision_db` et `air_et_sante_db`), RabbitMQ et Docker. Redis est facultatif.
 
-1. Neo4j, MySQL (port 3307) et MongoDB : `docker compose up -d neo4j mysql mongo` dans `Backend`.
+1. Neo4j, MySQL (port 3307), MongoDB et Zipkin : `docker compose up -d neo4j mysql mongo zipkin` dans `Backend`.
 2. Keycloak : `Backend/keycloak/start-keycloak.bat`. Si le realm `MeteoSphere` existait déjà, lancer aussi `update-realm.bat` une fois, pour ajouter les nouveaux services.
 3. Tous les services : bouton **MeteoSphere** d'IntelliJ. L'ordre n'a pas d'importance, chaque service attend le Config Server.
 4. Le site : `npm install`, puis `npm start` dans `Frontend` ; ouvrir http://localhost:4200.
@@ -74,6 +75,18 @@ Les clés privées (Gemini, Gmail) ne vont **jamais** dans `config-repo`. Elles 
 ```properties
 gemini.api.key=...
 ```
+
+## Suivre une requête (Zipkin)
+
+Chaque requête reçoit un identifiant de trace, transmis de service en service dans l'en-tête `traceparent`, par HTTP (OpenFeign) et par RabbitMQ. Exemple : ouvrir une zone d'air sur le site, puis http://localhost:9411, « Run query » : la trace montre Gateway → Air & Santé → Prévisions, avec la durée de chaque étape. L'onglet « Dependencies » dessine la carte des services.
+
+- Services Spring : `spring-boot-starter-zipkin` et `feign-micrometer`, réglés une seule fois dans `config-repo/application.properties`.
+- Refuges (Django) : `refuges/tracage.py`.
+- Zipkin garde les traces en mémoire et n'est pas indispensable : s'il est arrêté, le site fonctionne normalement.
+
+## Tests automatiques (GitHub Actions)
+
+`.github/workflows/tests.yml` lance les tests des 10 programmes du backend, puis les tests et le build du front, à chaque push sur `main` ou `integration` et à chaque pull request. Résultat dans l'onglet **Actions** du dépôt.
 
 ## Communication entre les services
 

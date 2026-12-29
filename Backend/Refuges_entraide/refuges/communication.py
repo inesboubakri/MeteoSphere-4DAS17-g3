@@ -10,7 +10,7 @@ import py_eureka_client.eureka_client as eureka
 from django.conf import settings
 from django.db import close_old_connections
 
-from . import services
+from . import services, tracage
 from .zones import code_zone
 
 log = logging.getLogger(__name__)
@@ -46,8 +46,9 @@ def inscrire_eureka():
 def niveau_danger(zone: str) -> str | None:
     """Niveau de vigilance le plus haut de la zone, ou None : l'aide ne doit jamais attendre un service arrêté."""
     try:
-        page = eureka.do_service('SIGNALEMENTS-VIGILANCE', '/api/vigilance/zones?size=100', return_type='json',
-                                 prefer_ip=True, timeout=3)
+        with tracage.etape('http get /api/vigilance/zones', 'CLIENT'):
+            page = eureka.do_service('SIGNALEMENTS-VIGILANCE', '/api/vigilance/zones?size=100', return_type='json',
+                                     prefer_ip=True, timeout=3, headers=tracage.entetes())
         niveaux = [v['niveau'] for v in page['content'] if code_zone(v['zone']) == zone and v['niveau'] in NIVEAUX]
         return max(niveaux, key=NIVEAUX.index, default=None)
     except Exception as e:  # la bibliothèque lève des erreurs de plusieurs types
@@ -76,8 +77,10 @@ def publier_demande(demande):
         # ponytail: une connexion par message, une connexion partagée si les demandes deviennent très nombreuses
         connexion, canal = _connexion()
         # text/plain : les services Spring lisent les messages en String
-        canal.basic_publish(EXCHANGE, HELP_REQUESTED, message.encode(), pika.BasicProperties(
-            content_type='text/plain', content_encoding='UTF-8', delivery_mode=pika.DeliveryMode.Persistent))
+        with tracage.etape(f'{HELP_REQUESTED} send', 'PRODUCER'):
+            canal.basic_publish(EXCHANGE, HELP_REQUESTED, message.encode(), pika.BasicProperties(
+                content_type='text/plain', content_encoding='UTF-8', delivery_mode=pika.DeliveryMode.Persistent,
+                headers=tracage.entetes()))
         connexion.close()
         log.info('%s envoyé : %s', HELP_REQUESTED, message)
     except (pika.exceptions.AMQPError, OSError) as e:
@@ -102,9 +105,10 @@ def traiter(evenement: str, corps: bytes):
 
 def ecouter_rabbitmq():
     """Lit les messages en continu et se reconnecte si RabbitMQ redémarre."""
-    def recevoir(canal, livraison, _, corps):
+    def recevoir(canal, livraison, proprietes, corps):
         close_old_connections()
-        traiter(livraison.routing_key, corps)
+        with tracage.etape(f'{livraison.routing_key} receive', 'CONSUMER', (proprietes.headers or {}).get('traceparent')):
+            traiter(livraison.routing_key, corps)
         canal.basic_ack(livraison.delivery_tag)  # sans accusé (base en panne), RabbitMQ garde le message
 
     while True:

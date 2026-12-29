@@ -1,5 +1,6 @@
 package tn.esprit.stations.config;
 
+import io.micrometer.observation.ObservationRegistry;
 import io.netty.channel.ChannelOption;
 import org.springframework.cloud.client.loadbalancer.LoadBalanced;
 import org.springframework.context.annotation.Bean;
@@ -22,11 +23,12 @@ public class IngestionClientConfig {
 
     @Bean
     @LoadBalanced
-    WebClient.Builder ingestionWebClient() {
+    WebClient.Builder ingestionWebClient(ObservationRegistry observations) {
         HttpClient http = HttpClient.create()
                 .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 3000)
                 .responseTimeout(Duration.ofSeconds(5));
-        return WebClient.builder().baseUrl("http://ingestion").clientConnector(new ReactorClientHttpConnector(http))
+        return WebClient.builder().observationRegistry(observations) // l'appel garde la trace Zipkin
+                .baseUrl("http://ingestion").clientConnector(new ReactorClientHttpConnector(http))
                 .codecs(c -> c.defaultCodecs().maxInMemorySize(2 * 1024 * 1024));
     }
 

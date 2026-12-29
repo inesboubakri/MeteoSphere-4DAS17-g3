@@ -10,7 +10,7 @@ from rest_framework.test import APIClient, APITestCase
 
 from config.configserver import fusionner
 
-from . import communication
+from . import communication, tracage
 from .models import HelpRequest, Mission, Shelter, Volunteer
 from .securite import Utilisateur
 from .zones import code_zone
@@ -36,6 +36,19 @@ class ZonesTest(SimpleTestCase):
         self.assertEqual(code_zone('Le Kef'), 'KEF')
         self.assertIsNone(code_zone('Paris'))
         self.assertIsNone(code_zone(None))
+
+
+class TracageTest(SimpleTestCase):
+    def test_continue_la_trace_recue_et_la_transmet(self):
+        with patch.object(tracage, '_attente') as attente:
+            with tracage.etape('serveur', 'SERVER', f"00-{'a' * 32}-{'b' * 16}-01"):
+                with tracage.etape('appel', 'CLIENT'):
+                    transmis = tracage.entetes()['traceparent']
+        appel, serveur = (a.args[0] for a in attente.put_nowait.call_args_list)
+        self.assertEqual((serveur['traceId'], serveur['parentId']), ('a' * 32, 'b' * 16))
+        self.assertEqual((appel['traceId'], appel['parentId']), ('a' * 32, serveur['id']))
+        self.assertEqual(transmis, f"00-{'a' * 32}-{appel['id']}-01")
+        self.assertEqual(tracage.entetes(), {})
 
 
 class ApiTest(APITestCase):

@@ -48,6 +48,7 @@ services:
         condition: service_started
     environment:
       - CONFIG_SERVER_URL=http://config-server:8888
+      - MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT=http://zipkin:9411/api/v2/spans
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
       # le token est émis pour localhost:8180 (navigateur), mais les clés se lisent par le réseau Docker
       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8180/realms/MeteoSphere
@@ -77,6 +78,7 @@ services:
       - ./Prevision/seed.sql:/seed.sql:ro
     environment:
       - CONFIG_SERVER_URL=http://config-server:8888
+      - MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT=http://zipkin:9411/api/v2/spans
       # les prévisions sont enregistrées à l'heure locale
       - TZ=Africa/Tunis
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
@@ -113,6 +115,7 @@ services:
         required: false
     environment:
       - CONFIG_SERVER_URL=http://config-server:8888
+      - MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT=http://zipkin:9411/api/v2/spans
       - TZ=Africa/Tunis
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-air:5432/air_et_sante_db
@@ -152,6 +155,7 @@ services:
         condition: service_started
     environment:
       - CONFIG_SERVER_URL=http://config-server:8888
+      - MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT=http://zipkin:9411/api/v2/spans
       - TZ=Africa/Tunis
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
       - SPRING_NEO4J_URI=bolt://neo4j:7687
@@ -177,6 +181,7 @@ services:
       - refuges_data:/data
     environment:
       - CONFIG_SERVER_URL=http://config-server:8888
+      - ZIPKIN_URL=http://zipkin:9411/api/v2/spans
       - TZ=Africa/Tunis
       - HOST=0.0.0.0
       - DB_PATH=/data/db.sqlite3
@@ -201,6 +206,7 @@ services:
         condition: service_started
     environment:
       - CONFIG_SERVER_URL=http://config-server:8888
+      - MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT=http://zipkin:9411/api/v2/spans
       - TZ=Africa/Tunis
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
       - SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/meteosphere_signalements?useSSL=false&allowPublicKeyRetrieval=true
@@ -209,7 +215,7 @@ services:
       - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8180/realms/MeteoSphere/protocol/openid-connect/certs
 
   # Base de Signalements & Vigilance (root / root). Port 3307 sur le PC : le 3306 est souvent pris par XAMPP.
-  # Avec IntelliJ, lancer seulement les bases : docker compose up -d neo4j mysql mongo
+  # Avec IntelliJ, lancer seulement les bases et Zipkin : docker compose up -d neo4j mysql mongo zipkin
   mysql:
     image: mysql:8.4
     ports:
@@ -243,6 +249,7 @@ services:
         condition: service_started
     environment:
       - CONFIG_SERVER_URL=http://config-server:8888
+      - MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT=http://zipkin:9411/api/v2/spans
       - TZ=Africa/Tunis
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
       - SPRING_MONGODB_URI=mongodb://mongo:27017/ingestion_db
@@ -267,6 +274,7 @@ services:
         condition: service_started
     environment:
       - CONFIG_SERVER_URL=http://config-server:8888
+      - MANAGEMENT_TRACING_EXPORT_ZIPKIN_ENDPOINT=http://zipkin:9411/api/v2/spans
       - TZ=Africa/Tunis
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
       - SPRING_MONGODB_URI=mongodb://mongo:27017/stations_db
@@ -349,6 +357,15 @@ services:
 
   redis:
     image: redis:8-alpine
+
+  # Trajet des requetes entre les services : http://localhost:9411 (traces gardees en memoire)
+  # Avec IntelliJ : docker compose up -d neo4j mysql mongo zipkin
+  zipkin:
+    image: openzipkin/zipkin-slim:3
+    ports:
+      - "127.0.0.1:9411:9411"
+    environment:
+      - JAVA_OPTS=-Xms64m -Xmx128m
 
   # Interface : http://localhost:15673 (guest / guest). Le 15672 est celui du RabbitMQ installé sur le PC.
   rabbitmq:

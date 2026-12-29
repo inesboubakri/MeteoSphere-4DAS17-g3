@@ -5,7 +5,7 @@ from django.conf import settings
 from django.core.management import BaseCommand, call_command
 from django.db import connection
 
-from refuges import communication
+from refuges import communication, tracage
 
 
 class Command(BaseCommand):
@@ -16,6 +16,7 @@ class Command(BaseCommand):
         call_command('migrate', verbosity=0)
         if nouvelle_base:
             call_command('loaddata', 'demo')
+        tracage.demarrer()
         communication.demarrer()
         atexit.register(eureka.stop)
         # ponytail: serveur de développement de Django, gunicorn si le service sort du projet

@@ -32,6 +32,16 @@
         <dependency><groupId>org.springframework.cloud</groupId><artifactId>spring-cloud-starter-netflix-eureka-client</artifactId></dependency>
         <!-- Lit la configuration dans le Config Server ; spring-retry fait attendre cette version si le Config Server n'est pas pret -->
         <dependency><groupId>org.springframework.cloud</groupId><artifactId>spring-cloud-starter-config</artifactId></dependency>
+        <!-- Tracage : chaque requete est envoyee a Zipkin (http://localhost:9411) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-zipkin</artifactId>
+        </dependency>
+        <!-- les appels OpenFeign gardent le meme identifiant de trace -->
+        <dependency>
+            <groupId>io.github.openfeign</groupId>
+            <artifactId>feign-micrometer</artifactId>
+        </dependency>
         <dependency><groupId>org.springframework.retry</groupId><artifactId>spring-retry</artifactId><version>2.0.13</version></dependency>
         <!-- Appel de Air & Sante, avec disjoncteur -->
         <dependency><groupId>org.springframework.cloud</groupId><artifactId>spring-cloud-starter-openfeign</artifactId></dependency>
