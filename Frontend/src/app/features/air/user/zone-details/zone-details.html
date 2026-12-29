@@ -22,6 +22,12 @@
           <li class="muted">Aucun relevé.</li>
         }
       </ul>
+      @if (vent()?.mesure; as mesure) {
+        <p class="wind">
+          <app-icon name="wind" />
+          <span>Vent mesuré : <strong>{{ mesure.vitesseVent | number: '1.0-1' }} km/h</strong>&ngsp;<span class="muted">({{ mesure.date | date: 'dd/MM à HH:mm' }})</span></span>
+        </p>
+      }
       <p class="wind">
         <app-icon name="wind" />
         @if (vent()?.prevision; as prevision) {

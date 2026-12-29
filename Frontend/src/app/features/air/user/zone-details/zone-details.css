@@ -10,6 +10,7 @@ app-map { min-height: 360px; }
 .now li app-status-badge { justify-self: end; }
 .now app-icon[name='star'], .now li app-icon { --icon: 16px; fill: #a87400; color: #a87400; vertical-align: -2px; }
 .wind { display: flex; align-items: center; gap: 0.7rem; margin: 0; padding: 0.8rem 1rem; border-radius: 14px; background: var(--light); }
+.wind + .wind { margin-top: 0.6rem; }
 .wind app-icon { color: var(--blue); --icon: 24px; }
 .tabs { margin: 0; }
 app-line-chart { margin-top: 1rem; }

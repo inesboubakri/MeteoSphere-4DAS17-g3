@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -17,6 +18,7 @@ import tn.esprit.air_et_sante.repository.IAirZoneRepository;
 import tn.esprit.air_et_sante.repository.IPollutantRepository;
 import tn.esprit.air_et_sante.service.IAirReadingService;
 import tn.esprit.air_et_sante.service.impl.MesureRecue;
+import tn.esprit.air_et_sante.service.impl.VentMesure;
 import tn.esprit.air_et_sante.service.impl.VentRecu;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
@@ -41,6 +43,24 @@ class EvenementsRecusTest {
     }
 
     @Test
+    void leVentMesureParIngestionEstGarde() {
+        VentMesure vent = new VentMesure();
+        MesureRecue polluants = mock(MesureRecue.class);
+        MeasurementConsumer consumer = new MeasurementConsumer(mapper, polluants, vent);
+        String message = "{\"source\":\"OPEN_METEO\",\"zoneId\":\"%s\",\"type\":\"%s\",\"value\":%s,\"timestamp\":\"%s\"}";
+        Instant maintenant = Instant.now();
+        consumer.recevoirNotification(message.formatted("SIL", "wind_speed", 7.2, maintenant));
+        // une mesure plus ancienne, une température et un vent d'hier ne remplacent rien
+        consumer.recevoirNotification(message.formatted("SIL", "wind_speed", 50, maintenant.minusSeconds(600)));
+        consumer.recevoirNotification(message.formatted("SIL", "temperature", 15, maintenant));
+        consumer.recevoirNotification(message.formatted("TUN", "wind_speed", 30, maintenant.minusSeconds(86_400)));
+
+        assertEquals(7.2, vent.lire("Siliana").vitesseVent());
+        assertNull(vent.lire("Tunis"));
+        verify(polluants, times(4)).enregistrer(any()); // les polluants suivent toujours le même chemin
+    }
+
+    @Test
     void unPolluantMesureParUnCapteurCreeUnReleve() {
         IAirZoneRepository zones = mock(IAirZoneRepository.class);
         IPollutantRepository polluants = mock(IPollutantRepository.class);
@@ -50,7 +70,7 @@ class EvenementsRecusTest {
         pm.setIdPollutant(5L);
         pm.setSymbole("PM2.5");
         when(polluants.findAll()).thenReturn(List.of(pm));
-        MeasurementConsumer consumer = new MeasurementConsumer(mapper, new MesureRecue(zones, polluants, releves));
+        MeasurementConsumer consumer = new MeasurementConsumer(mapper, new MesureRecue(zones, polluants, releves), new VentMesure());
 
         String message = "{\"source\":\"iot\",\"zoneId\":\"%s\",\"type\":\"%s\",\"value\":%s,\"timestamp\":\"2026-12-25T10:00:00Z\"}";
         consumer.recevoirNotification(message.formatted("SFX-01", "pm2_5", 80));

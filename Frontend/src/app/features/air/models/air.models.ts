@@ -273,9 +273,10 @@ export interface StatistiqueProfil {
   nombrePersonnes: number;
 }
 
-/** Zone et prévision de vent (lue par Air & Santé dans le microservice Prévisions). */
+/** Zone, vent prévu (lu par Air & Santé dans Prévisions) et vent mesuré (reçu d'Ingestion par RabbitMQ). */
 export interface ZoneVent {
   id: number;
   nom: string;
   prevision: { datePrevision: string; vitesseVent: number; city: { nom: string } } | null;
+  mesure: { vitesseVent: number; date: string } | null;
 }

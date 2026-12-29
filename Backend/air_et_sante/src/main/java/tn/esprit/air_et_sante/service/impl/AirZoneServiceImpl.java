@@ -42,6 +42,7 @@ public class AirZoneServiceImpl implements IAirZoneService {
     private final AirZoneMapper airZoneMapper;
     private final PrevisionClient previsionClient;
     private final VentRecu ventRecu;
+    private final VentMesure ventMesure;
     private final UtilisateurCourant utilisateurCourant;
     private final ILieuService lieuService;
 
@@ -139,7 +140,9 @@ public class AirZoneServiceImpl implements IAirZoneService {
                 .min(Comparator.comparingDouble((Forecast f) -> distance(zone, f.city()))
                         .thenComparing(f -> Duration.between(maintenant, f.datePrevision()).abs()))
                 .orElseGet(() -> ventRecu.lire(zone.getNom()));
-        return new ZoneVentDTO(zone.getIdZone(), zone.getNom(), prevision);
+        // Un lieu personnel porte un nom libre : il ne correspond pas à une zone mesurée
+        return new ZoneVentDTO(zone.getIdZone(), zone.getNom(), prevision,
+                zone.getProprietaireId() == null ? ventMesure.lire(zone.getNom()) : null);
     }
 
     private double distance(AirZone zone, City city) {

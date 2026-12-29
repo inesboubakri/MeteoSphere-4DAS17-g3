@@ -142,7 +142,7 @@ Stations & IoT publie une mesure par message, reçue d'un capteur en HTTP ou en 
 | `type` | `unit` | Effet |
 |---|---|---|
 | `temperature` | `°C` | Prévisions corrige ses températures ; Signalements surveille la canicule |
-| `wind_speed` | `km/h` | Signalements : vent fort dès 60, rouge dès 80 |
+| `wind_speed` | `km/h` | Signalements : vent fort dès 60, rouge dès 80 ; Air & Santé : vent mesuré de la zone |
 | `precipitation` | `mm` | Signalements : inondation dès 20, rouge dès 50 |
 | `pm25`, `pm10`, `no2`, `so2`, `co`, `o3` | `µg/m3` | Air & Santé ajoute un relevé |
 | `humidity`, `pressure`, `co2` | `%`, `hPa`, `ppm` | Aucun pour l'instant |

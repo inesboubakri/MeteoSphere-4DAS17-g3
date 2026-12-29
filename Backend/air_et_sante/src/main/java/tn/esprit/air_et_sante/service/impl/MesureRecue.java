@@ -25,7 +25,7 @@ public class MesureRecue {
     private final IPollutantRepository pollutantRepository;
     private final IAirReadingService airReadingService;
 
-    /** Température, humidité… sont ignorées : elles concernent Prévisions. */
+    /** Seulement les polluants. Le vent est gardé par VentMesure ; température, humidité… concernent Prévisions. */
     public void enregistrer(MeasurementEvent m) {
         if (m.type() == null || m.zoneId() == null || m.timestamp() == null
                 || m.value() == null || !(m.value() >= 0 && m.value() <= MAX)) {
